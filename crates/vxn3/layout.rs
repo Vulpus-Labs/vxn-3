@@ -1,16 +1,15 @@
-//! Ticket 0026's draft: vxn-3's faceplate layout, generated from the
-//! parameters' declaration and rendered through `silkscreen-build`, so the
-//! PNGs are what the plugin would show.
+//! vxn-3's faceplate layout (ADR 0001 §9, ticket 0026), generated from
+//! the parameters' declaration: the SVG, and what each control is bound
+//! to. `build.rs` includes this file to render the faceplate and write
+//! the bindings; `tests/faceplate.rs` includes it to check that the
+//! committed `vxn3.svg` is its output (`VXN3_BLESS=1 cargo test -p vxn3`
+//! rewrites it) and to render reviewing previews.
 //!
 //! One page group, `view`: page 0 the mixer, pages 1–14 the voices. The
 //! reverb, return and bus sit fixed at the right; master and era in the
 //! header. Each control's kind follows its parameter's: knobs for ranges,
 //! toggles for toggles, selectors for up to four positions, drop-downs
 //! beyond.
-//!
-//! `cargo run -p faceplate-draft --release` writes `target/faceplate/`:
-//! `vxn3.svg` and its PNGs (`vxn3.page.view.<n>@1x.png` is page `n`
-//! whole).
 
 // Layout: arithmetic on small counts and coordinates, and long listings.
 #![allow(
@@ -20,8 +19,7 @@
 )]
 
 use std::fmt::Write as _;
-use std::path::PathBuf;
-
+use vxn3_params::codegen::camel;
 use vxn3_params::def::{self, Body, Kind, Voice};
 
 const W: f32 = 1120.0;
@@ -107,12 +105,16 @@ fn abbrev(label: &str) -> String {
 
 /// The faceplate as it is drawn: art outside pages, art per page, and the
 /// controls layer's markers outside and inside pages.
-struct Plate {
+pub struct Plate {
     art: String,
     page_art: Vec<String>,
     controls: String,
     page_controls: Vec<String>,
     page: Option<usize>,
+    /// Each control's name and its binding, a Rust expression.
+    pub bindings: Vec<(String, String)>,
+    /// Each meter control's name and its source, a Rust expression.
+    pub meters: Vec<(String, String)>,
 }
 
 impl Plate {
@@ -123,6 +125,8 @@ impl Plate {
             controls: String::new(),
             page_controls: vec![String::new(); pages],
             page: None,
+            bindings: Vec::new(),
+            meters: Vec::new(),
         }
     }
 
@@ -131,6 +135,10 @@ impl Plate {
             Some(p) => &mut self.page_art[p],
             None => &mut self.art,
         }
+    }
+
+    fn bind(&mut self, name: &str, binding: String) {
+        self.bindings.push((name.to_owned(), binding));
     }
 
     fn marker(&mut self, shape: &str) {
@@ -176,6 +184,7 @@ impl Plate {
                 self.marker(&format!(
                     "<circle id=\"knob.{name}\" cx=\"{cx}\" cy=\"{cy}\" r=\"{r}\" fill=\"#ff00ff\"/>"
                 ));
+                self.bind(name, it.binding("ParamKnob"));
                 self.text(cx, cy + r + 15.0, 8.0, LABEL, "middle", 1.0, label);
             }
             Ctl::Toggle => {
@@ -186,6 +195,7 @@ impl Plate {
                     "<rect id=\"toggle.{name}\" x=\"{}\" y=\"{ty}\" width=\"{w}\" height=\"{h}\" fill=\"#ff00ff\"/>",
                     cx - w / 2.0
                 ));
+                self.bind(name, it.binding("ParamToggle"));
                 self.text(cx, ty + h + 15.0, 8.0, LABEL, "middle", 1.0, label);
             }
             Ctl::Selector => {
@@ -207,30 +217,47 @@ impl Plate {
                     "<rect id=\"selector.{name}\" x=\"{}\" y=\"{ty}\" width=\"{w}\" height=\"{h}\" fill=\"#ff00ff\"/>",
                     cx - w / 2.0
                 ));
+                self.bind(name, it.binding("ParamSelector"));
                 self.text(cx, ty + h + 15.0, 8.0, LABEL, "middle", 1.0, label);
             }
             Ctl::Dropdown => {
-                let (w, h) = (44.0, 16.0);
+                let (w, h) = (it.width, 16.0);
                 let ty = y + 15.0;
                 self.well(cx - w / 2.0, ty, w, h);
                 self.marker(&format!(
                     "<rect id=\"dropdown.{name}\" x=\"{}\" y=\"{ty}\" width=\"{w}\" height=\"{h}\" fill=\"#ff00ff\"/>",
                     cx - w / 2.0
                 ));
+                self.bind(name, it.binding("ParamDropDown"));
                 self.text(cx, ty + h + 15.0, 8.0, LABEL, "middle", 1.0, label);
             }
         }
     }
 
     /// A meter: its well, its marker, and its label under it.
-    fn meter(&mut self, name: &str, x: f32, y: f32, w: f32, h: f32, label: &str) {
+    /// `source`: a `MeterSource`, as a Rust expression.
+    fn meter(&mut self, name: &str, source: &str, x: f32, y: f32, w: f32, h: f32, label: &str) {
         self.well(x, y, w, h);
         self.marker(&format!(
             "<rect id=\"meter.{name}\" x=\"{x}\" y=\"{y}\" width=\"{w}\" height=\"{h}\" fill=\"#ff00ff\"/>"
         ));
+        self.bind(name, "Box::new(Unbound)".to_owned());
+        self.meters.push((name.to_owned(), source.to_owned()));
         if !label.is_empty() {
             self.text(x + w / 2.0, y + h + 13.0, 7.0, LABEL, "middle", 1.0, label);
         }
+    }
+
+    /// A push button centred on `cx`, its top at `y`, bound to `binding`.
+    fn button(&mut self, name: &str, binding: String, cx: f32, y: f32, label: &str) {
+        let (w, h) = (34.0, 14.0);
+        self.well(cx - w / 2.0, y, w, h);
+        self.marker(&format!(
+            "<rect id=\"button.{name}\" x=\"{}\" y=\"{y}\" width=\"{w}\" height=\"{h}\" fill=\"#ff00ff\"/>",
+            cx - w / 2.0
+        ));
+        self.bind(name, binding);
+        self.text(cx, y + h + 13.0, 7.0, LABEL, "middle", 1.0, label);
     }
 
     fn well(&mut self, x: f32, y: f32, w: f32, h: f32) {
@@ -253,14 +280,15 @@ impl Plate {
         }
     }
 
-    fn svg(&self) -> String {
+    /// The faceplate's SVG.
+    pub fn svg(&self) -> String {
         let mut s = String::new();
         let _ = writeln!(
             s,
             "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{W}\" height=\"{H}\" viewBox=\"0 0 {W} {H}\">"
         );
         s.push_str(
-            "  <!-- vxn-3's faceplate (ticket 0026). Generated by scratch/faceplate from\n       vxn3-params' declaration: edit the generator, not this file. -->\n",
+            "  <!-- vxn-3's faceplate (ticket 0026), generated by crates/vxn3/layout.rs from\n       vxn3-params' declaration: edit the layout, then VXN3_BLESS=1 cargo test -p vxn3. -->\n",
         );
         s.push_str(&self.art);
         for (i, a) in self.page_art.iter().enumerate() {
@@ -277,7 +305,7 @@ impl Plate {
 
     /// For review: the markers drawn in place, each page's with its art,
     /// so a page's PNG shows where every control sits.
-    fn preview_svg(&self, page: usize) -> String {
+    pub fn preview_svg(&self, page: usize) -> String {
         let show = |c: &str| {
             c.replace(
                 "fill=\"#ff00ff\"",
@@ -304,14 +332,49 @@ struct Item {
     kind: Kind,
     ctl: Ctl,
     label: &'static str,
+    /// Its parameter's index, as a Rust expression.
+    param: String,
+    /// A drop-down's width.
+    width: f32,
+    /// A binding other than its kind's, as a Rust expression.
+    custom: Option<String>,
 }
 
 impl Item {
+    /// Its binding: `ty::new(param)`, unless it has its own.
+    fn binding(&self, ty: &str) -> String {
+        self.custom
+            .clone()
+            .unwrap_or_else(|| format!("Box::new({ty}::new({}))", self.param))
+    }
+
     /// Drawn as a drop-down whatever its kind (where a selector won't fit).
     fn dropdown(mut self) -> Self {
         self.ctl = Ctl::Dropdown;
         self
     }
+
+    /// A drop-down this wide, for longer labels.
+    fn wide(mut self, width: f32) -> Self {
+        self.width = width;
+        self
+    }
+}
+
+/// A voice parameter's index, as a Rust expression.
+fn voice_index(voice: &Voice, key: &str) -> String {
+    voice_param(key);
+    format!(
+        "Param::Voice(Voice::{}, VoiceParam::{}).index()",
+        camel(voice.key),
+        camel(key)
+    )
+}
+
+/// A global's index, as a Rust expression.
+fn global_index(key: &str) -> String {
+    global_param(key);
+    format!("Param::Global(Global::{}).index()", camel(key))
 }
 
 fn v(voice: &Voice, prefix: &str, key: &str, label: &'static str) -> Item {
@@ -321,6 +384,9 @@ fn v(voice: &Voice, prefix: &str, key: &str, label: &'static str) -> Item {
         kind,
         ctl: ctl_of(kind),
         label,
+        param: voice_index(voice, key),
+        width: 44.0,
+        custom: None,
     }
 }
 
@@ -331,6 +397,9 @@ fn g(key: &str, label: &'static str) -> Item {
         kind,
         ctl: ctl_of(kind),
         label,
+        param: global_index(key),
+        width: 44.0,
+        custom: None,
     }
 }
 
@@ -352,7 +421,7 @@ fn short(voice: &Voice) -> (&'static str, &'static str) {
         "claves" => ("CLAVES", "CL"),
         "tambourine" => ("TAMB", "TB"),
         other => {
-            panic!("voice `{other}` has no short name: add it to short() in scratch/faceplate")
+            panic!("voice `{other}` has no short name: add it to short() in crates/vxn3/layout.rs")
         }
     }
 }
@@ -368,17 +437,19 @@ fn header(p: &mut Plate) {
     p.text(24.0, 56.0, 8.0, LABEL, "start", 2.5, "DRUM MACHINE");
 
     // The view's tabs: the mixer, then each voice (the pads).
-    let tab_y = 22.0;
+    // The tab widget is opaque, so each legend sits above its button.
+    let (tab_y, tab_h) = (32.0, 20.0);
     let mut x = 172.0;
     let tab = |p: &mut Plate, n: usize, x: f32, w: f32, legend: &str| {
-        let _ = writeln!(
-            p.art(),
-            "  <rect x=\"{x}\" y=\"{tab_y}\" width=\"{w}\" height=\"28\" rx=\"4\" fill=\"{WELL}\" stroke=\"{EDGE}\"/>"
-        );
-        p.text(x + w / 2.0, tab_y + 18.0, 9.0, INK, "middle", 1.0, legend);
+        p.well(x, tab_y, w, tab_h);
+        p.text(x + w / 2.0, tab_y - 8.0, 9.0, INK, "middle", 1.0, legend);
         p.marker(&format!(
-            "<rect id=\"tab.view.{n}\" x=\"{x}\" y=\"{tab_y}\" width=\"{w}\" height=\"28\" fill=\"#ff00ff\"/>"
+            "<rect id=\"tab.view.{n}\" x=\"{x}\" y=\"{tab_y}\" width=\"{w}\" height=\"{tab_h}\" fill=\"#ff00ff\"/>"
         ));
+        p.bind(
+            &format!("view_{n}"),
+            "Box::new(TabButton::new())".to_owned(),
+        );
     };
     tab(p, 0, x, 62.0, "MIXER");
     x += 62.0 + 14.0;
@@ -407,7 +478,15 @@ fn column(p: &mut Plate) {
     p.grid(
         &[
             g("reverb_mode", "MODE"),
-            g("gate_hold", "HOLD"),
+            Item {
+                custom: Some(format!(
+                    "Box::new(SyncedKnob::new({}, {}, {}, &DIVISION_LENGTHS))",
+                    global_index("gate_hold"),
+                    global_index("gate_division"),
+                    global_index("gate_sync")
+                )),
+                ..g("gate_hold", "HOLD")
+            },
             g("gate_sync", "SYNC"),
             g("gate_release", "RELEASE"),
             g("gate_comp", "PRE-COMP"),
@@ -444,6 +523,7 @@ fn column(p: &mut Plate) {
     );
     p.meter(
         "return_out",
+        "MeterSource::Engine(meters::RETURN)",
         RX + 4.5 * cw - 6.0,
         y + 28.0 + ch + 6.0,
         12.0,
@@ -472,9 +552,33 @@ fn column(p: &mut Plate) {
     // In, gain reduction (clip and glue), out.
     let (my, mh) = (y + 34.0, PY + PH - y - 58.0);
     let mx = RX + 208.0;
-    p.meter("bus_in", mx, my, 12.0, mh, "IN");
-    p.meter("bus_gr", mx + 26.0, my, 12.0, mh, "GR");
-    p.meter("bus_out", mx + 52.0, my, 12.0, mh, "OUT");
+    p.meter(
+        "bus_in",
+        "MeterSource::Engine(meters::BUS_IN)",
+        mx,
+        my,
+        12.0,
+        mh,
+        "IN",
+    );
+    p.meter(
+        "bus_gr",
+        "MeterSource::Engine(meters::GAIN_REDUCTION)",
+        mx + 26.0,
+        my,
+        12.0,
+        mh,
+        "GR",
+    );
+    p.meter(
+        "bus_out",
+        "MeterSource::Output",
+        mx + 52.0,
+        my,
+        12.0,
+        mh,
+        "OUT",
+    );
 }
 
 fn page_ground(p: &mut Plate) {
@@ -507,7 +611,7 @@ fn mixer(p: &mut Plate) {
             v(voice, "mix_", "variation", "VARY"),
             v(voice, "mix_", "send", "SEND"),
             v(voice, "mix_", "pan", "PAN"),
-            v(voice, "mix_", "choke", "CHOKE").dropdown(),
+            v(voice, "mix_", "choke", "CHOKE").dropdown().wide(50.0),
         ];
         p.grid(&items, x, PY + 30.0, 1, sw, 58.0, 28.0);
         // The level fader.
@@ -519,8 +623,13 @@ fn mixer(p: &mut Plate) {
             "<rect id=\"fader.mix_{}_level\" x=\"{fx}\" y=\"{fy}\" width=\"{fw}\" height=\"{fh}\" fill=\"#ff00ff\"/>",
             voice.key
         ));
+        p.bind(
+            &format!("mix_{}_level", voice.key),
+            format!("Box::new(ParamFader::new({}))", voice_index(voice, "level")),
+        );
         p.meter(
             &format!("mix_{}_out", voice.key),
+            &voice_meter(voice),
             cx + 8.0,
             fy,
             10.0,
@@ -637,7 +746,7 @@ fn voice_page(p: &mut Plate, n: usize, voice: &Voice) {
         v(voice, "", "pcm_level", "LEVEL"),
         v(voice, "", "pcm_tune", "TUNE"),
         v(voice, "", "pcm_decay", "DECAY"),
-        v(voice, "", "pcm_hit", "HIT"),
+        v(voice, "", "pcm_hit", "HIT").wide(58.0),
         v(voice, "", "velocity_pcm", "VEL > PCM"),
     ];
     layer(p, PX + 2.0 * (lw + 8.0), "PCM", PCM, &pcm, Some(dac("pcm")));
@@ -723,8 +832,21 @@ fn voice_page(p: &mut Plate, n: usize, voice: &Voice) {
         ch,
         k,
     );
+    // Learn, under the note: the next note-on sets it (0025).
+    let cw = (vw - 30.0) / 4.0;
+    p.button(
+        &format!("{}_learn", voice.key),
+        format!(
+            "Box::new(LearnButton::new({}, LAST_NOTE_VALUE))",
+            voice_index(voice, "note")
+        ),
+        vx + 3.5 * cw,
+        by + 26.0 + 2.0 * ch,
+        "LEARN",
+    );
     p.meter(
         &format!("{}_out", voice.key),
+        &voice_meter(voice),
         vx + vw - 24.0,
         by + 30.0,
         12.0,
@@ -738,7 +860,16 @@ fn def_name(voice: &Voice) -> String {
     voice.name.to_uppercase()
 }
 
-fn main() {
+/// A voice's meter source, as a Rust expression.
+fn voice_meter(voice: &Voice) -> String {
+    format!(
+        "MeterSource::Engine(meters::voice(Voice::{}))",
+        camel(voice.key)
+    )
+}
+
+/// The whole faceplate: its art, controls, bindings and meters.
+pub fn plate() -> Plate {
     let mut p = Plate::new(def::VOICES.len() + 1);
     header(&mut p);
     column(&mut p);
@@ -746,32 +877,8 @@ fn main() {
     for (i, voice) in def::VOICES.iter().enumerate() {
         voice_page(&mut p, i + 1, voice);
     }
-
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/faceplate");
-    std::fs::create_dir_all(&root).expect("target/faceplate is writable");
-    let svg = root.join("vxn3.svg");
-    std::fs::write(&svg, p.svg()).expect("target/faceplate is writable");
-    render(&svg, &root);
-    let preview = root.join("preview");
-    std::fs::create_dir_all(&preview).expect("target/faceplate is writable");
-    for page in 0..p.page_art.len() {
-        let svg = preview.join(format!("page{page}.svg"));
-        std::fs::write(&svg, p.preview_svg(page)).expect("target/faceplate is writable");
-        render(&svg, &preview);
-    }
+    p
 }
 
-fn render(svg: &std::path::Path, out: &std::path::Path) {
-    match silkscreen_build::Faceplate::new(svg)
-        .font_dir(silkscreen_build::TEXT_FONT_DIR)
-        .scales(&[1.0, 2.0])
-        .out_dir(out)
-        .generate()
-    {
-        Ok(_) => println!("wrote {}", out.display()),
-        Err(e) => {
-            eprintln!("{e}");
-            std::process::exit(1);
-        }
-    }
-}
+/// Pages in the view group: the mixer, then each voice.
+pub const PAGES: usize = 1 + def::VOICES.len();

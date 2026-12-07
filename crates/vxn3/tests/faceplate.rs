@@ -1,0 +1,52 @@
+//! The committed `vxn3.svg` is the layout's output (ticket 0026): it is
+//! what people and the faceplate's art are drawn from, so it may not
+//! drift from what the plugin renders. After changing `layout.rs`,
+//! `VXN3_BLESS=1 cargo test -p vxn3` rewrites it; inspect the diff.
+//!
+//! `cargo test -p vxn3 --test faceplate -- --ignored` renders each page
+//! with its controls drawn in place, to `target/faceplate/preview/`, for
+//! reviewing a layout.
+
+#[allow(dead_code, clippy::pedantic)]
+#[path = "../layout.rs"]
+mod layout;
+
+use std::path::{Path, PathBuf};
+
+fn committed() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("vxn3.svg")
+}
+
+#[test]
+fn the_committed_svg_is_the_layouts() {
+    let svg = layout::plate().svg();
+    if std::env::var_os("VXN3_BLESS").is_some() {
+        std::fs::write(committed(), &svg).expect("vxn3.svg is writable");
+        return;
+    }
+    let on_disk = std::fs::read_to_string(committed()).unwrap_or_default();
+    assert!(
+        on_disk == svg,
+        "crates/vxn3/vxn3.svg is not layout.rs's output: run VXN3_BLESS=1 cargo test -p vxn3 \
+         and inspect the diff"
+    );
+}
+
+#[test]
+#[ignore = "renders previews for review"]
+fn previews() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/faceplate/preview");
+    std::fs::create_dir_all(&root).expect("target/ is writable");
+    let plate = layout::plate();
+    for page in 0..layout::PAGES {
+        let svg = root.join(format!("page{page}.svg"));
+        std::fs::write(&svg, plate.preview_svg(page)).expect("target/ is writable");
+        silkscreen_build::Faceplate::new(&svg)
+            .font_dir(silkscreen_build::TEXT_FONT_DIR)
+            .scales(&[1.0, 2.0])
+            .out_dir(&root)
+            .generate()
+            .unwrap_or_else(|e| panic!("{e}"));
+    }
+    println!("wrote {}", root.display());
+}

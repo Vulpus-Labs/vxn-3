@@ -12,9 +12,7 @@ use crate::ret::Return;
 use vxn3_dsp::{Plate, Smoothed, StepTable};
 use vxn3_params::{Global, Param};
 
-/// Beats per Gate Division step: 1/32 … 1/1, triplets at a third and
-/// two thirds of a beat.
-pub const DIVISION_BEATS: [f64; 8] = [0.125, 0.25, 1.0 / 3.0, 0.5, 2.0 / 3.0, 1.0, 2.0, 4.0];
+pub use vxn3_params::DIVISION_BEATS;
 
 /// The gate's opening ramp, so a tail still in the reverb doesn't click.
 const ATTACK_MS: f32 = 1.0;

@@ -22,6 +22,11 @@ pub use silkscreen_bridge::ParamIndex;
 /// note learn reads (ADR 0001 §8).
 pub const LAST_NOTE_VALUE: usize = 0;
 
+/// Beats per Gate Division step: 1/32 … 1/1, triplets at a third and
+/// two thirds of a beat. The engine's gate and the editor's hold knob
+/// share it.
+pub const DIVISION_BEATS: [f64; 8] = [0.125, 0.25, 1.0 / 3.0, 0.5, 2.0 / 3.0, 1.0, 2.0, 4.0];
+
 /// The engine meters (`Engine::meters`) the engine reports and the
 /// editor shows (ADR 0001 §7): each a stereo peak over the block, which
 /// telemetry keeps until the editor takes it.

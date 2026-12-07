@@ -1,16 +1,27 @@
 //! vxn-3: its parameters, faceplate and editor (ADR 0001 §9, §10).
 //!
-//! `vxn3.svg` is the visual design. `build.rs` renders it to PNGs and
-//! generates the `faceplate` module; this file declares the parameters
-//! binds each control to a parameter. The parameter table is generated
-//! from `vxn3-params`' declaration (ADR 0001 §10); the faceplate is a
-//! placeholder until ticket 0026.
+//! `layout.rs` lays the faceplate out from `vxn3-params`' declaration:
+//! `build.rs` runs it, renders its SVG to PNGs, generates the `faceplate`
+//! module and writes every control's binding, so a control can't be
+//! left unbound. The committed `vxn3.svg` is the layout's output, for
+//! people and for rendering the faceplate's art; `tests/faceplate.rs`
+//! keeps it so. The parameter table is generated from the same
+//! declaration (ADR 0001 §10).
+
+mod gr;
 
 use silkscreen::model::Taper;
-use silkscreen::{Binding, Editor, EditorState, EngineLink, ParamKnob, ParamSpec, PluginUi};
+use silkscreen::{
+    Binding, ControlId, Editor, EditorState, EngineLink, LearnButton, MeterSource, ParamDropDown,
+    ParamFader, ParamKnob, ParamSelector, ParamSpec, ParamToggle, PluginUi, SyncedKnob, TabButton,
+    Unbound,
+};
+use vxn3_params::{DIVISION_BEATS, LAST_NOTE_VALUE, meters};
 pub use vxn3_params::{Global, Param, Voice, VoiceParam};
 
-/// Generated from `vxn3.svg` by `silkscreen-build`.
+pub use gr::GainReduction;
+
+/// Generated from the layout's SVG by `silkscreen-build`.
 #[allow(missing_docs, clippy::pedantic)]
 pub mod faceplate {
     include!(concat!(env!("OUT_DIR"), "/vxn3.rs"));
@@ -23,13 +34,31 @@ mod table {
 }
 pub use table::PARAMS;
 
+include!(concat!(env!("OUT_DIR"), "/bindings.rs"));
+
+/// Gate Division's lengths, for the hold knob's travel synced.
+#[allow(clippy::cast_possible_truncation)]
+const DIVISION_LENGTHS: [f32; DIVISION_BEATS.len()] = {
+    let mut lengths = [0.0; DIVISION_BEATS.len()];
+    let mut i = 0;
+    while i < lengths.len() {
+        lengths[i] = DIVISION_BEATS[i] as f32;
+        i += 1;
+    }
+    lengths
+};
+
 /// The editor's long-lived state, bound to the engine through `link`.
 #[must_use]
 pub fn state(link: Box<dyn EngineLink>) -> EditorState {
-    let controls = faceplate::Controls::<Box<dyn Binding>> {
-        level: Box::new(ParamKnob::new(Param::Global(Global::Master).index())),
-    };
-    EditorState::new(&faceplate::LAYOUT, &PARAMS, controls.into_array(), link)
+    let mut state = EditorState::new(&faceplate::LAYOUT, &PARAMS, controls().into_array(), link);
+    for (control, source) in meter_sources() {
+        state.set_meter_source(control, source);
+    }
+    state.set_widget(faceplate::ids::BUS_GR, |_| {
+        Box::new(GainReduction::new(faceplate::ids::BUS_GR))
+    });
+    state
 }
 
 /// What every host needs to know about the editor.

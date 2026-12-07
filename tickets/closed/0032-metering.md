@@ -38,10 +38,10 @@ widget of vxn-3's own (`EditorState::set_widget`) reading the same
       left, the glue's reduction on a steady sine over threshold, the
       clipper's at a known drive).
 - [x] Cost measured with every voice sounding, recorded in ADR 0001 §7.
-- [ ] The faceplate: a stereo meter by each mixer fader and on each
+- [x] The faceplate: a stereo meter by each mixer fader and on each
       voice page; one on the return; bus IN, GR (glue and clip, side by
       side) and OUT.
-- [ ] Snapshots with the harness driving each meter (`engine_meter`),
+- [x] Snapshots with the harness driving each meter (`engine_meter`),
       the reduction meter included.
 
 ## Progress (2026-12-07)
@@ -60,6 +60,16 @@ bimodal, 2.3 or 2.5–2.8 µs a sample, for HEAD's code as much as this
 change's; in a fresh checkout's target both hold at 2.3. Compare costs
 in clean checkouts, alternating.
 
-The faceplate and the gain-reduction widget wait for 0026's layout to
-land in `crates/vxn3`; the draft (`scratch/faceplate`) already places
-every meter.
+The faceplate and the gain-reduction widget waited for 0026's layout to
+land in `crates/vxn3`.
+
+## Close-out (2026-12-07)
+
+The editor half: `build.rs` generates each meter's source from the
+layout (`meter_sources()`: `MeterSource::Engine(meters::…)` for the
+voices, return, bus input and reduction, `MeterSource::Output` for the
+bus's output), set in `state()`. `src/gr.rs` is the reduction widget:
+two bars, clip and glue, lit from the top in 1 dB segments down to
+−24 dB (`segments_light_from_the_top_by_the_db`). `the_meters_show_the_engines`
+drives every engine meter and the reduction (2 and 4, so 6 and 12 dB)
+and snapshots the mixer at 2x (`meters_2x`).

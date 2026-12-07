@@ -7,18 +7,86 @@ use vxn3::{Global, Param, faceplate::ids};
 
 const LEVEL: vxn3_params::ParamIndex = Param::Global(Global::Master).index();
 
+/// Each page's tab, in order: the mixer, then the voices.
+const TABS: [silkscreen::ControlId; 15] = [
+    ids::VIEW_0,
+    ids::VIEW_1,
+    ids::VIEW_2,
+    ids::VIEW_3,
+    ids::VIEW_4,
+    ids::VIEW_5,
+    ids::VIEW_6,
+    ids::VIEW_7,
+    ids::VIEW_8,
+    ids::VIEW_9,
+    ids::VIEW_10,
+    ids::VIEW_11,
+    ids::VIEW_12,
+    ids::VIEW_13,
+    ids::VIEW_14,
+];
+
 #[test]
-fn the_faceplate_draws() {
+fn every_page_draws_when_its_tab_is_pressed() {
+    // Silent meters still settle for a while; let them rest first.
     let mut h = Harness::new(vxn3::editor, 1.0);
-    assert_snapshot!(h, "initial_1x");
+    h.advance(5000.0);
+    assert_snapshot!(h, "page_00_1x");
+    for (n, &tab) in TABS.iter().enumerate().skip(1) {
+        h.click(tab).advance(16.0);
+        assert_snapshot!(h, &format!("page_{n:02}_1x"));
+    }
+    h.click(TABS[0]).advance(16.0);
+    assert_snapshot!(h, "page_00_1x");
 }
 
 #[test]
-fn dragging_the_level_knob_raises_the_master_level() {
+fn dragging_the_master_knob_raises_the_master_level() {
     let mut h = Harness::new(vxn3::editor, 1.0);
     let before = h.model().get(LEVEL);
-    h.drag(ids::LEVEL, -20.0);
+    h.drag(ids::MASTER, -20.0);
     assert!(h.model().get(LEVEL) > before);
+}
+
+#[test]
+fn a_mixer_fader_moves_its_voices_level() {
+    let mut h = Harness::new(vxn3::editor, 1.0);
+    let level = Param::Voice(vxn3::Voice::Snare, vxn3::VoiceParam::Level).index();
+    let before = h.model().get(level);
+    h.drag(ids::MIX_SNARE_LEVEL, 30.0);
+    assert!(h.model().get(level) < before);
+}
+
+/// The meters, each from its engine meter: the voices', the return's,
+/// the bus's input and output, and its gain reduction hanging down.
+#[test]
+fn the_meters_show_the_engines() {
+    use vxn3_params::meters;
+    let mut h = Harness::new(vxn3::editor, 2.0);
+    let loud = vec![0.7_f32; 256];
+    h.output(&[&loud, &loud]);
+    for (i, v) in vxn3::Voice::ALL.into_iter().enumerate() {
+        #[allow(clippy::cast_precision_loss)]
+        let level = 0.05 + 0.065 * i as f32;
+        h.engine_meter(meters::voice(v), [level, level * 0.5]);
+    }
+    h.engine_meter(meters::RETURN, [0.2, 0.3])
+        .engine_meter(meters::BUS_IN, [0.9, 0.8])
+        // 6 dB from the clipper, 12 from the glue.
+        .engine_meter(meters::GAIN_REDUCTION, [2.0, 4.0])
+        .advance(16.0);
+    assert_snapshot!(h, "meters_2x");
+}
+
+#[test]
+fn a_voices_learn_button_arms_its_note() {
+    let mut h = Harness::new(vxn3::editor, 1.0);
+    let note = Param::Voice(vxn3::Voice::Kick, vxn3::VoiceParam::Note).index();
+    h.click(TABS[1]).advance(16.0);
+    h.click(ids::KICK_LEARN).advance(16.0);
+    let learning = h.model().learning().expect("the button arms learn");
+    assert_eq!(learning.param, note);
+    assert_eq!(learning.source, vxn3_params::LAST_NOTE_VALUE);
 }
 
 #[test]
