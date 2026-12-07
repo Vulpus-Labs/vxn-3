@@ -1,6 +1,6 @@
 # Checks every push and pull request: the full list on ARM64 macOS, where
-# snapshots are blessed; clippy and tests on Linux and Windows; and the
-# CLAP and VST3 bundles built and validated on all three.
+# snapshots are blessed, with its bundle; clippy and tests on Linux and
+# Windows; and the CLAP and VST3 bundles built and validated on all three.
 
 name: ci
 
@@ -35,6 +35,13 @@ jobs:
         run: cargo doc --workspace --no-deps
         env:
           RUSTDOCFLAGS: -D warnings
+      # The macOS bundle runs here, not in the bundle matrix: a run's
+      # second macOS job kept waiting 15 minutes for a runner and being
+      # cancelled, even queued after this one.
+      - name: silkscreen's build tool
+        run: cargo install --locked --git https://github.com/Vulpus-Labs/silkscreen --tag "$SILKSCREEN_TAG" silkscreen-tool
+      - name: Bundle and validate
+        run: cargo silkscreen bundle vxn3-plugin --vst3 --validate
 
   others:
     name: Clippy and tests (${{ matrix.os }})
@@ -62,18 +69,14 @@ jobs:
 
   # `cargo silkscreen bundle --vst3 --validate`: the CLAP, then the VST3
   # through clap-wrapper, with Steinberg's validator over it.
-  #
-  # After the macOS job, pass or fail: two macOS jobs queued at once
-  # kept losing one to a 15-minute queue cancel.
+  # macOS's is in the macOS job above.
   bundle:
     name: Bundle (${{ matrix.os }})
-    needs: macos
-    if: ${{ !cancelled() }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, ubuntu-24.04, windows-2025]
+        os: [ubuntu-24.04, windows-2025]
     steps:
       - uses: actions/checkout@v4
       - name: Linux packages
