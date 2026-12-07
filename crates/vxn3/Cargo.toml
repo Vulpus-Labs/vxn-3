@@ -9,12 +9,15 @@ publish.workspace = true
 
 [dependencies]
 silkscreen.workspace = true
+vxn3-params.workspace = true
 
 [build-dependencies]
 silkscreen-build.workspace = true
+vxn3-params.workspace = true
 
 [dev-dependencies]
 silkscreen-harness.workspace = true
+vxn3-params.workspace = true
 
 [lints]
 workspace = true

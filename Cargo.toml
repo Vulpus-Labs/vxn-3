@@ -4,6 +4,7 @@
 resolver = "3"
 members = [
     "crates/vxn3-dsp",
+    "crates/vxn3-params",
     "crates/vxn3-engine",
     "crates/vxn3",
     "crates/vxn3-plugin",
@@ -18,6 +19,7 @@ publish = false
 
 [workspace.dependencies]
 vxn3-dsp = { path = "crates/vxn3-dsp" }
+vxn3-params = { path = "crates/vxn3-params" }
 vxn3-engine = { path = "crates/vxn3-engine" }
 vxn3 = { path = "crates/vxn3" }
 # silkscreen, the public library: every crate at one tag. To work on it

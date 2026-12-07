@@ -11,6 +11,12 @@ depends: ["0002"]
 
 The engine's frame: MIDI notes through the note map to fourteen voices, two slots each, round-robin, with a 2 ms fade for a slot stolen by a third hit (ADR 0001 §2). Blocks, parameter smoothing, the main output. Voices are silent stubs.
 
+## Notes
+
+Body Tune is an offset from each voice's own pitch (the toms' low, mid
+and high, the kick's and snare's), which the engine holds per voice: the
+parameter table has one default for every voice (0002).
+
 ## Acceptance criteria
 
 - [ ] A note triggers its voice's next slot; a test shows two overlapping hits both sound and a third fades the oldest.

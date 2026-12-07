@@ -1515,6 +1515,7 @@ dependencies = [
  "silkscreen",
  "silkscreen-build",
  "silkscreen-harness",
+ "vxn3-params",
 ]
 
 [[package]]
@@ -1527,6 +1528,14 @@ version = "0.0.1"
 dependencies = [
  "silkscreen-bridge",
  "vxn3-dsp",
+ "vxn3-params",
+]
+
+[[package]]
+name = "vxn3-params"
+version = "0.0.1"
+dependencies = [
+ "silkscreen-bridge",
 ]
 
 [[package]]

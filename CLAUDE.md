@@ -46,8 +46,12 @@ else.
 ## Layout
 
 - `crates/vxn3-dsp`: generic kernels, with their tests.
+- `crates/vxn3-params`: the parameters' declaration (`src/def.rs`) and
+  the typed names generated from it. After changing the declaration,
+  `VXN3_BLESS=1 cargo test -p vxn3-params` rewrites `PARAMETERS.md` and
+  `ids.ledger`; inspect the diff. Never remove a line from the ledger.
 - `crates/vxn3-engine`: the drum machine's DSP (`Drums`).
-- `crates/vxn3`: the parameter table, `vxn3.svg` and the editor.
+- `crates/vxn3`: the `ParamSpec` table, `vxn3.svg` and the editor.
 - `crates/vxn3-plugin`: the CLAP plugin; VST3 through silkscreen's
   wrapper.
 
