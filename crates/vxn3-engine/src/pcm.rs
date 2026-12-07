@@ -97,6 +97,13 @@ impl PcmHit {
         }
     }
 
+    /// PCM Decay's envelope now, from 1 at the strike: the sound's own
+    /// decay is in the ROM, quantised at full scale as a ROM machine's.
+    #[must_use]
+    pub fn envelope(&self) -> f32 {
+        if self.alive() { self.amp } else { 0.0 }
+    }
+
     /// Whether it still sounds.
     #[must_use]
     pub fn alive(&self) -> bool {

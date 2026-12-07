@@ -143,6 +143,12 @@ impl NoiseHit {
         }
     }
 
+    /// Its envelope now, from 1 at the strike.
+    #[must_use]
+    pub fn envelope(&self) -> f32 {
+        self.amp
+    }
+
     /// Whether it still sounds.
     #[must_use]
     pub fn alive(&self) -> bool {

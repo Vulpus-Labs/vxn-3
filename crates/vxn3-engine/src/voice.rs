@@ -51,6 +51,12 @@ const LAW: [VoiceParam; LAYERS] = [
     VoiceParam::NoiseLaw,
     VoiceParam::PcmLaw,
 ];
+/// The layers' envelope positions.
+const ENV_AT: [VoiceParam; LAYERS] = [
+    VoiceParam::BodyEnvAt,
+    VoiceParam::NoiseEnvAt,
+    VoiceParam::PcmEnvAt,
+];
 /// The layers' input filters.
 const PREFILTER: [VoiceParam; LAYERS] = [
     VoiceParam::BodyPrefilter,
@@ -68,6 +74,10 @@ const JITTER_CLOCK: f32 = 0.02;
 /// would be.
 const BANK_PHASES: [f32; MAX_SQUARES] = [0.0, 0.37, 0.71, 0.19, 0.53, 0.88];
 
+/// The least full scale a quantiser placed before the envelope takes:
+/// −120 dB, where a layer is silent.
+const MIN_SCALE: f32 = 1e-6;
+
 /// A tracking reconstruction filter's cutoff, against the clock: just
 /// under the clock's Nyquist.
 const RECON_TRACKING: f32 = 0.45;
@@ -75,7 +85,16 @@ const RECON_TRACKING: f32 = 0.45;
 /// A voice's modelled DAC's settings (ADR 0001 §5), as plain values.
 #[derive(Clone, Copy, Debug)]
 struct DacSettings {
+    /// The base clock, before tracking.
     clock: f32,
+    /// How far the clock follows Tune, `0..=1`.
+    track: f32,
+    /// The clock as it runs: the base clock tracking Tune, with
+    /// Variation's jitter.
+    running: f32,
+    /// Each layer's envelope applied before the DAC (Envelope, then
+    /// degrade) rather than after it.
+    env_first: [bool; LAYERS],
     /// Each layer's input filter, `0..=1`; 0 is off.
     prefilter: [f32; LAYERS],
     /// Each layer's Bits position.
@@ -93,13 +112,13 @@ impl DacSettings {
     /// one-pole from twice the clock (amount near 0) down to half the
     /// clock, its Nyquist (amount 1).
     fn prefilter_cutoff(&self, amount: f32) -> f32 {
-        0.5 * self.clock * 4f32.powf(1.0 - amount)
+        0.5 * self.running * 4f32.powf(1.0 - amount)
     }
 
     /// The reconstruction filter's cutoff.
     fn recon_cutoff(&self) -> f32 {
         if self.tracks {
-            RECON_TRACKING * self.clock
+            RECON_TRACKING * self.running
         } else {
             self.cutoff
         }
@@ -191,6 +210,7 @@ impl Slot {
         &mut self,
         layers: &mut [[f32; crate::BLOCK]; LAYERS],
         n: usize,
+        envs: &mut [[f32; crate::BLOCK]; LAYERS],
         fade_step: f32,
         Controls {
             body: ctl,
@@ -220,6 +240,16 @@ impl Slot {
         for i in 0..n {
             if self.state == SlotState::Idle {
                 return;
+            }
+            // Each layer's envelope and level, for a quantiser placed
+            // before the envelope: the loudest slot's.
+            let env = [
+                self.body.envelope() * ctl.gain[i],
+                self.noise.envelope() * nctl.gain[i],
+                self.pcm.envelope() * pctl.gain[i],
+            ];
+            for (e, v) in envs.iter_mut().zip(env) {
+                e[i] = e[i].max(v * self.fade);
             }
             layers[0][i] += self.body.tick(ctl, i, strike) * self.fade;
             layers[1][i] += self.noise.tick(nctl, i, self.pitch, noise_decay) * self.fade;
@@ -322,6 +352,9 @@ impl VoiceState {
         let pan = get(VoiceParam::Pan);
         let dac = DacSettings {
             clock: get(VoiceParam::Clock),
+            track: get(VoiceParam::Track),
+            running: get(VoiceParam::Clock),
+            env_first: ENV_AT.map(|p| get(p) >= 0.5),
             prefilter: PREFILTER.map(get),
             bits: BITS.map(get),
             laws: LAW.map(get),
@@ -398,7 +431,10 @@ impl VoiceState {
     /// Retune the DAC's clock and filters to its settings.
     fn retune(&mut self) {
         let sr = self.sample_rate;
-        self.hold.set_clock(self.dac.clock * self.clock_scale, sr);
+        // The clock tracks the voice's Tune (not a layer's own tune).
+        let ratio = (self.tunes.0 * self.dac.track / 12.0).exp2();
+        self.dac.running = self.dac.clock * ratio * self.clock_scale;
+        self.hold.set_clock(self.dac.running, sr);
         for (f, &amount) in self.prefilters.iter_mut().zip(&self.dac.prefilter) {
             if amount > 0.0 {
                 f.set(self.dac.prefilter_cutoff(amount), sr);
@@ -436,6 +472,13 @@ impl VoiceState {
                 self.tune.set(self.tunes.0 + self.tunes.1);
                 self.noise_cut.set(self.noise_cutoff_octaves());
                 self.pcm_semis.set(self.tunes.0 + self.pcm_tune);
+                if self.dac.track != 0.0 {
+                    self.retune();
+                }
+            }
+            VoiceParam::Track => {
+                self.dac.track = value;
+                self.retune();
             }
             VoiceParam::BodyTune => {
                 self.tunes.1 = value;
@@ -493,6 +536,8 @@ impl VoiceState {
         } else if let Some(l) = find(&LAW) {
             self.dac.laws[l] = value;
             self.quantisers[l] = quantiser(self.dac.bits[l], value);
+        } else if let Some(l) = find(&ENV_AT) {
+            self.dac.env_first[l] = value >= 0.5;
         }
     }
 
@@ -754,6 +799,7 @@ impl VoiceState {
         for layer in layers.iter_mut() {
             layer[..n].fill(0.0);
         }
+        let mut envs = [[0.0; crate::BLOCK]; LAYERS];
         for slot in &mut self.slots {
             let controls = Controls {
                 body: &self.ctl,
@@ -761,10 +807,10 @@ impl VoiceState {
                 pcm: &self.pctl,
                 rom: self.rom,
             };
-            slot.render(layers, n, self.fade_step, controls);
+            slot.render(layers, n, &mut envs, self.fade_step, controls);
         }
         let mut mono = [0.0; crate::BLOCK];
-        self.dac(layers, &mut mono[..n], table);
+        self.dac(layers, &envs, &mut mono[..n], table);
         self.output(&mono[..n], left, right);
         if !self.active() {
             self.tail = self.tail.saturating_sub(n);
@@ -785,8 +831,15 @@ impl VoiceState {
     }
 
     /// The layers' `out.len()` samples through the DAC, summed into
-    /// `out`.
-    fn dac(&mut self, layers: &[[f32; crate::BLOCK]; LAYERS], out: &mut [f32], table: &StepTable) {
+    /// `out`. A layer degraded before its envelope (the default) has its
+    /// quantiser's full scale follow `envs`.
+    fn dac(
+        &mut self,
+        layers: &[[f32; crate::BLOCK]; LAYERS],
+        envs: &[[f32; crate::BLOCK]; LAYERS],
+        out: &mut [f32],
+        table: &StepTable,
+    ) {
         for (i, o) in out.iter_mut().enumerate() {
             let mut input = [layers[0][i], layers[1][i], layers[2][i]];
             for (((x, f), &amount), &bypassed) in input
@@ -799,7 +852,15 @@ impl VoiceState {
                     *x = f.tick(*x).0;
                 }
             }
-            let held = self.hold.tick(table, input, self.bypass, &self.quantisers);
+            let mut scale = [1.0; LAYERS];
+            for ((s, e), &first) in scale.iter_mut().zip(envs).zip(&self.dac.env_first) {
+                if !first {
+                    *s = e[i].max(MIN_SCALE);
+                }
+            }
+            let held = self
+                .hold
+                .tick_scaled(table, input, self.bypass, &self.quantisers, scale);
             // The degraded layers through the reconstruction filter; the
             // others past it.
             let (mut dac, mut dry) = (0.0, 0.0);
@@ -939,7 +1000,7 @@ mod tests {
                 ins.push(x);
             }
             let mut mono = [0.0; crate::BLOCK];
-            v.dac(&layers, &mut mono, &table);
+            v.dac(&layers, &[[1.0; crate::BLOCK]; LAYERS], &mut mono, &table);
             out.extend(mono);
         }
         (ins, out)
@@ -963,6 +1024,49 @@ mod tests {
             let x = ins[i - lat];
             let want = x[0] + x[1] + x[2];
             assert_eq!(out[i].to_bits(), want.to_bits(), "{i}");
+        }
+    }
+
+    #[test]
+    #[allow(clippy::cast_precision_loss)]
+    fn a_voices_layers_step_on_the_same_clock_edges() {
+        // The same signal in each layer alone, each layer degraded alike:
+        // the same output, bit for bit, so the same steps at the same
+        // instants.
+        let table = StepTable::for_rate(SR);
+        let render = |layer: usize| {
+            let mut v = voice();
+            for l in 0..LAYERS {
+                v.set(DEGRADE[l], 1.0);
+                v.set(BITS[l], 3.0);
+                v.set(LAW[l], 1.0);
+                v.set(PREFILTER[l], 0.4);
+            }
+            v.set(VoiceParam::Clock, 7_123.0);
+            let mut out = Vec::new();
+            for b in 0..32 {
+                let mut layers = [[0.0; crate::BLOCK]; LAYERS];
+                for (i, x) in layers[layer].iter_mut().enumerate() {
+                    let t = (b * crate::BLOCK + i) as f32;
+                    *x = (t * 0.043).sin() * 0.8 * (-t / 900.0).exp();
+                }
+                let mut mono = [0.0; crate::BLOCK];
+                v.dac(&layers, &[[0.5; crate::BLOCK]; LAYERS], &mut mono, &table);
+                out.extend(mono);
+            }
+            out
+        };
+        let first = render(0);
+        assert!(first.iter().any(|x| x.abs() > 0.1));
+        for layer in 1..LAYERS {
+            let y = render(layer);
+            assert!(
+                first
+                    .iter()
+                    .zip(&y)
+                    .all(|(a, b)| a.to_bits() == b.to_bits()),
+                "{layer}"
+            );
         }
     }
 

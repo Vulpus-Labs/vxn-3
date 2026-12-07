@@ -156,13 +156,30 @@ impl<const L: usize> Hold<L> {
     /// Each layer's new value at a clock tick goes through its
     /// quantiser. A layer with `bypass` set comes out as it went in.
     #[inline]
-    #[allow(clippy::cast_precision_loss)]
     pub fn tick(
         &mut self,
         table: &StepTable,
         input: [f32; L],
         bypass: [bool; L],
         quantise: &[Quantiser; L],
+    ) -> [f32; L] {
+        self.tick_scaled(table, input, bypass, quantise, [1.0; L])
+    }
+
+    /// [`tick`](Self::tick) with each quantiser's full scale at `scale`
+    /// (above 0): a value `x` is quantised as `scale · q(x / scale)`,
+    /// its steps shrinking with the scale. An envelope passed as the
+    /// scale makes the quantisation noise die with it, as a DAC before
+    /// an analogue VCA. At 1 it is [`tick`](Self::tick), bit for bit.
+    #[inline]
+    #[allow(clippy::cast_precision_loss)]
+    pub fn tick_scaled(
+        &mut self,
+        table: &StepTable,
+        input: [f32; L],
+        bypass: [bool; L],
+        quantise: &[Quantiser; L],
+        scale: [f32; L],
     ) -> [f32; L] {
         let mask = RING - 1;
         let at = self.at;
@@ -182,12 +199,13 @@ impl<const L: usize> Hold<L> {
             for (k, tap) in taps.iter_mut().enumerate().take(2 * z) {
                 *tap = table.residual(k as f32 - z as f32 + ago);
             }
-            for (((ring, (held, res)), &bypassed), q) in self
+            for ((((ring, (held, res)), &bypassed), q), &s) in self
                 .input
                 .iter()
                 .zip(self.held.iter_mut().zip(self.residuals.iter_mut()))
                 .zip(&bypass)
                 .zip(quantise)
+                .zip(&scale)
             {
                 let value = hermite(
                     [
@@ -198,7 +216,11 @@ impl<const L: usize> Hold<L> {
                     ],
                     1.0 - ago,
                 );
-                let value = q.apply(value);
+                let value = if s.to_bits() == 1f32.to_bits() || q.is_off() {
+                    q.apply(value)
+                } else {
+                    s * q.apply(value / s)
+                };
                 let height = value - *held;
                 *held = value;
                 if !bypassed && height != 0.0 {
