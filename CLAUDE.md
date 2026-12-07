@@ -43,6 +43,22 @@ else.
   the end of the table.
 - The faceplate is original art: never copy another product's skin.
 
+## Layout
+
+- `crates/vxn3-dsp`: generic kernels, with their tests.
+- `crates/vxn3-engine`: the drum machine's DSP (`Drums`).
+- `crates/vxn3`: the parameter table, `vxn3.svg` and the editor.
+- `crates/vxn3-plugin`: the CLAP plugin; VST3 through silkscreen's
+  wrapper.
+
+## Building the plugin
+
+Install silkscreen's tool at the tag `Cargo.toml` pins:
+`cargo install --locked --git https://github.com/Vulpus-Labs/silkscreen --tag v0.3.5 silkscreen-tool`.
+Then `cargo silkscreen bundle vxn3-plugin --vst3 --validate --install`
+builds `target/bundled/vxn-3.clap` and `vxn-3.vst3`, runs Steinberg's
+validator and installs both. Restart the DAW after installing.
+
 ## Verification
 
 ```sh

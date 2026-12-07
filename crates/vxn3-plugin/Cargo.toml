@@ -1,0 +1,27 @@
+[package]
+name = "vxn3-plugin"
+description = "vxn-3 as a CLAP plugin (and VST3, through silkscreen's wrapper)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+vxn3.workspace = true
+vxn3-engine.workspace = true
+silkscreen.workspace = true
+silkscreen-clap.workspace = true
+
+# How `cargo silkscreen bundle` wraps it. `id` and `name` must match the
+# plugin's `ID` and `NAME` in src/lib.rs.
+[package.metadata.silkscreen.clap]
+bundle = "vxn-3"
+id = "labs.vulpus.vxn3"
+name = "vxn-3"
+
+[lints]
+workspace = true

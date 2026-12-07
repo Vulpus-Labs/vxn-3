@@ -1,0 +1,20 @@
+[package]
+name = "vxn3"
+description = "vxn-3's parameters, faceplate and editor"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+silkscreen.workspace = true
+
+[build-dependencies]
+silkscreen-build.workspace = true
+
+[dev-dependencies]
+silkscreen-harness.workspace = true
+
+[lints]
+workspace = true

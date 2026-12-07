@@ -1,0 +1,53 @@
+# vxn-3, a drum machine (ADR 0001): its DSP kernels, its engine, its
+# parameters and editor, and the plugin.
+[workspace]
+resolver = "3"
+members = [
+    "crates/vxn3-dsp",
+    "crates/vxn3-engine",
+    "crates/vxn3",
+    "crates/vxn3-plugin",
+]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+vxn3-dsp = { path = "crates/vxn3-dsp" }
+vxn3-engine = { path = "crates/vxn3-engine" }
+vxn3 = { path = "crates/vxn3" }
+# silkscreen, the public library: every crate at one tag. To work on it
+# and vxn-3 together, see the [patch] at the end.
+silkscreen = { git = "https://github.com/Vulpus-Labs/silkscreen", tag = "v0.3.5" }
+silkscreen-bridge = { git = "https://github.com/Vulpus-Labs/silkscreen", tag = "v0.3.5" }
+silkscreen-build = { git = "https://github.com/Vulpus-Labs/silkscreen", tag = "v0.3.5" }
+silkscreen-clap = { git = "https://github.com/Vulpus-Labs/silkscreen", tag = "v0.3.5" }
+silkscreen-harness = { git = "https://github.com/Vulpus-Labs/silkscreen", tag = "v0.3.5" }
+
+[workspace.lints.rust]
+missing_docs = "warn"
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+
+# Faceplates are rendered by build scripts: unoptimised, that is slow.
+[profile.dev.build-override]
+opt-level = 3
+
+[profile.release.build-override]
+opt-level = 3
+
+# Work on silkscreen and vxn-3 together: uncomment, with silkscreen
+# checked out beside this repository. Comment it out again, and bump the
+# tag above, when silkscreen releases the change.
+# [patch."https://github.com/Vulpus-Labs/silkscreen"]
+# silkscreen = { path = "../silkscreen/crates/silkscreen" }
+# silkscreen-bridge = { path = "../silkscreen/crates/silkscreen-bridge" }
+# silkscreen-build = { path = "../silkscreen/crates/silkscreen-build" }
+# silkscreen-clap = { path = "../silkscreen/crates/silkscreen-clap" }
+# silkscreen-harness = { path = "../silkscreen/crates/silkscreen-harness" }
