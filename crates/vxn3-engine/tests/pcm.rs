@@ -11,7 +11,7 @@
 use silkscreen_bridge::{Engine, NoteEvent};
 use vxn3_engine::rom::Rom;
 use vxn3_engine::{Drums, SlotState};
-use vxn3_params::{Param, Voice, VoiceParam};
+use vxn3_params::{Global, Param, Voice, VoiceParam};
 
 const SR: f32 = 48_000.0;
 
@@ -19,6 +19,7 @@ const SR: f32 = 48_000.0;
 /// velocity reaches it only through Velocity → PCM), at `settings`.
 fn pcm_only(settings: &[(VoiceParam, f32)]) -> Drums {
     let mut e = Drums::loaded(SR);
+    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
     let p = |v| Param::Voice(Voice::Snare, v).index();
     e.set_param(p(VoiceParam::BodyLevel), -60.0);
     e.set_param(p(VoiceParam::NoiseLevel), -60.0);

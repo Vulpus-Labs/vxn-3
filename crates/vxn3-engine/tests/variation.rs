@@ -16,6 +16,7 @@ const NOTES: [u8; 14] = [36, 38, 37, 39, 41, 45, 48, 42, 46, 49, 51, 56, 75, 54]
 /// at Variation `amount`, dry (the reverb's gate outlasts `GAP`).
 fn engine(amount: f32) -> Drums {
     let mut e = Drums::loaded(SR);
+    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
     e.set_param(Param::Global(Global::ReturnLevel).index(), -60.0);
     for v in Voice::ALL {
         let mut set = |p, x| e.set_param(Param::Voice(v, p).index(), x);

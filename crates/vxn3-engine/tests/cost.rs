@@ -54,6 +54,21 @@ fn a_kit_playing() {
     }
     let t = measure(&[], 1.0);
     println!("  the plate: {t:.0} ns ({:+.0})", t - all);
+    let t = measure_bus_off();
+    println!("  bus mix 0: {t:.0} ns ({:+.0})", t - all);
+}
+
+/// The worst case at Bus Mix 0 (the bus a delay, its clipper and glue
+/// still running).
+fn measure_bus_off() -> f64 {
+    BUS_MIX.with(|m| m.set(0.0));
+    let t = measure(&[], 0.0);
+    BUS_MIX.with(|m| m.set(1.0));
+    t
+}
+
+thread_local! {
+    static BUS_MIX: std::cell::Cell<f32> = const { std::cell::Cell::new(1.0) };
 }
 
 /// ns a sample for the kit, with `changes` over the worst case.
@@ -64,6 +79,8 @@ fn measure(changes: &[(VoiceParam, f32)], mode: f32) -> f64 {
         (Global::GateHold, 2_000.0),
         (Global::ReverbDensity, 1.0),
         (Global::ReverbMode, mode),
+        (Global::BusMix, BUS_MIX.with(std::cell::Cell::get)),
+        (Global::ClipDrive, 12.0),
     ] {
         e.set_param(Param::Global(g).index(), x);
     }

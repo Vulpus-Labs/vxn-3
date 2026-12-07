@@ -24,6 +24,7 @@ fn kick(settings: &[(VoiceParam, f32)]) -> Vec<f32> {
 /// [`kick`] with the Era macro at `era`.
 fn kick_at_era(era: f32, settings: &[(VoiceParam, f32)]) -> Vec<f32> {
     let mut e = Drums::loaded(SR);
+    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
     e.set_param(Param::Global(Global::Era).index(), era);
     let p = |v| Param::Voice(Voice::Kick, v).index();
     for (q, x) in [

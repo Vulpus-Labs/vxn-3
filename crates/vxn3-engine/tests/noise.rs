@@ -12,7 +12,7 @@
 
 use silkscreen_bridge::{Engine, NoteEvent};
 use vxn3_engine::{Drums, LATENCY};
-use vxn3_params::{Param, Voice, VoiceParam};
+use vxn3_params::{Global, Param, Voice, VoiceParam};
 
 const SR: f32 = 48_000.0;
 
@@ -20,6 +20,7 @@ const SR: f32 = 48_000.0;
 /// alone, undegraded and dry, at `settings`.
 fn noise_only(settings: &[(VoiceParam, f32)]) -> Drums {
     let mut e = Drums::loaded(SR);
+    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
     let p = |v| Param::Voice(Voice::Snare, v).index();
     e.set_param(p(VoiceParam::BodyLevel), -60.0);
     e.set_param(p(VoiceParam::PcmLevel), -60.0);
@@ -189,6 +190,7 @@ fn a_layer_off_at_the_strike_is_silent_for_the_hit() {
 fn the_clap_and_tambourine_burst_at_their_spacing_then_tail() {
     for (voice, key) in [(Voice::Clap, 39), (Voice::Tambourine, 54)] {
         let mut e = Drums::loaded(SR);
+        e.set_param(Param::Global(Global::BusMix).index(), 0.0);
         let p = |v| Param::Voice(voice, v).index();
         e.set_param(p(VoiceParam::PcmLevel), -60.0);
         e.set_param(p(VoiceParam::NoiseDegrade), 0.0);

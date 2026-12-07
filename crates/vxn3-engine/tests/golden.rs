@@ -1,6 +1,7 @@
 //! Each sounding voice with its defaults, dry (the reverb's return
 //! off), and the snare and clap wet, through the non-linear reverb in
-//! each shape and the plate, bit for bit, against
+//! each shape and the plate, and the snare through the bus, bit for
+//! bit, against
 //! `tests/golden/<voice>.f32` (`VXN3_BLESS=1` rewrites them; listen to
 //! what changed before you do). The engine uses the platform's `sin`,
 //! `cos` and `exp2`, so the golden files are ARM64 macOS's, where they
@@ -26,6 +27,8 @@ fn wet(name: &str, key: u8, shape: f32) {
 
 fn render(name: &str, key: u8, globals: &[(Global, f32)]) {
     let mut e = Drums::loaded(48_000.0);
+    // The bus a delay: these pin the voices and the reverb, `bus` the bus.
+    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
     for &(g, x) in globals {
         e.set_param(Param::Global(g).index(), x);
     }
@@ -105,4 +108,19 @@ golden_wet! {
     snare_rising: "snare_rising" at 38, 1.0,
     clap_flat: "clap_flat" at 39, 0.0,
     snare_plate: "snare_plate" at 38, 2.0,
+}
+
+/// The snare through the bus in use: driven 12 dB, the glue at its
+/// defaults, Bus Mix 1.
+#[test]
+#[cfg_attr(
+    not(all(target_os = "macos", target_arch = "aarch64")),
+    ignore = "golden renders are ARM64 macOS's"
+)]
+fn snare_bus() {
+    render(
+        "snare_bus",
+        38,
+        &[(Global::BusMix, 1.0), (Global::ClipDrive, 12.0)],
+    );
 }

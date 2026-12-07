@@ -21,13 +21,17 @@
 //! - [`Delay`] and [`Allpass`]: fixed lines, read inside and between
 //!   samples.
 //! - [`Plate`]: a Dattorro-style figure-eight plate reverb.
+//! - [`Oversampler4`]: a function at 4×, through two half-band stages.
+//! - [`Compressor`]: a soft-knee feed-forward compressor's gain.
 
 mod blep;
+mod compressor;
 mod delay;
 mod halfband;
 mod hold;
 mod noise;
 mod one_pole;
+mod oversample;
 mod plate;
 mod quantise;
 mod recon;
@@ -38,11 +42,13 @@ mod svf;
 mod triangle;
 
 pub use blep::{blamp, blep};
+pub use compressor::Compressor;
 pub use delay::{Allpass, Delay};
 pub use halfband::{HalfBand, HalfBandDown, HalfBandUp};
 pub use hold::{Hold, StepTable};
 pub use noise::Noise;
 pub use one_pole::OnePole;
+pub use oversample::Oversampler4;
 pub use plate::Plate;
 pub use quantise::Quantiser;
 pub use recon::Reconstruction;

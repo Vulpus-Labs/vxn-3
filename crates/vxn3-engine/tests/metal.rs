@@ -10,12 +10,13 @@
 
 use silkscreen_bridge::{Engine, NoteEvent};
 use vxn3_engine::Drums;
-use vxn3_params::{Param, Voice, VoiceParam};
+use vxn3_params::{Global, Param, Voice, VoiceParam};
 
 /// An engine with every voice's noise and PCM layers and send off: the
 /// body alone, dry.
 fn body_only() -> Drums {
     let mut e = Drums::loaded(SR);
+    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
     for v in Voice::ALL {
         e.set_param(Param::Voice(v, VoiceParam::NoiseLevel).index(), -60.0);
         e.set_param(Param::Voice(v, VoiceParam::PcmLevel).index(), -60.0);

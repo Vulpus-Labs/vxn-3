@@ -6,14 +6,16 @@
 //! The frame: notes through the [`NoteMap`] to fourteen voices of three
 //! slots each, rendered in blocks of [`BLOCK`] samples, each voice's
 //! layers through its modelled DAC, summed through each voice's level
-//! and pan and the master level. Each voice's send, after its level,
-//! feeds the gated reverb, whose gate its hits key.
+//! and pan. Each voice's send, after its level, feeds the gated reverb,
+//! whose gate its hits key. The sum and the reverb's return go through
+//! the bus (clipper, glue, mix), then the master level.
 //!
 //! The output is [`LATENCY`] samples behind the notes: the DAC's hold
-//! draws its steps that late, the drive's oversampling adds its round
-//! trip, and every path waits for both.
+//! draws its steps that late, the voices' drive and the bus's clipper
+//! add their oversampling's round trips, and every path waits for all.
 
 mod body;
+mod bus;
 mod chain;
 mod dac;
 mod noise;
@@ -35,10 +37,16 @@ use reverb::Reverb;
 use voice::VoiceState;
 pub use voice::{LAYERS, SLOTS, SlotState, SlotView, level_gain};
 
-/// The engine's latency, in samples, at every sample rate: the hosts
-/// are told it.
+/// The voices' latency, in samples: their DACs' holds and their drive's
+/// oversampling. A hit's sound reaches the reverb this late, and its
+/// gate opens then.
 #[allow(clippy::cast_possible_truncation)]
-pub const LATENCY: u32 = (Hold::<LAYERS>::LATENCY + chain::Chain::LATENCY) as u32;
+pub const VOICES_LATENCY: u32 = (Hold::<LAYERS>::LATENCY + chain::Chain::LATENCY) as u32;
+
+/// The engine's latency, in samples, at every sample rate: the voices'
+/// and the bus's. The hosts are told it.
+#[allow(clippy::cast_possible_truncation)]
+pub const LATENCY: u32 = VOICES_LATENCY + bus::Bus::LATENCY as u32;
 
 /// The most samples rendered at once; longer host blocks are split.
 pub const BLOCK: usize = 64;
@@ -56,6 +64,7 @@ pub struct Drums {
     notes: NoteMap,
     voices: [VoiceState; Voice::ALL.len()],
     reverb: Reverb,
+    bus: bus::Bus,
     master: Smoothed,
     /// The DACs' step, for this sample rate.
     table: StepTable,
@@ -84,6 +93,7 @@ impl Drums {
             notes: NoteMap::new(&values),
             voices: Voice::ALL.map(|v| VoiceState::new(v, &values, sample_rate)),
             reverb: Reverb::new(&values, sample_rate),
+            bus: bus::Bus::new(&values, sample_rate),
             master: Smoothed::new(
                 master_gain(values[Param::Global(Global::Master).index().0 as usize]),
                 SMOOTH_MS,
@@ -146,7 +156,7 @@ impl Drums {
         v.hit(velocity);
         // A voice that sends keys the gate, which opens with its sound.
         if v.sends() {
-            self.reverb.trigger(LATENCY, v.softness());
+            self.reverb.trigger(VOICES_LATENCY, v.softness());
         }
     }
 
@@ -174,6 +184,7 @@ impl Drums {
             v.render(left, right, send, &mut self.layers, &self.table);
         }
         self.reverb.render(send, left, right, &self.table);
+        self.bus.process(left, right);
         for (l, r) in left.iter_mut().zip(right.iter_mut()) {
             let g = self.master.tick();
             *l *= g;
@@ -202,7 +213,10 @@ impl Engine for Drums {
             }
             Param::Voice(_, VoiceParam::Note) => self.notes.rebuild(&self.values),
             Param::Voice(v, vp) => self.voices[v.position()].set(vp, value),
-            Param::Global(g) => self.reverb.set(g, value, &self.values),
+            Param::Global(g) => {
+                self.reverb.set(g, value, &self.values);
+                self.bus.set(g, value);
+            }
         }
     }
 
@@ -257,6 +271,7 @@ impl Engine for Drums {
             v.reset();
         }
         self.reverb.reset();
+        self.bus.reset();
         self.master.snap(self.master.target());
     }
 }

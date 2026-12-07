@@ -4,7 +4,7 @@
 #![allow(clippy::cast_precision_loss)]
 
 use silkscreen_bridge::Engine;
-use vxn3_engine::{Drums, LATENCY};
+use vxn3_engine::{Drums, LATENCY, VOICES_LATENCY};
 use vxn3_params::{Global, Param, Voice};
 
 const SR: f32 = 48_000.0;
@@ -28,6 +28,7 @@ fn snare(
     len: usize,
 ) -> (Vec<f32>, Vec<f32>) {
     let mut e = Drums::loaded(SR);
+    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
     global(&mut e, Global::ReverbMode, mode);
     global(&mut e, Global::GateHold, hold);
     if !switches.is_empty() {
@@ -73,11 +74,13 @@ fn the_gate_shapes_the_plate_as_the_non_linear_program() {
         let (w, gates) = wet(mode, 250.0, &[], len);
         let start = gates.iter().position(|&g| g > 0.0).unwrap();
         let closed = start + gates[start..].iter().position(|&g| g == 0.0).unwrap();
-        // Nothing before the gate opens or after it closes.
-        assert!(w[..start].iter().all(|&s| s == 0.0));
-        assert!(w[closed..].iter().all(|&s| s == 0.0));
-        let held = rms(&w[start + 480..start + 12_000]);
-        let db: Vec<String> = w[start..closed]
+        // Nothing before the gate opens or after it closes, heard the
+        // bus's latency later.
+        let bus = (LATENCY - VOICES_LATENCY) as usize;
+        assert!(w[..start + bus].iter().all(|&s| s == 0.0));
+        assert!(w[closed + bus..].iter().all(|&s| s == 0.0));
+        let held = rms(&w[start + bus + 480..start + bus + 12_000]);
+        let db: Vec<String> = w[start + bus..closed + bus]
             .chunks(2_400)
             .map(|c| format!("{:6.1}", 20.0 * rms(c).log10()))
             .collect();
@@ -87,7 +90,7 @@ fn the_gate_shapes_the_plate_as_the_non_linear_program() {
     }
     // The same gate, opening and closing on the same samples.
     assert_eq!(halves[0], halves[1]);
-    assert_eq!(halves[0].0, LATENCY as usize);
+    assert_eq!(halves[0].0, VOICES_LATENCY as usize);
 }
 
 #[test]
@@ -123,6 +126,7 @@ fn switching_while_closed_is_at_once() {
     // Closed: the next hit plays the new mode exactly.
     let len = 9_600;
     let mut e = Drums::loaded(SR);
+    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
     global(&mut e, Global::ReverbMode, PLATE);
     let (direct, _) = snare(PLATE, true, 250.0, &[], len);
     e.hit(Voice::Snare, 1.0);
