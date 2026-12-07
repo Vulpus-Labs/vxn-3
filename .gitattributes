@@ -1,2 +1,5 @@
 # Snapshots are compared byte for byte.
 *.png binary
+# Generated files are compared with what the generator writes (LF).
+PARAMETERS.md text eol=lf
+*.ledger text eol=lf
