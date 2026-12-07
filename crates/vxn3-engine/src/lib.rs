@@ -16,6 +16,7 @@
 mod body;
 mod chain;
 mod noise;
+mod nonlinear;
 mod notes;
 mod pcm;
 mod reverb;

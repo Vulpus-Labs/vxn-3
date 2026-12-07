@@ -1,5 +1,5 @@
-//! A kit's CPU (0011): every voice sounding through its whole chain, at
-//! 48 kHz. Run in release: `cargo test --release -p vxn3-engine --test
+//! A kit's CPU (0011): every voice sounding through its whole chain and
+//! sending to the reverb, held open at its densest (0017), at 48 kHz. Run in release: `cargo test --release -p vxn3-engine --test
 //! cost -- --ignored --nocapture`.
 
 #![allow(
@@ -10,7 +10,7 @@
 
 use silkscreen_bridge::{Engine, NoteEvent};
 use vxn3_engine::Drums;
-use vxn3_params::{Param, Voice, VoiceParam};
+use vxn3_params::{Global, Param, Voice, VoiceParam};
 
 const SR: f32 = 48_000.0;
 
@@ -44,6 +44,10 @@ fn a_kit_playing() {
             ][..],
         ),
         ("Variation 0", &[(VoiceParam::Variation, 0.0)][..]),
+        (
+            "sends off (the reverb idle)",
+            &[(VoiceParam::Send, 0.0)][..],
+        ),
     ] {
         let t = measure(off);
         println!("  {label}: {t:.0} ns ({:+.0})", t - all);
@@ -53,6 +57,10 @@ fn a_kit_playing() {
 /// ns a sample for the kit, with `changes` over the worst case.
 fn measure(changes: &[(VoiceParam, f32)]) -> f64 {
     let mut e = Drums::loaded(SR);
+    // The reverb always open, at its densest.
+    for (g, x) in [(Global::GateHold, 2_000.0), (Global::ReverbDensity, 1.0)] {
+        e.set_param(Param::Global(g).index(), x);
+    }
     for v in Voice::ALL {
         let p = |q| Param::Voice(v, q).index();
         // The worst case: every layer on and degraded, the chain busy.
@@ -70,6 +78,7 @@ fn measure(changes: &[(VoiceParam, f32)]) -> f64 {
             (VoiceParam::BodyDecay, 5_000.0),
             (VoiceParam::NoiseDecay, 5_000.0),
             (VoiceParam::Variation, 50.0),
+            (VoiceParam::Send, 0.3),
         ] {
             e.set_param(p(q), x);
         }

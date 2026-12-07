@@ -2,10 +2,11 @@
 //! mono bus, a reverb, a pre-gate compressor and the gate, keyed by the
 //! hits of the voices that send, so the user routes nothing.
 //!
-//! The reverb itself is a placeholder Schroeder network until the
-//! non-linear program (0017); the return's filters, width and
-//! degradation come with 0019. The return goes to both sides equally.
+//! The reverb is the non-linear program ([`NonLinear`]); the plate mode
+//! comes with 0018, the return's filters, width and degradation with
+//! 0019.
 
+use crate::nonlinear::{MAX_SPAN_MS, NonLinear, Shape};
 use vxn3_dsp::Smoothed;
 use vxn3_params::{Global, Param};
 
@@ -130,11 +131,12 @@ impl Compressor {
         slope * (COMP_MAKEUP * -COMP_THRESHOLD_DB - over)
     }
 
-    fn tick(&mut self, x: f32) -> f32 {
+    /// The gain for the next sample, its detector fed `a` (the louder
+    /// side's magnitude: the sides are compressed together).
+    fn gain(&mut self, a: f32) -> f32 {
         if self.amount <= 0.0 {
-            return x;
+            return 1.0;
         }
-        let a = x.abs();
         let c = if a > self.env {
             self.attack
         } else {
@@ -142,92 +144,11 @@ impl Compressor {
         };
         self.env += (a - self.env) * c;
         let db = 20.0 * self.env.max(1e-9).log10();
-        x * 10f32.powf(self.gain_db(db) / 20.0)
+        10f32.powf(self.gain_db(db) / 20.0)
     }
 
     fn reset(&mut self) {
         self.env = 0.0;
-    }
-}
-
-/// A delay line of a fixed length, allocated once.
-#[derive(Clone, Debug)]
-struct Delay {
-    buf: Vec<f32>,
-    at: usize,
-}
-
-impl Delay {
-    #[allow(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        clippy::cast_precision_loss
-    )]
-    fn new(ms: f32, sample_rate: f32) -> Self {
-        Self {
-            buf: vec![0.0; ((ms * 0.001 * sample_rate).round() as usize).max(1)],
-            at: 0,
-        }
-    }
-
-    /// The sample `len` ago.
-    fn out(&self) -> f32 {
-        self.buf[self.at]
-    }
-
-    fn push(&mut self, x: f32) {
-        self.buf[self.at] = x;
-        self.at = (self.at + 1) % self.buf.len();
-    }
-
-    fn clear(&mut self) {
-        self.buf.fill(0.0);
-        self.at = 0;
-    }
-}
-
-/// The placeholder reverb (until 0017): parallel feedback combs into
-/// series all-passes.
-#[derive(Clone, Debug)]
-struct Diffuser {
-    combs: [Delay; 4],
-    allpasses: [Delay; 2],
-}
-
-impl Diffuser {
-    const COMBS_MS: [f32; 4] = [29.7, 37.1, 41.1, 43.7];
-    const ALLPASSES_MS: [f32; 2] = [5.0, 1.7];
-    const FEEDBACK: f32 = 0.8;
-    const ALLPASS: f32 = 0.7;
-
-    fn new(sample_rate: f32) -> Self {
-        Self {
-            combs: Self::COMBS_MS.map(|ms| Delay::new(ms, sample_rate)),
-            allpasses: Self::ALLPASSES_MS.map(|ms| Delay::new(ms, sample_rate)),
-        }
-    }
-
-    fn tick(&mut self, x: f32) -> f32 {
-        let mut y = 0.0;
-        for c in &mut self.combs {
-            let d = c.out();
-            c.push(x + Self::FEEDBACK * d);
-            y += d;
-        }
-        y *= 0.25;
-        for a in &mut self.allpasses {
-            let d = a.out();
-            let v = y + Self::ALLPASS * d;
-            a.push(v);
-            y = d - Self::ALLPASS * v;
-        }
-        y
-    }
-
-    fn clear(&mut self) {
-        for d in self.combs.iter_mut().chain(&mut self.allpasses) {
-            d.clear();
-        }
     }
 }
 
@@ -237,7 +158,11 @@ pub struct Reverb {
     sample_rate: f32,
     gate: Gate,
     comp: Compressor,
-    diffuser: Diffuser,
+    program: NonLinear,
+    /// Its settings, taken when the gate opens from closed.
+    shape: Shape,
+    density: f32,
+    release_ms: f32,
     level: Smoothed,
     hold_ms: f32,
     sync: bool,
@@ -266,7 +191,10 @@ impl Reverb {
             sample_rate,
             gate: Gate::new(get(Global::GateRelease), sample_rate),
             comp: Compressor::new(get(Global::GateComp), sample_rate),
-            diffuser: Diffuser::new(sample_rate),
+            program: NonLinear::new(sample_rate),
+            shape: shape(get(Global::ReverbShape)),
+            density: get(Global::ReverbDensity),
+            release_ms: get(Global::GateRelease),
             level: Smoothed::new(
                 crate::level_gain(get(Global::ReturnLevel)),
                 SMOOTH_MS,
@@ -291,7 +219,12 @@ impl Reverb {
             Global::GateHold => self.hold_ms = value,
             Global::GateSync => self.sync = value >= 0.5,
             Global::GateDivision => self.division = division(value),
-            Global::GateRelease => self.gate.set_release(value, self.sample_rate),
+            Global::GateRelease => {
+                self.release_ms = value;
+                self.gate.set_release(value, self.sample_rate);
+            }
+            Global::ReverbShape => self.shape = shape(value),
+            Global::ReverbDensity => self.density = value,
             Global::GateComp => self.comp.amount = value.clamp(0.0, 1.0),
             Global::ReturnLevel => self.level.set(crate::level_gain(value)),
             Global::AccentHold => self.accent_hold = value.clamp(0.0, 1.0),
@@ -355,7 +288,13 @@ impl Reverb {
             let now = self.now;
             self.now += 1;
             if now == self.first {
-                self.gate.trigger(self.hold_samples(self.first_scale));
+                let hold = self.hold_samples(self.first_scale);
+                // From closed, the taps over this hold and the release;
+                // while open they stay, so a retrigger doesn't jump.
+                if self.gate.phase == Phase::Closed {
+                    self.retap(hold);
+                }
+                self.gate.trigger(hold);
                 if self.first == self.last {
                     (self.first, self.last) = (NONE, NONE);
                 } else {
@@ -366,12 +305,12 @@ impl Reverb {
                 self.level.snap(self.level.target());
                 continue;
             }
-            let wet = self.comp.tick(self.diffuser.tick(x));
-            let y = wet * self.gate.tick() * self.level.tick();
-            *l += y;
-            *r += y;
+            let (wl, wr) = self.program.tick(x);
+            let g = self.comp.gain(wl.abs().max(wr.abs())) * self.gate.tick() * self.level.tick();
+            *l += wl * g;
+            *r += wr * g;
             if self.gate.phase == Phase::Closed {
-                self.diffuser.clear();
+                self.program.clear();
                 self.comp.reset();
             }
         }
@@ -381,10 +320,30 @@ impl Reverb {
     pub fn reset(&mut self) {
         self.gate.phase = Phase::Closed;
         self.gate.gain = 0.0;
-        self.diffuser.clear();
+        self.program.clear();
         self.comp.reset();
         self.first = NONE;
         self.last = NONE;
+    }
+}
+
+impl Reverb {
+    /// The program's taps over `hold` samples and the release.
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    fn retap(&mut self, hold: u32) {
+        let release = (self.release_ms * 0.001 * self.sample_rate).round() as usize;
+        let longest = (MAX_SPAN_MS * 0.001 * self.sample_rate) as usize;
+        let span = (hold as usize + release).min(longest);
+        self.program.retap(span, self.density, self.shape);
+    }
+}
+
+/// Reverb Envelope's shape from its value.
+fn shape(value: f32) -> Shape {
+    if value >= 0.5 {
+        Shape::Rising
+    } else {
+        Shape::Flat
     }
 }
 

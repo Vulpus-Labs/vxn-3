@@ -1,5 +1,6 @@
 //! Each sounding voice with its defaults, dry (the reverb's return
-//! off: the reverb has its own tests), bit for bit, against
+//! off), and the snare and clap wet, through the non-linear reverb in
+//! each shape, bit for bit, against
 //! `tests/golden/<voice>.f32` (`VXN3_BLESS=1` rewrites them; listen to
 //! what changed before you do). The engine uses the platform's `sin`,
 //! `cos` and `exp2`, so the golden files are ARM64 macOS's, where they
@@ -10,8 +11,19 @@ use vxn3_engine::Drums;
 use vxn3_params::{Global, Param};
 
 fn check(name: &str, key: u8) {
+    render(name, key, &[(Global::ReturnLevel, -60.0)]);
+}
+
+/// The reverb's return on, the envelope in `shape`.
+fn wet(name: &str, key: u8, shape: f32) {
+    render(name, key, &[(Global::ReverbShape, shape)]);
+}
+
+fn render(name: &str, key: u8, globals: &[(Global, f32)]) {
     let mut e = Drums::loaded(48_000.0);
-    e.set_param(Param::Global(Global::ReturnLevel).index(), -60.0);
+    for &(g, x) in globals {
+        e.set_param(Param::Global(g).index(), x);
+    }
     e.note(NoteEvent::On {
         channel: 9,
         key,
@@ -68,4 +80,23 @@ golden! {
     cowbell: "cowbell" at 56,
     clap: "clap" at 39,
     tambourine: "tambourine" at 54,
+}
+
+macro_rules! golden_wet {
+    ($($test:ident: $name:literal at $key:literal, $shape:literal),* $(,)?) => {$(
+        #[test]
+        #[cfg_attr(
+            not(all(target_os = "macos", target_arch = "aarch64")),
+            ignore = "golden renders are ARM64 macOS's"
+        )]
+        fn $test() {
+            wet($name, $key, $shape);
+        }
+    )*};
+}
+
+golden_wet! {
+    snare_flat: "snare_flat" at 38, 0.0,
+    snare_rising: "snare_rising" at 38, 1.0,
+    clap_flat: "clap_flat" at 39, 0.0,
 }
