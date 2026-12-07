@@ -1,4 +1,5 @@
-//! Each sounding voice with its defaults, bit for bit, against
+//! Each sounding voice with its defaults, dry (the reverb's return
+//! off: the reverb has its own tests), bit for bit, against
 //! `tests/golden/<voice>.f32` (`VXN3_BLESS=1` rewrites them; listen to
 //! what changed before you do). The engine uses the platform's `sin`,
 //! `cos` and `exp2`, so the golden files are ARM64 macOS's, where they
@@ -6,9 +7,11 @@
 
 use silkscreen_bridge::{Engine, NoteEvent};
 use vxn3_engine::Drums;
+use vxn3_params::{Global, Param};
 
 fn check(name: &str, key: u8) {
     let mut e = Drums::new(48_000.0);
+    e.set_param(Param::Global(Global::ReturnLevel).index(), -60.0);
     e.note(NoteEvent::On {
         channel: 9,
         key,

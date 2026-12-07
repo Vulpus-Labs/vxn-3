@@ -6,8 +6,8 @@
 //! The frame: notes through the [`NoteMap`] to fourteen voices of three
 //! slots each, rendered in blocks of [`BLOCK`] samples, each voice's
 //! layers through its modelled DAC, summed through each voice's level
-//! and pan and the master level. The voices' layers are silent stubs
-//! until E002.
+//! and pan and the master level. Each voice's send, after its level,
+//! feeds the gated reverb, whose gate its hits key.
 //!
 //! The output is [`LATENCY`] samples behind the notes: the DAC's hold
 //! draws its steps that late, the drive's oversampling adds its round
@@ -18,6 +18,7 @@ mod chain;
 mod noise;
 mod notes;
 mod pcm;
+mod reverb;
 pub mod rom;
 mod voice;
 
@@ -26,6 +27,8 @@ use vxn3_dsp::{Hold, Smoothed, StepTable};
 use vxn3_params::{COUNT, DEFAULTS, Global, Param, Voice, VoiceParam};
 
 pub use notes::NoteMap;
+pub use reverb::DIVISION_BEATS;
+use reverb::Reverb;
 use voice::VoiceState;
 pub use voice::{LAYERS, SLOTS, SlotState, SlotView, level_gain};
 
@@ -49,11 +52,14 @@ pub struct Drums {
     values: [f32; COUNT],
     notes: NoteMap,
     voices: [VoiceState; Voice::ALL.len()],
+    reverb: Reverb,
     master: Smoothed,
     /// The DACs' step, for this sample rate.
     table: StepTable,
     left: [f32; BLOCK],
     right: [f32; BLOCK],
+    /// The voices' sends, summed.
+    send: [f32; BLOCK],
     /// A voice's layers' sums, while it renders.
     layers: [[f32; BLOCK]; LAYERS],
     /// Whether the host's transport was playing last block.
@@ -70,6 +76,7 @@ impl Drums {
             values,
             notes: NoteMap::new(&values),
             voices: Voice::ALL.map(|v| VoiceState::new(v, &values, sample_rate)),
+            reverb: Reverb::new(&values, sample_rate),
             master: Smoothed::new(
                 master_gain(values[Param::Global(Global::Master).index().0 as usize]),
                 SMOOTH_MS,
@@ -78,6 +85,7 @@ impl Drums {
             table: StepTable::for_rate(sample_rate),
             left: [0.0; BLOCK],
             right: [0.0; BLOCK],
+            send: [0.0; BLOCK],
             layers: [[0.0; BLOCK]; LAYERS],
             playing: false,
         }
@@ -103,17 +111,38 @@ impl Drums {
 
     /// Play `voice` at `velocity` (`0..=1`), as a note mapped to it would.
     pub fn hit(&mut self, voice: Voice, velocity: f32) {
-        self.voices[voice.position()].hit(velocity);
+        let v = &mut self.voices[voice.position()];
+        v.hit(velocity);
+        // A voice that sends keys the gate, which opens with its sound.
+        if v.sends() {
+            self.reverb.trigger(LATENCY);
+        }
+    }
+
+    /// The reverb gate's gain at the last sample rendered (`0..=1`).
+    #[must_use]
+    pub fn gate(&self) -> f32 {
+        self.reverb.gate()
+    }
+
+    /// The gate's hold now, in ms: Gate Hold, or Gate Division at the
+    /// host's tempo.
+    #[must_use]
+    pub fn gate_hold_ms(&self) -> f32 {
+        self.reverb.hold_ms()
     }
 
     /// Render `left` and `right` (the same length, at most [`BLOCK`]).
     fn render(&mut self, n: usize) {
         let (left, right) = (&mut self.left[..n], &mut self.right[..n]);
+        let send = &mut self.send[..n];
         left.fill(0.0);
         right.fill(0.0);
+        send.fill(0.0);
         for v in &mut self.voices {
-            v.render(left, right, &mut self.layers, &self.table);
+            v.render(left, right, send, &mut self.layers, &self.table);
         }
+        self.reverb.render(send, left, right);
         for (l, r) in left.iter_mut().zip(right.iter_mut()) {
             let g = self.master.tick();
             *l *= g;
@@ -142,7 +171,7 @@ impl Engine for Drums {
             }
             Param::Voice(_, VoiceParam::Note) => self.notes.rebuild(&self.values),
             Param::Voice(v, vp) => self.voices[v.position()].set(vp, value),
-            Param::Global(_) => {}
+            Param::Global(g) => self.reverb.set(g, value),
         }
     }
 
@@ -154,12 +183,14 @@ impl Engine for Drums {
             }
         }
         self.playing = transport.playing;
+        self.reverb.set_tempo(transport.tempo);
     }
 
     fn note(&mut self, event: NoteEvent) {
         if let NoteEvent::On { key, velocity, .. } = event {
-            for v in self.notes.voices(key) {
-                self.voices[v.position()].hit(velocity);
+            let notes = self.notes;
+            for v in notes.voices(key) {
+                self.hit(v, velocity);
             }
         }
     }
@@ -194,6 +225,7 @@ impl Engine for Drums {
         for v in &mut self.voices {
             v.reset();
         }
+        self.reverb.reset();
         self.master.snap(self.master.target());
     }
 }

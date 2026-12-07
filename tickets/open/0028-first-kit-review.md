@@ -17,3 +17,4 @@ An init kit and a few factory kits (808-ish, 909-ish, 707-ish and LinnDrum-ish, 
 - [ ] The user has played the draft; follow-ups are tickets.
 - [ ] Variation jitter ranges at 100 % set by ear (starting point ±15 cents, ±5 % decay, ±2 % clock) and per-voice Variation defaults for hats, ride and tambourine settled; ADR 0001 §8 updated (from 0030).
 - [ ] The Era path set by ear: its depth at 1 (a first path: clock −2 octaves, −6 bits, reconstruction one step gentler) and whether it should reach layers with Degrade off; ADR 0001 §5 updated (from 0015).
+- [ ] The gate by ear: the pre-gate compressor's curve (threshold −40 dBFS, 5:1 and 16 dB makeup at 1), the 1 ms opening ramp, and the default sends and Return Level against the dry kit; ADR 0001 §6 updated (from 0016).

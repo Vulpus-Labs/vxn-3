@@ -362,6 +362,8 @@ pub struct VoiceState {
     tail: usize,
     level: Smoothed,
     pan: Smoothed,
+    /// The reverb send, after level, before pan (ADR 0001 §6).
+    send: Smoothed,
     /// Equal-power pan gains while the pan is settled.
     pan_gains: (f32, f32),
     fade_step: f32,
@@ -445,6 +447,7 @@ impl VoiceState {
             tail: 0,
             level: Smoothed::new(level, SMOOTH_MS, sample_rate),
             pan: Smoothed::new(pan, SMOOTH_MS, sample_rate),
+            send: Smoothed::new(get(VoiceParam::Send), SMOOTH_MS, sample_rate),
             pan_gains: pan_gains(pan),
             fade_step: 1.0 / (FADE_MS * 0.001 * sample_rate).max(1.0),
             sample_rate,
@@ -489,6 +492,7 @@ impl VoiceState {
         match param {
             VoiceParam::Level => self.level.set(level_gain(value)),
             VoiceParam::Pan => self.pan.set(value),
+            VoiceParam::Send => self.send.set(value),
             VoiceParam::Clock => {
                 self.dac.clock = value;
                 self.retune();
@@ -787,6 +791,7 @@ impl VoiceState {
         for s in [
             &mut self.level,
             &mut self.pan,
+            &mut self.send,
             &mut self.tune,
             &mut self.bend,
             &mut self.wave,
@@ -821,6 +826,7 @@ impl VoiceState {
         &mut self,
         left: &mut [f32],
         right: &mut [f32],
+        send: &mut [f32],
         layers: &mut [[f32; crate::BLOCK]; LAYERS],
         table: &StepTable,
     ) {
@@ -849,7 +855,7 @@ impl VoiceState {
         }
         let mut mono = [0.0; crate::BLOCK];
         self.dac(layers, &envs, &mut mono[..n], table);
-        self.output(&mono[..n], left, right);
+        self.output(&mono[..n], left, right, send);
         if !self.active() {
             self.tail = self.tail.saturating_sub(n);
             if self.tail == 0 {
@@ -914,9 +920,15 @@ impl VoiceState {
     }
 
     /// The DAC's output through the chain, then level and pan, added to
-    /// `left` and `right`.
-    fn output(&mut self, mono: &[f32], left: &mut [f32], right: &mut [f32]) {
-        for ((&s, l), r) in mono.iter().zip(left.iter_mut()).zip(right.iter_mut()) {
+    /// `left` and `right`; after level, the send added to `send`.
+    fn output(&mut self, mono: &[f32], left: &mut [f32], right: &mut [f32], send: &mut [f32]) {
+        let sends = self.send.target() > 0.0 || !self.send.settled();
+        for (((&s, l), r), b) in mono
+            .iter()
+            .zip(left.iter_mut())
+            .zip(right.iter_mut())
+            .zip(send.iter_mut())
+        {
             let s = self.chain.tick(s);
             let g = self.level.tick();
             if !self.pan.settled() {
@@ -925,7 +937,15 @@ impl VoiceState {
             let x = s * g;
             *l += x * self.pan_gains.0;
             *r += x * self.pan_gains.1;
+            if sends {
+                *b += x * self.send.tick();
+            }
         }
+    }
+
+    /// Whether a hit keys the gate: its send is above zero.
+    pub fn sends(&self) -> bool {
+        self.send.target() > 0.0
     }
 
     /// Silence every slot at once.

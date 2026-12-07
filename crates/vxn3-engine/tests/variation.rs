@@ -3,7 +3,7 @@
 
 use silkscreen_bridge::{Engine, NoteEvent, Transport};
 use vxn3_engine::Drums;
-use vxn3_params::{Param, Voice, VoiceParam};
+use vxn3_params::{Global, Param, Voice, VoiceParam};
 
 const SR: f32 = 48_000.0;
 /// Hits this far apart have ended, their DAC flushed.
@@ -13,9 +13,10 @@ const GAP: usize = 9_600;
 const NOTES: [u8; 14] = [36, 38, 37, 39, 41, 45, 48, 42, 46, 49, 51, 56, 75, 54];
 
 /// An engine with every voice's layers short, so hits `GAP` apart end,
-/// at Variation `amount`.
+/// at Variation `amount`, dry (the reverb's gate outlasts `GAP`).
 fn engine(amount: f32) -> Drums {
     let mut e = Drums::new(SR);
+    e.set_param(Param::Global(Global::ReturnLevel).index(), -60.0);
     for v in Voice::ALL {
         let mut set = |p, x| e.set_param(Param::Voice(v, p).index(), x);
         set(VoiceParam::BodyDecay, 40.0);
