@@ -11,7 +11,7 @@
 )] // measuring code
 
 use silkscreen_bridge::{Engine, NoteEvent};
-use vxn3_engine::Drums;
+use vxn3_engine::{Drums, LATENCY};
 use vxn3_params::{Param, Voice, VoiceParam};
 
 const SR: f32 = 48_000.0;
@@ -182,4 +182,44 @@ fn a_layer_off_at_the_strike_is_silent_for_the_hit() {
     let mut e = noise_only(&[(VoiceParam::NoiseLevel, -60.0)]);
     let x = play(&mut e, 480);
     assert!(x.iter().all(|s| s.to_bits() == 0));
+}
+
+#[test]
+fn the_clap_and_tambourine_burst_at_their_spacing_then_tail() {
+    for (voice, key) in [(Voice::Clap, 39), (Voice::Tambourine, 54)] {
+        let mut e = Drums::new(SR);
+        let p = |v| Param::Voice(voice, v).index();
+        e.set_param(p(VoiceParam::PcmLevel), -60.0);
+        e.set_param(p(VoiceParam::NoiseDegrade), 0.0);
+        let bursts = e.value(Param::Voice(voice, VoiceParam::NoiseBursts)) as usize + 1;
+        let ms = e.value(Param::Voice(voice, VoiceParam::NoiseSpacing));
+        let decay = e.value(Param::Voice(voice, VoiceParam::NoiseDecay));
+        let spacing = (ms * 0.001 * SR).round() as usize;
+        e.note(NoteEvent::On {
+            channel: 9,
+            key,
+            velocity: 1.0,
+        });
+        let n = 24_000;
+        let (mut l, mut r) = (vec![0.0f32; n], vec![0.0f32; n]);
+        for (a, b) in l.chunks_mut(256).zip(r.chunks_mut(256)) {
+            e.process(&mut [a, b]);
+        }
+        // Each burst: a jump of about 20 dB from the 1 ms before it to
+        // the 1 ms after.
+        let w = 48;
+        let jump = |at: usize| 20.0 * (rms(&l[at..at + w]) / rms(&l[at - w..at])).log10();
+        for k in 1..bursts {
+            let j = jump(LATENCY as usize + k * spacing);
+            println!("{voice:?} burst {}: +{j:.1} dB", k + 1);
+            assert!(j > 12.0, "{voice:?} burst {}: {j}", k + 1);
+        }
+        // None after the last, and the tail falls by Noise Decay.
+        let last = LATENCY as usize + bursts * spacing;
+        let j = jump(last);
+        assert!(j < 3.0, "{voice:?} after the last: {j}");
+        let t = t60(&l, last + 480);
+        println!("{voice:?}: {bursts} bursts {ms} ms apart, tail T60 {t:.0} ms (want {decay})");
+        assert!((t / decay - 1.0).abs() < 0.1, "{voice:?}: {t}");
+    }
 }

@@ -3,6 +3,11 @@
 //! exponential decay. Each hit has its own noise and filter, starting at
 //! rest, so a hit with the voice's fixed seed renders the same every time.
 //!
+//! **Multi-trigger** (the clap's and tambourine's, 0009): Noise Bursts
+//! above 1 strikes the envelope again every Burst Spacing, each burst
+//! falling 20 dB by the next; the last falls by Noise Decay, the tail.
+//! Count and spacing are taken at the strike.
+//!
 //! **Snappy** moves the layer against the body: from 0 to 1 the noise's
 //! level goes from −12 dB to +12 dB and its decay from half to twice
 //! Noise Decay, neutral at 0.5. The body is untouched.
@@ -12,6 +17,30 @@ use vxn3_dsp::{Noise, Svf};
 
 /// The level the noise's envelope ends at: −100 dB.
 const SILENT: f32 = 1e-5;
+
+/// How far a burst falls before the next, in dB.
+const BURST_FALL_DB: f32 = 20.0;
+
+/// A hit's bursts: how many, how far apart.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Bursts {
+    /// How many, 1 or more; 1 is a plain decay.
+    pub count: u32,
+    /// Samples between them.
+    pub spacing: u32,
+}
+
+impl Bursts {
+    /// Noise Bursts' position and Burst Spacing in ms, at `sample_rate`.
+    #[must_use]
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    pub fn new(position: f32, spacing_ms: f32, sample_rate: f32) -> Self {
+        Self {
+            count: position.round().max(0.0) as u32 + 1,
+            spacing: ((spacing_ms * 0.001 * sample_rate).round() as u32).max(1),
+        }
+    }
+}
 
 /// Snappy's reach either side of 0.5: level in dB, decay in octaves.
 const SNAPPY_DB: f32 = 12.0;
@@ -76,6 +105,13 @@ pub struct NoiseHit {
     /// The cutoff and Q the filter was last set to.
     cutoff: f32,
     q: f32,
+    /// Bursts still to strike after this one.
+    bursts: u32,
+    /// Samples to the next burst.
+    next: u32,
+    spacing: u32,
+    /// A burst's per-sample fall.
+    burst_step: f32,
 }
 
 impl NoiseHit {
@@ -86,14 +122,23 @@ impl NoiseHit {
         amp: 0.0,
         cutoff: f32::NAN,
         q: f32::NAN,
+        bursts: 0,
+        next: 0,
+        spacing: 0,
+        burst_step: 0.0,
     };
 
-    /// A hit's noise from `seed`, its envelope at 1.
+    /// A hit's noise from `seed`, its envelope at 1, in `bursts`.
     #[must_use]
-    pub fn strike(seed: u32) -> Self {
+    #[allow(clippy::cast_precision_loss)]
+    pub fn strike(seed: u32, bursts: Bursts) -> Self {
         Self {
             noise: Noise::new(seed),
             amp: 1.0,
+            bursts: bursts.count - 1,
+            next: bursts.spacing,
+            spacing: bursts.spacing,
+            burst_step: 10f32.powf(-BURST_FALL_DB / 20.0 / bursts.spacing as f32),
             ..Self::IDLE
         }
     }
@@ -101,14 +146,20 @@ impl NoiseHit {
     /// Whether it still sounds.
     #[must_use]
     pub fn alive(&self) -> bool {
-        self.amp > SILENT
+        self.amp > SILENT || self.bursts > 0
     }
 
     /// Sample `i` of the block, the hit's pitch moving the cutoff and its
     /// envelope falling by `decay`.
     #[inline]
     pub fn tick(&mut self, ctl: &NoiseCtl, i: usize, pitch: f32, decay: f32) -> f32 {
-        if self.amp <= SILENT {
+        if self.bursts > 0 {
+            if self.next == 0 {
+                self.amp = 1.0;
+                self.bursts -= 1;
+                self.next = self.spacing;
+            }
+        } else if self.amp <= SILENT {
             return 0.0;
         }
         let cutoff = ctl.cutoff[i] * pitch;
@@ -126,7 +177,12 @@ impl NoiseHit {
             y.band * ctl.q.sqrt()
         };
         let out = y * self.amp * ctl.gain[i];
-        self.amp *= decay;
+        if self.bursts > 0 {
+            self.amp *= self.burst_step;
+            self.next -= 1;
+        } else {
+            self.amp *= decay;
+        }
         out
     }
 }

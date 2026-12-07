@@ -12,7 +12,7 @@
 //! rendering zeros.
 
 use crate::body::{self, Body, BodyCtl, Strike};
-use crate::noise::{self, NoiseCtl, NoiseHit};
+use crate::noise::{self, Bursts, NoiseCtl, NoiseHit};
 use vxn3_dsp::{
     Hold, MAX_SQUARES, OnePole, Quantiser, Reconstruction, Smoothed, SquareBank, StepTable, Svf,
 };
@@ -260,6 +260,8 @@ pub struct VoiceState {
     snappy: Smoothed,
     noise_q: f32,
     noise_high: bool,
+    /// Noise Bursts' position and Burst Spacing, taken at each strike.
+    bursts: (f32, f32),
     nctl: NoiseCtl,
     /// Variation, `0..=1`.
     variation: f32,
@@ -317,6 +319,7 @@ impl VoiceState {
             snappy: smooth(get(VoiceParam::Snappy)),
             noise_q: noise::resonance_q(get(VoiceParam::NoiseResonance)),
             noise_high: get(VoiceParam::NoiseFilter) >= 0.5,
+            bursts: (get(VoiceParam::NoiseBursts), get(VoiceParam::NoiseSpacing)),
             nctl: NoiseCtl {
                 sample_rate,
                 ..NoiseCtl::ZERO
@@ -408,6 +411,8 @@ impl VoiceState {
             VoiceParam::Snappy => self.snappy.set(value),
             VoiceParam::NoiseResonance => self.noise_q = noise::resonance_q(value),
             VoiceParam::NoiseFilter => self.noise_high = value >= 0.5,
+            VoiceParam::NoiseBursts => self.bursts.0 = value,
+            VoiceParam::NoiseSpacing => self.bursts.1 = value,
             p => self.set_layer(p, value),
         }
     }
@@ -493,7 +498,8 @@ impl VoiceState {
             decay_scale,
             // A layer that's off at the strike stays silent for the hit.
             noise: if self.noise_gain.target() > 0.0 {
-                NoiseHit::strike(seed)
+                let (count, spacing) = self.bursts;
+                NoiseHit::strike(seed, Bursts::new(count, spacing, self.sample_rate))
             } else {
                 NoiseHit::IDLE
             },
