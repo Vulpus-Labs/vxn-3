@@ -15,10 +15,12 @@
 
 mod body;
 mod chain;
+mod dac;
 mod noise;
 mod nonlinear;
 mod notes;
 mod pcm;
+mod ret;
 mod reverb;
 pub mod rom;
 mod voice;
@@ -171,7 +173,7 @@ impl Drums {
         for v in &mut self.voices {
             v.render(left, right, send, &mut self.layers, &self.table);
         }
-        self.reverb.render(send, left, right);
+        self.reverb.render(send, left, right, &self.table);
         for (l, r) in left.iter_mut().zip(right.iter_mut()) {
             let g = self.master.tick();
             *l *= g;
@@ -200,7 +202,7 @@ impl Engine for Drums {
             }
             Param::Voice(_, VoiceParam::Note) => self.notes.rebuild(&self.values),
             Param::Voice(v, vp) => self.voices[v.position()].set(vp, value),
-            Param::Global(g) => self.reverb.set(g, value),
+            Param::Global(g) => self.reverb.set(g, value, &self.values),
         }
     }
 

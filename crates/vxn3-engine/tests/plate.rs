@@ -17,7 +17,9 @@ fn global(e: &mut Drums, g: Global, value: f32) {
 
 /// The default snare in `mode`, its return on or off, one sample at a
 /// time: the left channel and the gate. `switches`: at each sample,
-/// Reverb Mode to that.
+/// Reverb Mode to that; with any, the return clean (Degrade off,
+/// filters open), so its low-pass doesn't hide a click from the switch,
+/// which comes before it.
 fn snare(
     mode: f32,
     on: bool,
@@ -28,6 +30,11 @@ fn snare(
     let mut e = Drums::loaded(SR);
     global(&mut e, Global::ReverbMode, mode);
     global(&mut e, Global::GateHold, hold);
+    if !switches.is_empty() {
+        global(&mut e, Global::ReturnDegrade, 0.0);
+        global(&mut e, Global::ReturnHp, 20.0);
+        global(&mut e, Global::ReturnLp, 20_000.0);
+    }
     if !on {
         global(&mut e, Global::ReturnLevel, -60.0);
     }

@@ -13,6 +13,7 @@
 
 use crate::body::{self, Body, BodyCtl, Strike};
 use crate::chain::Chain;
+use crate::dac;
 use crate::noise::{self, Bursts, NoiseCtl, NoiseHit};
 use crate::pcm::{self, PcmCtl, PcmHit};
 use crate::rom::{ROM_RATE, Rom, VARIANTS};
@@ -81,10 +82,6 @@ const BANK_PHASES: [f32; MAX_SQUARES] = [0.0, 0.37, 0.71, 0.19, 0.53, 0.88];
 /// −120 dB, where a layer is silent.
 const MIN_SCALE: f32 = 1e-6;
 
-/// A tracking reconstruction filter's cutoff, against the clock: just
-/// under the clock's Nyquist.
-const RECON_TRACKING: f32 = 0.45;
-
 /// A voice's modelled DAC's settings (ADR 0001 §5), as plain values.
 #[derive(Clone, Copy, Debug)]
 struct DacSettings {
@@ -117,27 +114,16 @@ impl DacSettings {
     /// one-pole from twice the clock (amount near 0) down to half the
     /// clock, its Nyquist (amount 1).
     fn prefilter_cutoff(&self, amount: f32) -> f32 {
-        0.5 * self.running * 4f32.powf(1.0 - amount)
+        dac::prefilter_cutoff(self.running, amount)
     }
 
     /// The reconstruction filter's cutoff.
     fn recon_cutoff(&self) -> f32 {
         if self.tracks {
-            RECON_TRACKING * self.running
+            dac::RECON_TRACKING * self.running
         } else {
             self.cutoff
         }
-    }
-}
-
-/// A Bits parameter's position as a quantiser.
-#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-fn quantiser(bits: f32, law: f32) -> Quantiser {
-    let i = bits.round().max(0.0) as u32;
-    if i >= 13 {
-        Quantiser::OFF
-    } else {
-        Quantiser::new(4 + i, law >= 0.5)
     }
 }
 
@@ -507,7 +493,7 @@ impl VoiceState {
     /// A layer's quantiser from its Bits, Law and Era.
     fn requantise(&mut self, l: usize) {
         let bits = era_bits(self.dac.bits[l], self.dac.era);
-        self.quantisers[l] = quantiser(bits, self.dac.laws[l]);
+        self.quantisers[l] = dac::quantiser(bits, self.dac.laws[l]);
     }
 
     /// The Era macro changed: `era` in `0..=1`.
@@ -1114,6 +1100,7 @@ fn pan_gains(pan: f32) -> (f32, f32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::dac::quantiser;
     use vxn3_params::DEFAULTS;
 
     const SR: f32 = 48_000.0;

@@ -3,11 +3,13 @@
 //! hits of the voices that send, so the user routes nothing.
 //!
 //! Two programs: non-linear ([`NonLinear`], the default) and the plate
-//! ([`Plate`]), gated alike. The return's filters, width and degradation
-//! come with 0019.
+//! ([`Plate`]), gated alike. Each runs through the return
+//! ([`Return`]: its DAC, high-pass, low-pass and width), then the
+//! pre-gate compressor and the gate.
 
 use crate::nonlinear::{MAX_SPAN_MS, NonLinear, Shape};
-use vxn3_dsp::{Plate, Smoothed};
+use crate::ret::Return;
+use vxn3_dsp::{Plate, Smoothed, StepTable};
 use vxn3_params::{Global, Param};
 
 /// Beats per Gate Division step: 1/32 … 1/1, triplets at a third and
@@ -167,6 +169,7 @@ pub struct Reverb {
     comp: Compressor,
     program: NonLinear,
     plate: Plate,
+    ret: Return,
     /// The program playing; while `crossfade` is above 0, the other one
     /// fades out from that gain.
     plate_on: bool,
@@ -207,6 +210,7 @@ impl Reverb {
             comp: Compressor::new(get(Global::GateComp), sample_rate),
             program: NonLinear::new(sample_rate),
             plate: Plate::new(plate_decay(get(Global::ReverbDensity)), sample_rate),
+            ret: Return::new(values, sample_rate),
             plate_on: get(Global::ReverbMode) >= 0.5,
             crossfade: 0.0,
             crossfade_step: 1.0 / (CROSSFADE_MS * 0.001 * sample_rate),
@@ -231,8 +235,10 @@ impl Reverb {
         }
     }
 
-    /// A global changed; those not the reverb's are ignored.
-    pub fn set(&mut self, global: Global, value: f32) {
+    /// A global changed (`values` holding every parameter's value, it
+    /// included); those not the reverb's are ignored.
+    pub fn set(&mut self, global: Global, value: f32, values: &[f32]) {
+        self.ret.set(global, value, values);
         match global {
             Global::GateHold => self.hold_ms = value,
             Global::GateSync => self.sync = value >= 0.5,
@@ -305,7 +311,7 @@ impl Reverb {
 
     /// The return of `send` added to `left` and `right`. While the gate
     /// is closed nothing runs, and nothing passes.
-    pub fn render(&mut self, send: &[f32], left: &mut [f32], right: &mut [f32]) {
+    pub fn render(&mut self, send: &[f32], left: &mut [f32], right: &mut [f32], table: &StepTable) {
         for ((&x, l), r) in send.iter().zip(left.iter_mut()).zip(right.iter_mut()) {
             let now = self.now;
             self.now += 1;
@@ -327,7 +333,8 @@ impl Reverb {
                 self.level.snap(self.level.target());
                 continue;
             }
-            let (wl, wr) = self.wet(x);
+            let wet = self.wet(x);
+            let (wl, wr) = self.ret.tick(wet, table);
             let g = self.comp.gain(wl.abs().max(wr.abs())) * self.gate.tick() * self.level.tick();
             *l += wl * g;
             *r += wr * g;
@@ -397,6 +404,7 @@ impl Reverb {
 
     /// Both programs and the compressor silent, the crossfade over.
     fn silence(&mut self) {
+        self.ret.reset();
         self.program.clear();
         self.plate.clear();
         self.crossfade = 0.0;
