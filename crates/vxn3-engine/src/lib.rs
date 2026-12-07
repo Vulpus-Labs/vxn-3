@@ -10,9 +10,11 @@
 //! until E002.
 //!
 //! The output is [`LATENCY`] samples behind the notes: the DAC's hold
-//! draws its steps that late, and every path waits for it.
+//! draws its steps that late, the drive's oversampling adds its round
+//! trip, and every path waits for both.
 
 mod body;
+mod chain;
 mod noise;
 mod notes;
 mod pcm;
@@ -30,7 +32,7 @@ pub use voice::{LAYERS, SLOTS, SlotState, SlotView, level_gain};
 /// The engine's latency, in samples, at every sample rate: the hosts
 /// are told it.
 #[allow(clippy::cast_possible_truncation)]
-pub const LATENCY: u32 = Hold::<LAYERS>::LATENCY as u32;
+pub const LATENCY: u32 = (Hold::<LAYERS>::LATENCY + chain::Chain::LATENCY) as u32;
 
 /// The most samples rendered at once; longer host blocks are split.
 pub const BLOCK: usize = 64;

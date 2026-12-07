@@ -39,7 +39,7 @@ pub use noise::Noise;
 pub use one_pole::OnePole;
 pub use quantise::Quantiser;
 pub use recon::Reconstruction;
-pub use resample::{MAX_RATE, Resampler};
+pub use resample::{FAST_RATE, MAX_RATE, Resampler};
 pub use smooth::Smoothed;
 pub use squares::{MAX_SQUARES, SquareBank};
 pub use svf::{Svf, SvfOut};

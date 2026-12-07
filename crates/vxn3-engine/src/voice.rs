@@ -12,6 +12,7 @@
 //! have.
 
 use crate::body::{self, Body, BodyCtl, Strike};
+use crate::chain::Chain;
 use crate::noise::{self, Bursts, NoiseCtl, NoiseHit};
 use crate::pcm::{self, PcmCtl, PcmHit};
 use crate::rom::{ROM_RATE, Rom, VARIANTS};
@@ -282,6 +283,8 @@ pub struct VoiceState {
     pcm_tune: f32,
     pcm_gain: Smoothed,
     pcm_decay: Smoothed,
+    /// Drive, tilt and transient.
+    chain: Chain,
     /// PCM Hit's position and Velocity → PCM (`0..=1`), taken at each
     /// strike.
     pcm_hit: f32,
@@ -355,6 +358,12 @@ impl VoiceState {
             pcm_tune: get(VoiceParam::PcmTune),
             pcm_gain: smooth(level_gain(get(VoiceParam::PcmLevel))),
             pcm_decay: smooth(get(VoiceParam::PcmDecay)),
+            chain: Chain::new(
+                get(VoiceParam::Drive),
+                get(VoiceParam::Tilt),
+                get(VoiceParam::Transient),
+                sample_rate,
+            ),
             pcm_hit: get(VoiceParam::PcmHit),
             velocity_pcm: get(VoiceParam::VelocityPcm) / 100.0,
             variant: 0,
@@ -458,6 +467,9 @@ impl VoiceState {
             VoiceParam::PcmDecay => self.pcm_decay.set(value),
             VoiceParam::PcmHit => self.pcm_hit = value,
             VoiceParam::VelocityPcm => self.velocity_pcm = value / 100.0,
+            VoiceParam::Drive => self.chain.set_drive(value),
+            VoiceParam::Tilt => self.chain.set_tilt(value),
+            VoiceParam::Transient => self.chain.set_transient(value),
             p => self.set_layer(p, value),
         }
     }
@@ -547,10 +559,14 @@ impl VoiceState {
             state: SlotState::Sounding,
             hit: self.hits,
             velocity,
-            body: Body::strike(self.voice),
+            // A layer that's off at the strike stays silent for the hit.
+            body: if self.body_gain.target() > 0.0 {
+                Body::strike(self.voice)
+            } else {
+                Body::None
+            },
             pitch,
             decay_scale,
-            // A layer that's off at the strike stays silent for the hit.
             noise: if self.noise_gain.target() > 0.0 {
                 let (count, spacing) = self.bursts;
                 NoiseHit::strike(seed, Bursts::new(count, spacing, self.sample_rate))
@@ -706,6 +722,7 @@ impl VoiceState {
             s.snap(s.target());
         }
         self.pan_gains = pan_gains(self.pan.target());
+        self.chain.snap();
     }
 
     /// Whether any slot is playing.
@@ -726,7 +743,7 @@ impl VoiceState {
     ) {
         let n = left.len();
         if self.active() {
-            self.tail = Hold::<LAYERS>::LATENCY + n;
+            self.tail = Hold::<LAYERS>::LATENCY + Chain::LATENCY + n;
         } else if self.tail == 0 {
             self.snap();
             return;
@@ -746,12 +763,15 @@ impl VoiceState {
             };
             slot.render(layers, n, self.fade_step, controls);
         }
-        self.dac(layers, left, right, table);
+        let mut mono = [0.0; crate::BLOCK];
+        self.dac(layers, &mut mono[..n], table);
+        self.output(&mono[..n], left, right);
         if !self.active() {
             self.tail = self.tail.saturating_sub(n);
             if self.tail == 0 {
                 self.hold.reset();
                 self.recon.reset();
+                self.chain.reset();
                 for f in &mut self.prefilters {
                     f.reset();
                 }
@@ -764,16 +784,10 @@ impl VoiceState {
         }
     }
 
-    /// The layers' `left.len()` samples through the DAC, then level and
-    /// pan, added to `left` and `right`.
-    fn dac(
-        &mut self,
-        layers: &[[f32; crate::BLOCK]; LAYERS],
-        left: &mut [f32],
-        right: &mut [f32],
-        table: &StepTable,
-    ) {
-        for (i, (l, r)) in left.iter_mut().zip(right.iter_mut()).enumerate() {
+    /// The layers' `out.len()` samples through the DAC, summed into
+    /// `out`.
+    fn dac(&mut self, layers: &[[f32; crate::BLOCK]; LAYERS], out: &mut [f32], table: &StepTable) {
+        for (i, o) in out.iter_mut().enumerate() {
             let mut input = [layers[0][i], layers[1][i], layers[2][i]];
             for (((x, f), &amount), &bypassed) in input
                 .iter_mut()
@@ -796,7 +810,15 @@ impl VoiceState {
                     dac += y;
                 }
             }
-            let s = self.recon.tick(dac) + dry;
+            *o = self.recon.tick(dac) + dry;
+        }
+    }
+
+    /// The DAC's output through the chain, then level and pan, added to
+    /// `left` and `right`.
+    fn output(&mut self, mono: &[f32], left: &mut [f32], right: &mut [f32]) {
+        for ((&s, l), r) in mono.iter().zip(left.iter_mut()).zip(right.iter_mut()) {
+            let s = self.chain.tick(s);
             let g = self.level.tick();
             if !self.pan.settled() {
                 self.pan_gains = pan_gains(self.pan.tick());
@@ -812,6 +834,7 @@ impl VoiceState {
         self.slots = [Slot::IDLE; SLOTS];
         self.hold.reset();
         self.recon.reset();
+        self.chain.reset();
         for f in &mut self.prefilters {
             f.reset();
         }
@@ -895,11 +918,9 @@ mod tests {
 
     #[allow(clippy::needless_range_loop)]
     /// `n` samples of each layer (distinct, busy signals) through the
-    /// DAC, panned centre at unity: the left channel.
+    /// DAC: its mono output, before the chain.
     fn through(v: &mut VoiceState, n: usize) -> (Vec<[f32; LAYERS]>, Vec<f32>) {
         let table = StepTable::for_rate(SR);
-        v.set(VoiceParam::Level, 0.0);
-        v.set(VoiceParam::Pan, 0.0);
         let mut ins = Vec::new();
         let mut out = Vec::new();
         let mut layers = [[0.0; crate::BLOCK]; LAYERS];
@@ -917,9 +938,9 @@ mod tests {
                 }
                 ins.push(x);
             }
-            let (mut l, mut r) = ([0.0; crate::BLOCK], [0.0; crate::BLOCK]);
-            v.dac(&layers, &mut l, &mut r, &table);
-            out.extend(l);
+            let mut mono = [0.0; crate::BLOCK];
+            v.dac(&layers, &mut mono, &table);
+            out.extend(mono);
         }
         (ins, out)
     }
@@ -938,10 +959,9 @@ mod tests {
         v.set(VoiceParam::Clock, 4_000.0);
         let (ins, out) = through(&mut v, 4096);
         let lat = Hold::<LAYERS>::LATENCY;
-        let centre = pan_gains(0.0).0;
         for i in lat..out.len() {
             let x = ins[i - lat];
-            let want = (x[0] + x[1] + x[2]) * centre;
+            let want = x[0] + x[1] + x[2];
             assert_eq!(out[i].to_bits(), want.to_bits(), "{i}");
         }
     }
@@ -961,10 +981,9 @@ mod tests {
         let (ins, out) = through(&mut v, 4096);
         let table = StepTable::for_rate(SR);
         let mut hold = Hold::<LAYERS>::new(9_000.0, SR);
-        let centre = pan_gains(0.0).0;
         for (i, x) in ins.iter().enumerate() {
             let y = hold.tick(&table, *x, [false; LAYERS], &[Quantiser::OFF; LAYERS]);
-            let want = (y[0] + y[1] + y[2]) * centre;
+            let want = y[0] + y[1] + y[2];
             assert_eq!(out[i].to_bits(), want.to_bits(), "{i}");
         }
     }

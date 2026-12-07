@@ -1,5 +1,6 @@
-//! Reading a stored sound at a rate: a Kaiser-windowed sinc, stretched
-//! when the rate is above 1 so it low-passes below the output's Nyquist.
+//! Reading a stored sound at a rate: a Kaiser-windowed sinc, read from a
+//! polyphase table up to [`FAST_RATE`] and stretched above it so it
+//! low-passes below the output's Nyquist.
 
 /// Zero crossings each side of the kernel at rate 1 or below.
 const HALF: usize = 12;
@@ -13,12 +14,24 @@ const BETA: f64 = 9.0;
 /// The highest rate a [`Resampler`] reads at: two octaves up.
 pub const MAX_RATE: f32 = 4.0;
 
+/// The highest rate read with the unstretched kernel. A source
+/// band-limited below 0.375 of its rate, read at up to 5/3, puts nothing
+/// above 0.625 of the output's rate, so nothing it aliases falls below
+/// 0.375 of it; above 5/3 the kernel stretches by the rate.
+pub const FAST_RATE: f32 = 5.0 / 3.0;
+
+/// Taps of the unstretched kernel.
+const FAST_TAPS: usize = 2 * HALF;
+
 /// A windowed-sinc reader for stored sounds (ADR 0001 §3, ticket 0010).
 ///
 /// The kernel's transition runs from 0.375 to 0.625 of the source's
-/// sample rate, scaled by `1 / rate` above rate 1. A source band-limited
-/// below 0.375 of its rate therefore reads with no images, and anything
-/// it aliases lands above 0.375 of the output's rate (18 kHz at 48 kHz).
+/// sample rate, scaled by `1 / rate` above [`FAST_RATE`]. A source
+/// band-limited below 0.375 of its rate therefore reads with no images,
+/// and anything it aliases lands above 0.375 of the output's rate
+/// (18 kHz at 48 kHz). Up to `FAST_RATE` the weights come from a
+/// polyphase table, interpolated between phases: about two and a
+/// half times cheaper than computing each tap.
 ///
 /// A source must carry [`PAD`](Self::PAD) zeros before its first sample
 /// and after its last, so a read near either end needs no bounds checks.
@@ -27,6 +40,9 @@ pub struct Resampler {
     /// `h(j / PHASES)` for `j` in `0..=HALF·PHASES + 1`: one side of the
     /// symmetric kernel, zero at its end.
     table: Box<[f32]>,
+    /// The unstretched kernel's taps at phase `p / PHASES`, for `p` in
+    /// `0..=PHASES`: offsets `1 - HALF ..= HALF` from the read's index.
+    rows: Box<[[f32; FAST_TAPS]]>,
 }
 
 impl Default for Resampler {
@@ -62,10 +78,26 @@ impl Resampler {
                 (sinc * crate::bessel_i0(BETA * (1.0 - ratio * ratio).sqrt()) / i0b) as f32
             })
             .collect();
-        Self { table }
+        let mut r = Self {
+            table,
+            rows: Box::new([]),
+        };
+        r.rows = (0..=PHASES)
+            .map(|p| {
+                let frac = p as f32 / PHASES as f32;
+                let mut row = [0.0; FAST_TAPS];
+                for (j, w) in row.iter_mut().enumerate() {
+                    let k = j as f32 + 1.0 - HALF as f32;
+                    *w = r.kernel(k - frac);
+                }
+                row
+            })
+            .collect();
+        r
     }
 
-    /// The kernel at `x` zero crossings from its centre, `|x| < HALF`.
+    /// The kernel at `x` zero crossings from its centre; zero at `HALF`
+    /// and beyond.
     #[inline]
     #[allow(
         clippy::cast_precision_loss,
@@ -95,22 +127,28 @@ impl Resampler {
         rate: f32,
         weights: &mut [f32; MAX_TAPS],
     ) -> (usize, usize) {
-        let stretch = rate.clamp(1.0, MAX_RATE);
+        if rate <= FAST_RATE {
+            let pos = frac * PHASES as f32;
+            let p = (pos as usize).min(PHASES - 1);
+            let t = pos - p as f32;
+            let (a, b) = (&self.rows[p], &self.rows[p + 1]);
+            for ((w, &x), &y) in weights[..FAST_TAPS].iter_mut().zip(a).zip(b) {
+                *w = x + (y - x) * t;
+            }
+            return (index + 1 - HALF, FAST_TAPS);
+        }
+        let stretch = rate.min(MAX_RATE);
         let reach = HALF as f32 * stretch;
         // Offsets from `index`: from -(reach - frac) to reach + frac,
         // exclusive.
         let first = 1 - (reach - frac).ceil() as isize;
         let last = (reach + frac).floor() as isize;
         let inv = 1.0 / stretch;
-        let mut n = 0;
-        for k in first..=last {
-            let x = (k as f32 - frac) * inv;
-            if x.abs() < HALF as f32 {
-                weights[n] = self.kernel(x) * inv;
-            } else {
-                weights[n] = 0.0;
-            }
-            n += 1;
+        // Past the kernel's ends the table reads zero: no branch.
+        let n = (last - first + 1).unsigned_abs();
+        let x0 = (first as f32 - frac) * inv;
+        for (j, w) in weights[..n].iter_mut().enumerate() {
+            *w = self.kernel(x0 + j as f32 * inv) * inv;
         }
         // `first` is below 0 (the reach is HALF or more), and a source
         // carries PAD zeros before its sound.
@@ -155,7 +193,22 @@ impl Resampler {
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
 const MAX_TAPS: usize = 2 * HALF * MAX_RATE as usize + 2;
 
+/// `w · x`, in eight running sums the compiler can vectorise.
 #[inline]
 fn dot(w: &[f32], x: &[f32]) -> f32 {
-    w.iter().zip(x).map(|(a, b)| a * b).sum()
+    let mut acc = [0.0f32; 8];
+    let (wc, xc) = (w.chunks_exact(8), x.chunks_exact(8));
+    let tail: f32 = wc
+        .remainder()
+        .iter()
+        .zip(xc.remainder())
+        .map(|(a, b)| a * b)
+        .sum();
+    for (a, b) in wc.zip(xc) {
+        for k in 0..8 {
+            acc[k] += a[k] * b[k];
+        }
+    }
+    let lanes = (acc[0] + acc[4]) + (acc[1] + acc[5]) + ((acc[2] + acc[6]) + (acc[3] + acc[7]));
+    lanes + tail
 }

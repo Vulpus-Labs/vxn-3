@@ -9,8 +9,8 @@
 )] // measuring code
 
 use silkscreen_bridge::{Engine, NoteEvent};
-use vxn3_engine::Drums;
 use vxn3_engine::rom::Rom;
+use vxn3_engine::{Drums, SlotState};
 use vxn3_params::{Param, Voice, VoiceParam};
 
 const SR: f32 = 48_000.0;
@@ -89,15 +89,25 @@ fn at_full_velocity_crossfades_the_layers_with_no_step() {
 
 #[test]
 fn tune_and_pcm_tune_set_the_rate() {
-    // An octave up plays the sound in half the time.
+    // An octave up plays the sound in half the time: the slot ends when
+    // its sound does.
     let len = Rom::get().sound(1, 1, 0).len as f32;
     for (tune, pcm_tune) in [(0.0, 0.0), (12.0, 0.0), (5.0, 7.0), (-12.0, 0.0)] {
         let mut e = pcm_only(&[(VoiceParam::Tune, tune), (VoiceParam::PcmTune, pcm_tune)]);
-        let x = play(&mut e, 1.0, (len * 2.2) as usize);
-        let last = x.iter().rposition(|v| v.abs() > 0.0).unwrap_or(0) as f32;
+        e.note(NoteEvent::On {
+            channel: 9,
+            key: 38,
+            velocity: 1.0,
+        });
+        let (mut l, mut r) = ([0.0f32; 1], [0.0f32; 1]);
+        let mut n = 0;
+        while e.slots(Voice::Snare)[0].state != SlotState::Idle {
+            e.process(&mut [&mut l, &mut r]);
+            n += 1;
+        }
         let want = len / ((tune + pcm_tune) / 12.0).exp2();
-        println!("{:+} st: {last} samples (want {want:.0})", tune + pcm_tune);
-        assert!((last - want).abs() < 70.0, "{last} against {want}");
+        println!("{:+} st: {n} samples (want {want:.0})", tune + pcm_tune);
+        assert!((n as f32 - want).abs() < 2.0, "{n} against {want}");
     }
 }
 
