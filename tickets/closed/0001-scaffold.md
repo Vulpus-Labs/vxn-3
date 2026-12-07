@@ -15,7 +15,7 @@ Create the workspace as ADR 0001 §1 lays it out: `vxn3-dsp`, `vxn3-engine` (dep
 
 - [x] `cargo build`, `cargo test`, `cargo clippy --all-targets -- -D warnings`, `cargo fmt --check` and `cargo doc` pass from a clean clone.
 - [x] CI runs them on macOS, Windows and Linux.
-- [ ] A CLAP and a VST3 bundle build with `cargo silkscreen` and load in REAPER, silent.
+- [x] A CLAP and a VST3 bundle build with `cargo silkscreen` and load in REAPER, silent.
 - [x] CLAUDE.md's setup and verification sections are true.
 
 ## Progress (2026-12-07)
@@ -33,5 +33,7 @@ Create the workspace as ADR 0001 §1 lays it out: `vxn3-dsp`, `vxn3-engine` (dep
 - CI green on all six jobs (run 47826276807). The first macOS attempt
   was never given a runner and timed out; a re-run passed.
 
-Left: the user loads vxn-3 in REAPER (restart it first) and confirms it
-loads, silent.
+## Close-out (2026-12-07)
+
+The user loaded vxn-3 in REAPER: it loads, silent. Everything else as
+the progress note says.
