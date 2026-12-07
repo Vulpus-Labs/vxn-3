@@ -1,23 +1,40 @@
-//! The body layer (ADR 0001 §3). The kick's for now: a sine or triangle
-//! whose pitch falls exponentially, in semitones, from `bend` above the
-//! voice's pitch to it, under an exponential decay. The others' bodies
-//! (bridged-T, metal) come with 0006 and 0007.
+//! The body layer (ADR 0001 §3).
+//!
+//! - The kick's: a sine or triangle whose pitch falls exponentially, in
+//!   semitones, from `bend` above the voice's pitch to it, under an
+//!   exponential decay.
+//! - The bridged-T voices' (snare, rim, toms, claves): two struck modal
+//!   resonators, the second at Body Detune times the first, bent by the
+//!   same pitch envelope.
+//!
+//! The metal bodies (hats, cymbals, cowbell) come with 0007.
 
 use crate::BLOCK;
 use vxn3_dsp::Triangle;
 use vxn3_params::Voice;
+use vxn3_params::def::{Body as Model, VOICES};
 
 /// The level a body's envelope ends at: −100 dB.
 const SILENT: f32 = 1e-5;
 
-/// A voice's own pitch, before Tune and Body Tune, in hertz.
+/// A voice's own pitch, before Tune and Body Tune, in hertz: the 808's
+/// and 909's neighbourhoods.
 #[must_use]
 pub fn pitch(voice: Voice) -> f32 {
     match voice {
         Voice::Kick => 50.0,
+        Voice::Snare => 180.0,
+        Voice::Rim => 1_700.0,
+        Voice::LowTom => 90.0,
+        Voice::MidTom => 130.0,
+        Voice::HighTom => 185.0,
+        Voice::Claves => 2_500.0,
         _ => 200.0,
     }
 }
+
+/// The second resonator's level against the first's.
+const SECOND: f32 = 0.7;
 
 /// A decay time (to −60 dB) as a per-sample multiplier.
 #[must_use]
@@ -45,6 +62,8 @@ pub struct BodyCtl {
     pub wave: [f32; BLOCK],
     /// Body Level as a gain.
     pub gain: [f32; BLOCK],
+    /// The second resonator's ratio to the first.
+    pub detune: [f32; BLOCK],
     /// The amplitude envelope's per-sample multiplier.
     pub decay: f32,
     /// The pitch envelope's per-sample multiplier.
@@ -58,6 +77,7 @@ impl BodyCtl {
         bend: [0.0; BLOCK],
         wave: [0.0; BLOCK],
         gain: [0.0; BLOCK],
+        detune: [1.0; BLOCK],
         decay: 0.0,
         fall: 0.0,
     };
@@ -70,15 +90,18 @@ pub enum Body {
     None,
     /// The kick's swept oscillator.
     Kick(Kick),
+    /// The bridged-T voices' resonators.
+    BridgedT(BridgedT),
 }
 
 impl Body {
     /// The body `voice` plays, struck.
     #[must_use]
     pub fn strike(voice: Voice) -> Self {
-        match voice {
-            Voice::Kick => Self::Kick(Kick::new()),
-            _ => Self::None,
+        match VOICES[voice.position()].body {
+            Model::Kick => Self::Kick(Kick::new()),
+            Model::BridgedT => Self::BridgedT(BridgedT::new()),
+            Model::Metal | Model::None => Self::None,
         }
     }
 
@@ -88,6 +111,7 @@ impl Body {
         match self {
             Self::None => false,
             Self::Kick(k) => k.amp > SILENT,
+            Self::BridgedT(b) => b.amp > SILENT,
         }
     }
 
@@ -97,6 +121,7 @@ impl Body {
         match self {
             Self::None => 0.0,
             Self::Kick(k) => k.tick(ctl, i),
+            Self::BridgedT(b) => b.tick(ctl, i),
         }
     }
 }
@@ -132,5 +157,62 @@ impl Kick {
         self.amp *= ctl.decay;
         self.env *= ctl.fall;
         out
+    }
+}
+
+/// Two struck modal resonators: complex one-poles, each an exact decaying
+/// sinusoid. Struck by a unit impulse, each starts at 0 as a sine does,
+/// so the hit doesn't click; retuned, each keeps its state, so a bend
+/// doesn't either.
+#[derive(Clone, Copy, Debug)]
+pub struct BridgedT {
+    /// The resonators' states, real and imaginary.
+    re: [f32; 2],
+    im: [f32; 2],
+    /// The envelope the resonators decay by, tracked to end the hit.
+    amp: f32,
+    /// The pitch envelope, from 1 towards 0.
+    env: f32,
+    /// The last rotation, so a steady pitch costs no `sin_cos`.
+    omega: [f32; 2],
+    rot: [(f32, f32); 2],
+}
+
+impl BridgedT {
+    fn new() -> Self {
+        Self {
+            re: [1.0, 1.0],
+            im: [0.0, 0.0],
+            amp: 1.0,
+            env: 1.0,
+            omega: [f32::NAN; 2],
+            rot: [(0.0, 0.0); 2],
+        }
+    }
+
+    #[inline]
+    fn tick(&mut self, ctl: &BodyCtl, i: usize) -> f32 {
+        let bend = (ctl.bend[i] * self.env * (1.0 / 12.0)).exp2();
+        let dt = (ctl.dt[i] * bend).min(0.45);
+        let ratios = [1.0, ctl.detune[i]];
+        let weights = [1.0, SECOND];
+        let r = ctl.decay;
+        let mut out = 0.0;
+        for (k, (ratio, weight)) in ratios.into_iter().zip(weights).enumerate() {
+            let omega = std::f32::consts::TAU * (dt * ratio).min(0.45);
+            if omega.to_bits() != self.omega[k].to_bits() {
+                self.omega[k] = omega;
+                let (s, c) = omega.sin_cos();
+                self.rot[k] = (c, s);
+            }
+            let (c, s) = self.rot[k];
+            let (re, im) = (self.re[k], self.im[k]);
+            self.re[k] = r * (re * c - im * s);
+            self.im[k] = r * (re * s + im * c);
+            out += weight * im;
+        }
+        self.amp *= ctl.decay;
+        self.env *= ctl.fall;
+        out * ctl.gain[i] / (1.0 + SECOND)
     }
 }

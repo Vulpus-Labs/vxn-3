@@ -278,10 +278,15 @@ mod tests {
 
     #[test]
     fn stubs_render_zeros_bit_exactly() {
-        // Every voice but the kick (0005), whose body sounds.
+        // Every voice whose body has no model yet (0007's metal ones,
+        // and the bodiless).
+        use vxn3_params::def::{Body, VOICES};
         let mut e = Drums::new(SR);
         e.set_param(Param::Global(Global::Master).index(), 6.0);
-        for v in Voice::ALL.into_iter().filter(|&v| v != Voice::Kick) {
+        for v in Voice::ALL
+            .into_iter()
+            .filter(|v| matches!(VOICES[v.position()].body, Body::Metal | Body::None))
+        {
             e.set_param(Param::Voice(v, VoiceParam::Pan).index(), 0.7);
             e.hit(v, 1.0);
         }

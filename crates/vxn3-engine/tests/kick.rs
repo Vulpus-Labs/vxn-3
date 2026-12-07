@@ -1,5 +1,5 @@
 //! The kick's body (0005): pitch, sweep, wave, decay and glides, through
-//! the whole engine; and a bit-exact render against a golden file.
+//! the whole engine. Its golden render is in `golden.rs`.
 
 #![allow(
     clippy::cast_possible_truncation,
@@ -142,30 +142,4 @@ fn changes_while_it_sounds_glide() {
     let bound = std::f32::consts::TAU * 100.0 / SR * 1.2;
     println!("kick: largest step through the change {worst:.4} at {at} (bound {bound:.4})");
     assert!(worst < bound, "{worst}");
-}
-
-/// A default kick, bit for bit, against `tests/golden/kick.f32`
-/// (`VXN3_BLESS=1` rewrites it). The engine uses the platform's `sin`
-/// and `exp2`, so the golden file is ARM64 macOS's, where it is blessed.
-#[test]
-#[cfg_attr(
-    not(all(target_os = "macos", target_arch = "aarch64")),
-    ignore = "golden renders are ARM64 macOS's"
-)]
-fn a_default_kick_renders_bit_exactly() {
-    let mut e = Drums::new(SR);
-    let x = kick(&mut e, 24_000);
-    let bytes: Vec<u8> = x.iter().flat_map(|s| s.to_le_bytes()).collect();
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden/kick.f32");
-    if std::env::var_os("VXN3_BLESS").is_some() {
-        std::fs::write(&path, &bytes).expect("writable");
-        return;
-    }
-    let want = std::fs::read(&path).expect("tests/golden/kick.f32: bless it with VXN3_BLESS=1");
-    if let Some(i) = (0..x.len()).find(|&i| bytes[4 * i..4 * i + 4] != want[4 * i..4 * i + 4]) {
-        panic!(
-            "the kick differs from sample {i}; if that's intended, re-bless with VXN3_BLESS=1 and listen"
-        );
-    }
-    assert_eq!(bytes.len(), want.len());
 }

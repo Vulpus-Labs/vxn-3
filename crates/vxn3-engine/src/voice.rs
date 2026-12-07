@@ -208,6 +208,7 @@ pub struct VoiceState {
     body_gain: Smoothed,
     body_decay: Smoothed,
     bend_time: Smoothed,
+    detune: Smoothed,
     /// Tune and Body Tune, which `tune` glides to the sum of.
     tunes: (f32, f32),
     ctl: BodyCtl,
@@ -249,6 +250,7 @@ impl VoiceState {
             body_gain: smooth(level_gain(get(VoiceParam::BodyLevel))),
             body_decay: smooth(get(VoiceParam::BodyDecay)),
             bend_time: smooth(get(VoiceParam::BodyBendTime)),
+            detune: smooth(get(VoiceParam::BodyDetune)),
             tunes,
             ctl: BodyCtl::ZERO,
             slots: [Slot::IDLE; SLOTS],
@@ -319,6 +321,7 @@ impl VoiceState {
             VoiceParam::BodyLevel => self.body_gain.set(level_gain(value)),
             VoiceParam::BodyDecay => self.body_decay.set(value),
             VoiceParam::BodyBendTime => self.bend_time.set(value),
+            VoiceParam::BodyDetune => self.detune.set(value),
             p => self.set_layer(p, value),
         }
     }
@@ -414,6 +417,7 @@ impl VoiceState {
             c.bend[i] = self.bend.tick();
             c.wave[i] = self.wave.tick();
             c.gain[i] = self.body_gain.tick();
+            c.detune[i] = self.detune.tick();
         }
         let (mut decay, mut fall) = (0.0, 0.0);
         for _ in 0..n {
@@ -435,6 +439,7 @@ impl VoiceState {
             &mut self.body_gain,
             &mut self.body_decay,
             &mut self.bend_time,
+            &mut self.detune,
         ] {
             s.snap(s.target());
         }
