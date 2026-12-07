@@ -590,6 +590,11 @@ impl VoiceState {
             .set_transient((self.transient - ACCENT_TRANSIENT * self.soft).max(-1.0));
     }
 
+    /// The low shelf's new target, in dB (the snare's Weight macro).
+    pub fn set_shelf(&mut self, db: f32) {
+        self.chain.set_shelf(db);
+    }
+
     /// Its Choke Group, 1–3, or 0 for none.
     pub fn group(&self) -> u8 {
         self.group

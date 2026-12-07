@@ -11,6 +11,9 @@
 //!   the lows lowered and the highs raised by half the tilt each, unity
 //!   at the pivot: `A·(s + ω/A)/(s + ω·A)` with `A` half the tilt, built
 //!   as a one-pole split at `ω·A`. Exactly bypassed at 0.
+//! - **Low shelf** (dB, set by the snare's Weight macro, not a
+//!   parameter): first order at 200 Hz, `x + (G − 1)·lowpass(x)`. Its
+//!   low-pass always runs; exactly bypassed at 0 dB.
 //! - **Transient** (±1): the signal's envelope (instant attack, 100 ms
 //!   release) against a slow copy of it (15 ms attack, following it
 //!   down at once); where the envelope leads by more than 10 % (an
@@ -24,6 +27,9 @@ const DRIVE_DB: f32 = 24.0;
 
 /// Tilt's pivot, in Hz.
 const PIVOT: f32 = 1_000.0;
+
+/// The low shelf's corner, in Hz.
+const SHELF_HZ: f32 = 200.0;
 
 /// The transient's envelope's release and its slow copy's attack, ms.
 const RELEASE_MS: f32 = 100.0;
@@ -86,6 +92,9 @@ pub struct Chain {
     tilt_gains: (f32, f32),
     transient: Smoothed,
     detector: Detector,
+    /// The low shelf: its low-pass and its gain, linear.
+    shelf: OnePole,
+    shelf_gain: Smoothed,
     sample_rate: f32,
 }
 
@@ -108,8 +117,15 @@ impl Chain {
             tilt_gains: tilt_gains(tilt),
             transient: smooth(transient),
             detector: Detector::new(sample_rate),
+            shelf: OnePole::new(SHELF_HZ, sample_rate),
+            shelf_gain: smooth(1.0),
             sample_rate,
         }
+    }
+
+    /// The low shelf's new target, in dB.
+    pub fn set_shelf(&mut self, db: f32) {
+        self.shelf_gain.set(10f32.powf(db / 20.0));
     }
 
     /// Drive's new target.
@@ -129,7 +145,12 @@ impl Chain {
 
     /// Every glide at its target: for a voice at rest.
     pub fn snap(&mut self) {
-        for s in [&mut self.drive, &mut self.tilt, &mut self.transient] {
+        for s in [
+            &mut self.drive,
+            &mut self.tilt,
+            &mut self.transient,
+            &mut self.shelf_gain,
+        ] {
             s.snap(s.target());
         }
         self.retilt(self.tilt.target());
@@ -146,6 +167,7 @@ impl Chain {
         self.up.reset();
         self.down.reset();
         self.split.reset();
+        self.shelf.reset();
         self.detector.env = 0.0;
         self.detector.slow = 0.0;
     }
@@ -155,7 +177,19 @@ impl Chain {
     pub fn tick(&mut self, x: f32) -> f32 {
         let y = self.drive_tick(x);
         let y = self.tilt_tick(y);
+        let y = self.shelf_tick(y);
         self.transient_tick(y)
+    }
+
+    #[inline]
+    fn shelf_tick(&mut self, x: f32) -> f32 {
+        let low = self.shelf.tick(x).0;
+        let g = self.shelf_gain.tick();
+        if g.to_bits() == 1f32.to_bits() {
+            x
+        } else {
+            x + (g - 1.0) * low
+        }
     }
 
     #[inline]
@@ -341,5 +375,43 @@ mod tests {
             assert!(attack * t > 3.0 * t.abs(), "{attack}");
             assert!(sustain.abs() < 0.5, "{sustain}");
         }
+    }
+
+    #[test]
+    fn the_low_shelf_lifts_the_lows_and_bypasses_at_0() {
+        let gain = |db: f32, hz: f32| {
+            let mut c = Chain::new(0.0, 0.0, 0.0, SR);
+            c.set_shelf(db);
+            c.snap();
+            let (mut e_in, mut e_out) = (0.0f64, 0.0f64);
+            for i in 0..48_000 {
+                let x = (std::f32::consts::TAU * hz * i as f32 / SR).sin() * 0.25;
+                let y = c.tick(x);
+                if i > 4_800 {
+                    e_in += f64::from(x * x);
+                    e_out += f64::from(y * y);
+                }
+            }
+            10.0 * (e_out / e_in).log10()
+        };
+        for (hz, want, within) in [(30.0, 6.0, 0.3), (200.0, 3.5, 0.6), (5_000.0, 0.0, 0.1)] {
+            let g = gain(6.0, hz);
+            println!("shelf +6 dB at {hz} Hz: {g:+.2} dB");
+            assert!((g - want).abs() < within, "{hz}: {g}");
+        }
+        assert!((gain(-6.0, 30.0) + 6.0).abs() < 0.3);
+        // At 0 dB the chain is as it was, bit for bit.
+        let x: Vec<f32> = (0..4_000)
+            .map(|i| ((i * 37 % 101) as f32 / 101.0) - 0.5)
+            .collect();
+        let mut a = Chain::new(0.0, 0.0, 0.0, SR);
+        let mut b = Chain::new(0.0, 0.0, 0.0, SR);
+        b.set_shelf(6.0);
+        b.set_shelf(0.0);
+        b.snap();
+        assert!(
+            x.iter()
+                .all(|&s| a.tick(s).to_bits() == b.tick(s).to_bits())
+        );
     }
 }

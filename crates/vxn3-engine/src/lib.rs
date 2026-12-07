@@ -18,6 +18,7 @@ mod body;
 mod bus;
 mod chain;
 mod dac;
+mod macros;
 mod noise;
 mod nonlinear;
 mod notes;
@@ -87,7 +88,7 @@ impl Drums {
     pub fn new(sample_rate: f32) -> Self {
         rom::Rom::load();
         let values = DEFAULTS;
-        Self {
+        let mut e = Self {
             sample_rate,
             values,
             notes: NoteMap::new(&values),
@@ -105,7 +106,9 @@ impl Drums {
             send: [0.0; BLOCK],
             layers: [[0.0; BLOCK]; LAYERS],
             playing: false,
-        }
+        };
+        e.apply_macros();
+        e
     }
 
     /// An engine as [`new`](Self::new) builds it, once the ROM is
@@ -121,6 +124,20 @@ impl Drums {
     #[must_use]
     pub fn rom_ready() -> bool {
         rom::Rom::ready().is_some()
+    }
+
+    /// The snare macros' offsets, pushed to what they move.
+    fn apply_macros(&mut self) {
+        let snare = &mut self.voices[macros::VOICE_OF.position()];
+        for &(_, moved) in &macros::MACROS {
+            for &(target, _) in moved {
+                if let macros::Target::Voice(vp) = target {
+                    snare.set(vp, macros::voice_value(vp, &self.values));
+                }
+            }
+        }
+        snare.set_shelf(macros::shelf_db(&self.values));
+        self.reverb.set_hold_scale(macros::hold_scale(&self.values));
     }
 
     /// The sample rate it was built for.
@@ -212,7 +229,15 @@ impl Engine for Drums {
                 }
             }
             Param::Voice(_, VoiceParam::Note) => self.notes.rebuild(&self.values),
+            // A parameter a snare macro moves plays as set plus the offset.
+            Param::Voice(v, vp)
+                if v == macros::VOICE_OF && macros::moves(macros::Target::Voice(vp)) =>
+            {
+                let played = macros::voice_value(vp, &self.values);
+                self.voices[v.position()].set(vp, played);
+            }
             Param::Voice(v, vp) => self.voices[v.position()].set(vp, value),
+            Param::Global(g) if macros::is_macro(g) => self.apply_macros(),
             Param::Global(g) => {
                 self.reverb.set(g, value, &self.values);
                 self.bus.set(g, value);
