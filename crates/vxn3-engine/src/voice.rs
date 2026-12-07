@@ -372,6 +372,8 @@ pub struct VoiceState {
     send: Smoothed,
     /// Equal-power pan gains while the pan is settled.
     pan_gains: (f32, f32),
+    /// The largest of each side's output since [`take_peak`](Self::take_peak).
+    peak: [f32; 2],
     fade_step: f32,
     /// A choke's fade step, and the voice's Choke Group (0: none).
     choke_step: f32,
@@ -462,6 +464,7 @@ impl VoiceState {
             pan: Smoothed::new(pan, SMOOTH_MS, sample_rate),
             send: Smoothed::new(get(VoiceParam::Send), SMOOTH_MS, sample_rate),
             pan_gains: pan_gains(pan),
+            peak: [0.0; 2],
             fade_step: 1.0 / (FADE_MS * 0.001 * sample_rate).max(1.0),
             choke_step: 1.0 / (CHOKE_MS * 0.001 * sample_rate).max(1.0),
             group: choke_group(get(VoiceParam::Choke)),
@@ -1005,12 +1008,21 @@ impl VoiceState {
                 self.pan_gains = pan_gains(self.pan.tick());
             }
             let x = s * g;
-            *l += x * self.pan_gains.0;
-            *r += x * self.pan_gains.1;
+            let (xl, xr) = (x * self.pan_gains.0, x * self.pan_gains.1);
+            *l += xl;
+            *r += xr;
+            self.peak[0] = self.peak[0].max(xl.abs());
+            self.peak[1] = self.peak[1].max(xr.abs());
             if sends {
                 *b += x * self.send.tick();
             }
         }
+    }
+
+    /// The largest of each side's output since the last take: its meter
+    /// (ADR 0001 §7).
+    pub fn take_peak(&mut self) -> [f32; 2] {
+        std::mem::take(&mut self.peak)
     }
 
     /// Whether a hit keys the gate: its send is above zero.

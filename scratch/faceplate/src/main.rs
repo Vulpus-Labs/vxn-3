@@ -222,6 +222,17 @@ impl Plate {
         }
     }
 
+    /// A meter: its well, its marker, and its label under it.
+    fn meter(&mut self, name: &str, x: f32, y: f32, w: f32, h: f32, label: &str) {
+        self.well(x, y, w, h);
+        self.marker(&format!(
+            "<rect id=\"meter.{name}\" x=\"{x}\" y=\"{y}\" width=\"{w}\" height=\"{h}\" fill=\"#ff00ff\"/>"
+        ));
+        if !label.is_empty() {
+            self.text(x + w / 2.0, y + h + 13.0, 7.0, LABEL, "middle", 1.0, label);
+        }
+    }
+
     fn well(&mut self, x: f32, y: f32, w: f32, h: f32) {
         let _ = writeln!(
             self.art(),
@@ -431,6 +442,14 @@ fn column(p: &mut Plate) {
         ch,
         k,
     );
+    p.meter(
+        "return_out",
+        RX + 4.5 * cw - 6.0,
+        y + 28.0 + ch + 6.0,
+        12.0,
+        50.0,
+        "OUT",
+    );
     y += 30.0 + 2.0 * ch + 8.0;
     p.section(RX, y, RW, PY + PH - y, "BUS", BUS);
     p.grid(
@@ -445,11 +464,17 @@ fn column(p: &mut Plate) {
         ],
         RX,
         y + 28.0,
-        5,
-        cw,
+        4,
+        50.0,
         ch,
         k,
     );
+    // In, gain reduction (clip and glue), out.
+    let (my, mh) = (y + 34.0, PY + PH - y - 58.0);
+    let mx = RX + 208.0;
+    p.meter("bus_in", mx, my, 12.0, mh, "IN");
+    p.meter("bus_gr", mx + 26.0, my, 12.0, mh, "GR");
+    p.meter("bus_out", mx + 52.0, my, 12.0, mh, "OUT");
 }
 
 fn page_ground(p: &mut Plate) {
@@ -486,14 +511,22 @@ fn mixer(p: &mut Plate) {
         ];
         p.grid(&items, x, PY + 30.0, 1, sw, 58.0, 28.0);
         // The level fader.
-        let (fw, fh) = (22.0, 140.0);
+        let (fw, fh) = (20.0, 140.0);
         let fy = PY + PH - fh - 30.0;
-        p.well(cx - fw / 2.0, fy, fw, fh);
+        let fx = cx - 18.0;
+        p.well(fx, fy, fw, fh);
         p.marker(&format!(
-            "<rect id=\"fader.mix_{}_level\" x=\"{}\" y=\"{fy}\" width=\"{fw}\" height=\"{fh}\" fill=\"#ff00ff\"/>",
-            voice.key,
-            cx - fw / 2.0
+            "<rect id=\"fader.mix_{}_level\" x=\"{fx}\" y=\"{fy}\" width=\"{fw}\" height=\"{fh}\" fill=\"#ff00ff\"/>",
+            voice.key
         ));
+        p.meter(
+            &format!("mix_{}_out", voice.key),
+            cx + 8.0,
+            fy,
+            10.0,
+            fh,
+            "",
+        );
         p.text(cx, fy + fh + 17.0, 8.0, LABEL, "middle", 1.0, "LEVEL");
     }
     p.page = None;
@@ -686,9 +719,17 @@ fn voice_page(p: &mut Plate, n: usize, voice: &Voice) {
         vx,
         by + 26.0,
         4,
-        vw / 4.0,
+        (vw - 30.0) / 4.0,
         ch,
         k,
+    );
+    p.meter(
+        &format!("{}_out", voice.key),
+        vx + vw - 24.0,
+        by + 30.0,
+        12.0,
+        bh - 52.0,
+        "OUT",
     );
     p.page = None;
 }

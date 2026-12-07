@@ -187,6 +187,8 @@ pub struct Reverb {
     tempo: f64,
     /// Samples rendered so far: the stream's clock.
     now: u64,
+    /// The largest of each side's return since [`take_peak`](Self::take_peak).
+    peak: [f32; 2],
     /// The first and last pending triggers, as stream times. A trigger
     /// waits the engine's latency, so it opens with the hit's sound;
     /// the hold is longer than that wait, so between those two the gate
@@ -229,6 +231,7 @@ impl Reverb {
             division: division(get(Global::GateDivision)),
             tempo: silkscreen_bridge::Transport::FALLBACK_TEMPO,
             now: 0,
+            peak: [0.0; 2],
             first: NONE,
             last: NONE,
             first_scale: 1.0,
@@ -346,12 +349,21 @@ impl Reverb {
             let wet = self.wet(x);
             let (wl, wr) = self.ret.tick(wet, table);
             let g = self.comp.gain(wl.abs().max(wr.abs())) * self.gate.tick() * self.level.tick();
-            *l += wl * g;
-            *r += wr * g;
+            let (rl, rr) = (wl * g, wr * g);
+            *l += rl;
+            *r += rr;
+            self.peak[0] = self.peak[0].max(rl.abs());
+            self.peak[1] = self.peak[1].max(rr.abs());
             if self.gate.phase == Phase::Closed {
                 self.silence();
             }
         }
+    }
+
+    /// The largest of each side's return since the last take: its meter
+    /// (ADR 0001 §7).
+    pub fn take_peak(&mut self) -> [f32; 2] {
+        std::mem::take(&mut self.peak)
     }
 
     /// Silence now.

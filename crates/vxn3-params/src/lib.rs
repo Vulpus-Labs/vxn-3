@@ -22,4 +22,32 @@ pub use silkscreen_bridge::ParamIndex;
 /// note learn reads (ADR 0001 §8).
 pub const LAST_NOTE_VALUE: usize = 0;
 
+/// The engine meters (`Engine::meters`) the engine reports and the
+/// editor shows (ADR 0001 §7): each a stereo peak over the block, which
+/// telemetry keeps until the editor takes it.
+pub mod meters {
+    use super::Voice;
+
+    /// A voice's, after its level and pan (what it adds to the bus):
+    /// meter `VOICE + voice.position()`.
+    pub const VOICE: usize = 0;
+    /// The reverb return's, after Return Level.
+    pub const RETURN: usize = VOICE + Voice::ALL.len();
+    /// The bus's input: the voices' sum and the return, before the
+    /// clipper.
+    pub const BUS_IN: usize = RETURN + 1;
+    /// The bus's gain reduction, as `1 / gain` (1 or more, so the
+    /// largest is the deepest): the clipper's on the left, the glue's on
+    /// the right.
+    pub const GAIN_REDUCTION: usize = BUS_IN + 1;
+    /// How many.
+    pub const COUNT: usize = GAIN_REDUCTION + 1;
+
+    /// A voice's meter.
+    #[must_use]
+    pub const fn voice(voice: Voice) -> usize {
+        VOICE + voice.position()
+    }
+}
+
 include!(concat!(env!("OUT_DIR"), "/typed.rs"));

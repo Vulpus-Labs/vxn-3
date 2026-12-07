@@ -28,6 +28,13 @@ pub struct Bus {
     dry: [Delay; 2],
     /// Samples of silent input in a row, up to [`REST`].
     quiet: usize,
+    /// Since [`take_meters`](Self::take_meters): the input's peak per
+    /// side, the clipper's largest driven magnitude and the glue's
+    /// deepest reduction in dB. Each reduction grows with these, so the
+    /// largest is taken per sample and turned into `1 / gain` once.
+    input: [f32; 2],
+    driven: f32,
+    glue_db: f32,
 }
 
 impl Bus {
@@ -51,6 +58,9 @@ impl Bus {
             mix: Smoothed::new(get(Global::BusMix).clamp(0.0, 1.0), SMOOTH_MS, sample_rate),
             dry: [Delay::new(Self::LATENCY), Delay::new(Self::LATENCY)],
             quiet: REST,
+            input: [0.0; 2],
+            driven: 0.0,
+            glue_db: 0.0,
         }
     }
 
@@ -88,6 +98,10 @@ impl Bus {
                 self.clippers[1].tick(*r, clip),
             ];
             let gain = self.glue.tick(wet[0].abs().max(wet[1].abs()));
+            self.input[0] = self.input[0].max(l.abs());
+            self.input[1] = self.input[1].max(r.abs());
+            self.driven = self.driven.max(g * l.abs().max(r.abs()));
+            self.glue_db = self.glue_db.max(self.glue.reduction());
             let m = self.mix.tick();
             // At 0, the sum itself, not a sum of it with zero.
             if m == 0.0 {
@@ -97,6 +111,15 @@ impl Bus {
                 *r = dry[1] + m * (wet[1] * gain - dry[1]);
             }
         }
+    }
+
+    /// Since the last take: the input's peak per side, and the deepest
+    /// reduction as `1 / gain` (1 or more), the clipper's and the
+    /// glue's. Its meters (ADR 0001 §7).
+    pub fn take_meters(&mut self) -> ([f32; 2], [f32; 2]) {
+        let reduction = [clip_reduction(self.driven), db(self.glue_db)];
+        (self.driven, self.glue_db) = (0.0, 0.0);
+        (std::mem::take(&mut self.input), reduction)
     }
 
     /// Back to rest, its glides at their targets.
@@ -117,6 +140,14 @@ impl Bus {
 /// A gain from dB.
 fn db(value: f32) -> f32 {
     10f32.powf(value / 20.0)
+}
+
+/// How far the clipper holds a sample down, as `1 / gain` (1 or more):
+/// `a / tanh(a)` at its driven magnitude `a`. Measured at the host rate,
+/// before oversampling: the clipper's own reading of the sample.
+fn clip_reduction(a: f32) -> f32 {
+    // Below this, tanh(a) is a to within f32's precision.
+    if a < 1e-3 { 1.0 } else { a / a.tanh() }
 }
 
 #[cfg(test)]
@@ -233,6 +264,49 @@ mod tests {
         let reduction = off - on;
         assert!((2.0..2.65).contains(&reduction), "{reduction}");
         assert!((makeup - on - 3.0).abs() < 0.01);
+    }
+
+    #[test]
+    fn its_meters_read_the_glues_reduction_and_the_clippers() {
+        // A 1 kHz sine at −6 dB, as `the_glue_holds_a_steady_tone_by_its_ratio`:
+        // the glue holds it about 2.3 dB down, whatever its makeup.
+        for makeup in [0.0, 6.0] {
+            let mut b = bus(&[(Global::GlueMakeup, makeup)]);
+            let mut l = sine(1_000.0, 0.5, 48_000);
+            let mut r = l.clone();
+            b.process(&mut l[..24_000], &mut r[..24_000]);
+            b.take_meters();
+            b.process(&mut l[24_000..], &mut r[24_000..]);
+            let (input, [clip, glue]) = b.take_meters();
+            let glue_db = 20.0 * glue.log10();
+            assert!(
+                (2.0..2.65).contains(&glue_db),
+                "{glue_db} at makeup {makeup}"
+            );
+            // At 0 dB drive the clipper holds the peak by 0.5 / tanh(0.5).
+            let want = 0.5 / 0.5f32.tanh();
+            assert!((clip - want).abs() < 1e-3, "{clip} against {want}");
+            assert!((input[0] - 0.5).abs() < 1e-3 && (input[1] - 0.5).abs() < 1e-3);
+        }
+        // At 12 dB drive, the clipper's reading follows: a / tanh(a).
+        let mut b = bus(&[(Global::ClipDrive, 12.0), (Global::GlueRatio, 1.0)]);
+        let mut l = sine(1_000.0, 0.5, 4_800);
+        let mut r = l.clone();
+        b.process(&mut l, &mut r);
+        let (_, [clip, glue]) = b.take_meters();
+        let a = 0.5 * db(12.0);
+        assert!((clip - a / a.tanh()).abs() < 1e-3, "{clip}");
+        assert_eq!(
+            glue.to_bits(),
+            1f32.to_bits(),
+            "the glue at 1:1 reduces nothing"
+        );
+        // Taken: silence next reads no reduction.
+        let (mut l, mut r) = (vec![0.0; 64], vec![0.0; 64]);
+        b.process(&mut l, &mut r);
+        let (input, reduction) = b.take_meters();
+        assert_eq!(input.map(f32::to_bits), [0; 2]);
+        assert_eq!(reduction.map(f32::to_bits), [1f32.to_bits(); 2]);
     }
 
     #[test]

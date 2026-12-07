@@ -30,7 +30,7 @@ mod voice;
 
 use silkscreen_bridge::{Engine, LastNote, NoteEvent, ParamIndex, Transport};
 use vxn3_dsp::{Hold, Smoothed, StepTable};
-use vxn3_params::{COUNT, DEFAULTS, Global, Param, Voice, VoiceParam};
+use vxn3_params::{COUNT, DEFAULTS, Global, Param, Voice, VoiceParam, meters};
 
 pub use notes::NoteMap;
 pub use reverb::DIVISION_BEATS;
@@ -79,6 +79,8 @@ pub struct Drums {
     layers: [[f32; BLOCK]; LAYERS],
     /// Whether the host's transport was playing last block.
     playing: bool,
+    /// Each meter's peak since [`Engine::meters`] last took them.
+    meters: [[f32; 2]; meters::COUNT],
 }
 
 impl Drums {
@@ -109,6 +111,7 @@ impl Drums {
             send: [0.0; BLOCK],
             layers: [[0.0; BLOCK]; LAYERS],
             playing: false,
+            meters: [[0.0; 2]; meters::COUNT],
         };
         e.apply_macros();
         e
@@ -205,6 +208,18 @@ impl Drums {
         }
         self.reverb.render(send, left, right, &self.table);
         self.bus.process(left, right);
+        // The meters, each the largest since the editor last took them.
+        let mut raise = |n: usize, peak: [f32; 2]| {
+            let m = &mut self.meters[n];
+            *m = [m[0].max(peak[0]), m[1].max(peak[1])];
+        };
+        for (v, voice) in self.voices.iter_mut().zip(Voice::ALL) {
+            raise(meters::voice(voice), v.take_peak());
+        }
+        raise(meters::RETURN, self.reverb.take_peak());
+        let (input, reduction) = self.bus.take_meters();
+        raise(meters::BUS_IN, input);
+        raise(meters::GAIN_REDUCTION, reduction);
         for (l, r) in left.iter_mut().zip(right.iter_mut()) {
             let g = self.master.tick();
             *l *= g;
@@ -267,6 +282,12 @@ impl Engine for Drums {
             for v in notes.voices(key) {
                 self.hit(v, velocity);
             }
+        }
+    }
+
+    fn meters(&mut self, report: &mut dyn FnMut(usize, [f32; 2])) {
+        for (n, m) in self.meters.iter_mut().enumerate() {
+            report(n, std::mem::take(m));
         }
     }
 
@@ -498,6 +519,80 @@ mod tests {
         // The same key again is a new note.
         e.note(on(60));
         assert_ne!(last_note(&mut e).to_bits(), after.to_bits());
+    }
+
+    /// Every meter's reading, taken as a host does after a block.
+    fn take_meters(e: &mut Drums) -> [[f32; 2]; meters::COUNT] {
+        let mut seen = [[f32::NAN; 2]; meters::COUNT];
+        e.meters(&mut |n, m| seen[n] = m);
+        seen
+    }
+
+    /// A reading's bits, to compare exactly.
+    fn bits(m: [f32; 2]) -> [u32; 2] {
+        m.map(f32::to_bits)
+    }
+
+    /// Process `samples`, keeping the output's peak per side.
+    fn run_peak(e: &mut Drums, samples: usize) -> [f32; 2] {
+        let (mut l, mut r) = (vec![0.0; samples], vec![0.0; samples]);
+        e.process(&mut [&mut l, &mut r]);
+        let peak = |c: &[f32]| c.iter().fold(0f32, |m, s| m.max(s.abs()));
+        [peak(&l), peak(&r)]
+    }
+
+    #[test]
+    fn a_voice_alone_meters_what_it_adds_to_the_bus() {
+        // Claves panned hard left, no send: the bus's input is the voice.
+        let mut e = Drums::loaded(SR);
+        let p = |v| Param::Voice(Voice::Claves, v).index();
+        e.set_param(p(VoiceParam::Pan), -1.0);
+        e.set_param(Param::Global(Global::BusMix).index(), 0.0);
+        e.note(on(75));
+        let out = run_peak(&mut e, 4_800);
+        let m = take_meters(&mut e);
+        let claves = m[meters::voice(Voice::Claves)];
+        assert!(claves[0] > 0.01, "{claves:?}");
+        assert_eq!(claves[1].to_bits(), 0, "hard left: nothing right");
+        // The bus's input is that voice and nothing else; at Bus Mix 0
+        // and Master 0 dB the output is the input, late.
+        assert_eq!(bits(m[meters::BUS_IN]), bits(claves));
+        assert_eq!(bits(out), bits(claves));
+        for v in Voice::ALL.into_iter().filter(|&v| v != Voice::Claves) {
+            assert_eq!(bits(m[meters::voice(v)]), [0; 2], "{v:?}");
+        }
+        assert_eq!(bits(m[meters::RETURN]), [0; 2], "no send, no return");
+        // Taken: the next block's reading starts again.
+        run(&mut e, 64);
+        let again = take_meters(&mut e);
+        assert!(again[meters::voice(Voice::Claves)][0] < claves[0]);
+    }
+
+    #[test]
+    fn the_return_meters_the_reverb_it_adds() {
+        // The snare sends 0.3 by default.
+        let mut e = Drums::loaded(SR);
+        e.note(on(38));
+        run(&mut e, 9_600);
+        let m = take_meters(&mut e);
+        let ret = m[meters::RETURN];
+        assert!(ret[0] > 1e-3 && ret[1] > 1e-3, "{ret:?}");
+        // The voice and the return reach the bus together.
+        let snare = m[meters::voice(Voice::Snare)];
+        for side in 0..2 {
+            assert!(m[meters::BUS_IN][side] <= snare[side] + ret[side] + 1e-6);
+            assert!(m[meters::BUS_IN][side] >= snare[side].max(ret[side]) * 0.5);
+        }
+    }
+
+    #[test]
+    fn gain_reduction_reads_one_at_rest() {
+        let mut e = Drums::loaded(SR);
+        run(&mut e, 64);
+        assert_eq!(
+            bits(take_meters(&mut e)[meters::GAIN_REDUCTION]),
+            bits([1.0, 1.0])
+        );
     }
 
     #[test]
