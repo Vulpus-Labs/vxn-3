@@ -130,6 +130,15 @@ impl Drums {
 
     /// Play `voice` at `velocity` (`0..=1`), as a note mapped to it would.
     pub fn hit(&mut self, voice: Voice, velocity: f32) {
+        // It chokes the other voices in its group, never itself.
+        let group = self.voices[voice.position()].group();
+        if group != 0 {
+            for (i, v) in self.voices.iter_mut().enumerate() {
+                if i != voice.position() && v.group() == group {
+                    v.choke();
+                }
+            }
+        }
         let v = &mut self.voices[voice.position()];
         v.hit(velocity);
         // A voice that sends keys the gate, which opens with its sound.

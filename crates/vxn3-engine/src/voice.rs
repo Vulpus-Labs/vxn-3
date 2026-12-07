@@ -27,6 +27,9 @@ pub const SLOTS: usize = 3;
 /// How long a stolen slot takes to fade out.
 const FADE_MS: f32 = 2.0;
 
+/// A choke's fade (ADR 0001 §8).
+const CHOKE_MS: f32 = 3.0;
+
 /// How fast level and pan glide.
 const SMOOTH_MS: f32 = 5.0;
 
@@ -211,8 +214,10 @@ struct Slot {
     noise: NoiseHit,
     /// The hit's PCM sound.
     pcm: PcmHit,
-    /// The fade's gain, 1 until stolen.
+    /// The fade's gain, 1 until stolen or choked, and its step a sample
+    /// while fading.
     fade: f32,
+    step: f32,
     /// Each layer's gain from the hit's accent (1 at full velocity).
     gains: [f32; LAYERS],
 }
@@ -228,6 +233,7 @@ impl Slot {
         noise: NoiseHit::IDLE,
         pcm: PcmHit::IDLE,
         fade: 1.0,
+        step: 0.0,
         gains: [1.0; LAYERS],
     };
 
@@ -238,7 +244,6 @@ impl Slot {
         layers: &mut [[f32; crate::BLOCK]; LAYERS],
         n: usize,
         envs: &mut [[f32; crate::BLOCK]; LAYERS],
-        fade_step: f32,
         Controls {
             body: ctl,
             noise: nctl,
@@ -286,7 +291,7 @@ impl Slot {
                 layers[2][i] += self.pcm.tick(pctl, &rom.reader, i, self.pitch, pcm_decay) * g[2];
             }
             if self.state == SlotState::Fading {
-                self.fade -= fade_step;
+                self.fade -= self.step;
                 if self.fade <= 0.0 {
                     self.end();
                     continue;
@@ -382,6 +387,9 @@ pub struct VoiceState {
     /// Equal-power pan gains while the pan is settled.
     pan_gains: (f32, f32),
     fade_step: f32,
+    /// A choke's fade step, and the voice's Choke Group (0: none).
+    choke_step: f32,
+    group: u8,
     sample_rate: f32,
 }
 
@@ -469,6 +477,8 @@ impl VoiceState {
             send: Smoothed::new(get(VoiceParam::Send), SMOOTH_MS, sample_rate),
             pan_gains: pan_gains(pan),
             fade_step: 1.0 / (FADE_MS * 0.001 * sample_rate).max(1.0),
+            choke_step: 1.0 / (CHOKE_MS * 0.001 * sample_rate).max(1.0),
+            group: choke_group(get(VoiceParam::Choke)),
             sample_rate,
         };
         v.retune();
@@ -581,6 +591,7 @@ impl VoiceState {
                 self.rechain();
             }
             VoiceParam::Accent => self.accent = value,
+            VoiceParam::Choke => self.group = choke_group(value),
             p => self.set_layer(p, value),
         }
     }
@@ -591,6 +602,22 @@ impl VoiceState {
         self.chain.set_drive(self.drive * (1.0 - self.soft));
         self.chain
             .set_transient((self.transient - ACCENT_TRANSIENT * self.soft).max(-1.0));
+    }
+
+    /// Its Choke Group, 1–3, or 0 for none.
+    pub fn group(&self) -> u8 {
+        self.group
+    }
+
+    /// Another voice in its group was hit: every slot still sounding
+    /// fades over [`CHOKE_MS`]; one already fading faster keeps its pace.
+    pub fn choke(&mut self) {
+        for s in &mut self.slots {
+            if s.state != SlotState::Idle {
+                s.state = SlotState::Fading;
+                s.step = s.step.max(self.choke_step);
+            }
+        }
     }
 
     /// The last hit's softness, `0..=1`: 0 for a full-velocity hit.
@@ -652,6 +679,7 @@ impl VoiceState {
                 .min_by_key(|s| s.hit)
         {
             oldest.state = SlotState::Fading;
+            oldest.step = self.fade_step;
         }
         // An idle slot; else (hits under 2 ms apart) the fade nearest done.
         let slot = match self.slots.iter().position(|s| s.state == SlotState::Idle) {
@@ -716,6 +744,7 @@ impl VoiceState {
                 _ => PcmHit::IDLE,
             },
             fade: 1.0,
+            step: 0.0,
             gains: accent_gains(soft),
         };
     }
@@ -901,7 +930,7 @@ impl VoiceState {
                 pcm: &self.pctl,
                 rom: self.rom,
             };
-            slot.render(layers, n, &mut envs, self.fade_step, controls);
+            slot.render(layers, n, &mut envs, controls);
         }
         let mut mono = [0.0; crate::BLOCK];
         self.dac(layers, &envs, &mut mono[..n], table);
@@ -1052,6 +1081,12 @@ const ACCENT_SNAP_DB: f32 = 12.0;
 /// …its transient this much less, and its drive scaled by
 /// `1 − softness`.
 const ACCENT_TRANSIENT: f32 = 1.0;
+
+/// Choke Group's step: 0 for none, else 1–3.
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+fn choke_group(value: f32) -> u8 {
+    value.round().clamp(0.0, 3.0) as u8
+}
 
 /// A hit's softness, `0..=1`: how far below full velocity, scaled by the
 /// voice's Accent depth. 0 plays the hit as set.
