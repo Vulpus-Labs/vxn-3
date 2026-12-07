@@ -1,0 +1,20 @@
+---
+id: E007
+title: "Faceplate and editor, and the first listening review"
+status: open
+created: 2026-12-07
+---
+
+## Goal
+
+An original faceplate with audition pads and voice pages; a factory kit; the user has played it and the follow-ups are tickets.
+
+Decisions: ADR 0001 §9.
+
+## Tickets
+
+| Ticket | What |
+|---|---|
+| 0026 | The faceplate |
+| 0027 | Editor: voice pages, audition pads, learn |
+| 0028 | A factory kit, and the first listening review |

@@ -1,0 +1,56 @@
+# vxn-3: working conventions
+
+vxn-3 is Vulpus Labs' drum machine: fourteen synthesised voices of
+three layers each, a modelled-DAC degradation stage, gated reverb and a
+bus, as a CLAP and VST3 plugin (ADR 0001). The repository is public and
+self-contained: it builds on the public silkscreen library
+(<https://github.com/Vulpus-Labs/silkscreen>) and crates.io, nothing
+else.
+
+## Process
+
+- Decisions live in `adrs/NNNN-slug.md`, one per topic. A change that
+  alters a decision updates or supersedes the ADR in the same change.
+- Work is tracked in `epics/` and `tickets/` (see `tickets/README.md`).
+  Work tickets in dependency order. When a ticket's criteria are met,
+  tick them, add a `## Close-out (YYYY-MM-DD)` section and `git mv` it
+  to `tickets/closed/`. Close an epic the same way.
+- Commit per ticket, with the ticket number in the subject. Commits use
+  the user's GitHub noreply identity (set in this checkout's git config).
+- Measure DSP before designing it: aliasing and cost from a scratch
+  harness, figures into the ADR.
+
+## Public
+
+- Nothing private goes in: no code, documents, names or paths from
+  Vulpus Labs' private repositories. Kernels are written fresh here, in
+  `vxn3-dsp`, never copied in.
+- silkscreen comes from one git tag in `Cargo.toml`. To work on both,
+  uncomment the `[patch]` at its end; when silkscreen tags a release,
+  comment it out and bump the tag. Library work is ticketed in
+  silkscreen and named here in `depends` ("silkscreen 0027").
+- The toolchain (`rust-toolchain.toml`) matches silkscreen's: snapshots
+  depend on it.
+
+## Code
+
+- `vxn3-engine` depends only on `silkscreen-bridge` and `vxn3-dsp`, and
+  never allocates or locks on the audio thread.
+- No web build.
+- Prefer generated, typed code over runtime lookup. Build-time errors
+  name the offending element and the fix.
+- Parameter ids are fixed once a build is public; new parameters go at
+  the end of the table.
+- The faceplate is original art: never copy another product's skin.
+
+## Verification
+
+```sh
+cargo fmt --all --check
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
+```
+
+Visual changes are checked by PNG snapshots. Re-bless with
+`SILKSCREEN_BLESS=1 cargo test` and inspect the diffs before committing.
