@@ -134,6 +134,17 @@ impl BodyCtl {
     };
 }
 
+/// A hit's own offsets (0030's Variation): its pitch and its decay's
+/// per-sample multiplier this block. At Variation 0 the pitch is exactly
+/// 1 and the decay the voice's own.
+#[derive(Clone, Copy, Debug)]
+pub struct Strike {
+    /// Multiplies the voice's pitch.
+    pub pitch: f32,
+    /// The amplitude envelope's per-sample multiplier.
+    pub decay: f32,
+}
+
 /// One hit's body.
 #[derive(Clone, Copy, Debug)]
 pub enum Body {
@@ -173,16 +184,17 @@ impl Body {
         }
     }
 
-    /// Sample `i` of the block.
+    /// Sample `i` of the block. A metal hit shares its voice's bank, so
+    /// it takes the strike's decay but not its pitch.
     #[inline]
-    pub fn tick(&mut self, ctl: &BodyCtl, i: usize) -> f32 {
+    pub fn tick(&mut self, ctl: &BodyCtl, i: usize, strike: Strike) -> f32 {
         match self {
             Self::None => 0.0,
-            Self::Kick(k) => k.tick(ctl, i),
-            Self::BridgedT(b) => b.tick(ctl, i),
+            Self::Kick(k) => k.tick(ctl, i, strike),
+            Self::BridgedT(b) => b.tick(ctl, i, strike),
             Self::Metal { amp } => {
                 let out = ctl.metal[i] * *amp * ctl.gain[i];
-                *amp *= ctl.decay;
+                *amp *= strike.decay;
                 out
             }
         }
@@ -209,15 +221,16 @@ impl Kick {
     }
 
     #[inline]
-    fn tick(&mut self, ctl: &BodyCtl, i: usize) -> f32 {
-        let dt = (ctl.dt[i] * (ctl.bend[i] * self.env * (1.0 / 12.0)).exp2()).min(0.45);
+    fn tick(&mut self, ctl: &BodyCtl, i: usize, strike: Strike) -> f32 {
+        let dt =
+            (ctl.dt[i] * strike.pitch * (ctl.bend[i] * self.env * (1.0 / 12.0)).exp2()).min(0.45);
         // The sine shares the triangle's phase, a sample behind as the
         // triangle's corrected output is.
         let sine = -(std::f32::consts::TAU * self.tri.phase()).cos();
         let tri = self.tri.tick(dt);
         let y = sine + (tri - sine) * ctl.wave[i];
         let out = y * self.amp * ctl.gain[i];
-        self.amp *= ctl.decay;
+        self.amp *= strike.decay;
         self.env *= ctl.fall;
         out
     }
@@ -254,12 +267,12 @@ impl BridgedT {
     }
 
     #[inline]
-    fn tick(&mut self, ctl: &BodyCtl, i: usize) -> f32 {
+    fn tick(&mut self, ctl: &BodyCtl, i: usize, strike: Strike) -> f32 {
         let bend = (ctl.bend[i] * self.env * (1.0 / 12.0)).exp2();
-        let dt = (ctl.dt[i] * bend).min(0.45);
+        let dt = (ctl.dt[i] * strike.pitch * bend).min(0.45);
         let ratios = [1.0, ctl.detune[i]];
         let weights = [1.0, SECOND];
-        let r = ctl.decay;
+        let r = strike.decay;
         let mut out = 0.0;
         for (k, (ratio, weight)) in ratios.into_iter().zip(weights).enumerate() {
             let omega = std::f32::consts::TAU * (dt * ratio).min(0.45);
@@ -274,7 +287,7 @@ impl BridgedT {
             self.im[k] = r * (re * s + im * c);
             out += weight * im;
         }
-        self.amp *= ctl.decay;
+        self.amp *= strike.decay;
         self.env *= ctl.fall;
         out * ctl.gain[i] / (1.0 + SECOND)
     }

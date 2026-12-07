@@ -268,6 +268,8 @@ pub const VOICE: &[Param] = &[
     Param::new("drive", "Drive", 60, lin(0.0, 1.0, 0.0)),
     Param::new("tilt", "Tilt", 61, bip(12.0)).unit("dB", 1),
     Param::new("transient", "Transient", 62, bip(1.0)),
+    // performance (ADR 0001 §8): from identical hits to a player's
+    Param::new("variation", "Variation", 63, lin(0.0, 100.0, 0.0)).unit("%", 0),
 ];
 
 /// Divisions for a tempo-synced gate hold.

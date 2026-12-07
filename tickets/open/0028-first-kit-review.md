@@ -15,3 +15,4 @@ An init kit and a few factory kits (808-ish, 909-ish, 707-ish and LinnDrum-ish, 
 
 - [ ] The kits load and play.
 - [ ] The user has played the draft; follow-ups are tickets.
+- [ ] Variation jitter ranges at 100 % set by ear (starting point ±15 cents, ±5 % decay, ±2 % clock) and per-voice Variation defaults for hats, ride and tambourine settled; ADR 0001 §8 updated (from 0030).

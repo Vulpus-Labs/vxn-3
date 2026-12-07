@@ -108,6 +108,7 @@ A voice's parameter's id is the voice's base plus the offset; its name is the vo
 | 60 | Drive | 0 .. 1 | 0 |
 | 61 | Tilt | -12 dB .. 12 dB, bipolar | 0 dB |
 | 62 | Transient | -1 .. 1, bipolar | 0 |
+| 63 | Variation | 0 % .. 100 % | 0 % |
 
 ## Voices' own defaults
 

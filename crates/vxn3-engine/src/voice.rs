@@ -11,7 +11,7 @@
 //! PCM layers are silent stubs until the rest of E002: a stub "sounds"
 //! for the longest of its layers' decays, rendering zeros.
 
-use crate::body::{self, Body, BodyCtl};
+use crate::body::{self, Body, BodyCtl, Strike};
 use vxn3_dsp::{
     Hold, MAX_SQUARES, OnePole, Quantiser, Reconstruction, Smoothed, SquareBank, StepTable, Svf,
 };
@@ -53,6 +53,16 @@ const PREFILTER: [VoiceParam; LAYERS] = [
     VoiceParam::NoisePrefilter,
     VoiceParam::PcmPrefilter,
 ];
+
+/// Variation's jitter at 100 % (ADR 0001 §8; 0030's starting point, to
+/// be settled by ear): tune in cents, decay and clock as fractions.
+const JITTER_CENTS: f32 = 15.0;
+const JITTER_DECAY: f32 = 0.05;
+const JITTER_CLOCK: f32 = 0.02;
+
+/// A metal bank's starting phases: spread, as free-running oscillators'
+/// would be.
+const BANK_PHASES: [f32; MAX_SQUARES] = [0.0, 0.37, 0.71, 0.19, 0.53, 0.88];
 
 /// A tracking reconstruction filter's cutoff, against the clock: just
 /// under the clock's Nyquist.
@@ -137,6 +147,13 @@ struct Slot {
     hit: u32,
     velocity: f32,
     body: Body,
+    /// The hit's pitch offset, a ratio (Variation's jitter; 1 at 0).
+    pitch: f32,
+    /// The hit's decay time's scale (Variation's jitter; 1 at 0).
+    decay_scale: f32,
+    /// The hit's noise seed.
+    #[allow(dead_code)] // read by the noise layer, 0008
+    noise_seed: u32,
     /// Samples left before the stub layers are done.
     remaining: u32,
     /// The fade's gain, 1 until stolen.
@@ -149,6 +166,9 @@ impl Slot {
         hit: 0,
         velocity: 0.0,
         body: Body::None,
+        pitch: 1.0,
+        decay_scale: 1.0,
+        noise_seed: 0,
         remaining: 0,
         fade: 1.0,
     };
@@ -161,11 +181,24 @@ impl Slot {
         fade_step: f32,
         ctl: &BodyCtl,
     ) {
+        if self.state == SlotState::Idle {
+            return;
+        }
+        // The hit's decay: the voice's, unless Variation stretched it.
+        // (A time scaled by `s` is the multiplier to the power 1/s.)
+        let strike = Strike {
+            pitch: self.pitch,
+            decay: if self.decay_scale.to_bits() == 1f32.to_bits() {
+                ctl.decay
+            } else {
+                ctl.decay.powf(1.0 / self.decay_scale)
+            },
+        };
         for i in 0..n {
             if self.state == SlotState::Idle {
                 return;
             }
-            layers[0][i] += self.body.tick(ctl, i) * self.fade;
+            layers[0][i] += self.body.tick(ctl, i, strike) * self.fade;
             // The stubs' layers, noise and PCM: silence.
             for layer in &mut layers[1..] {
                 layer[i] += 0.0 * self.fade;
@@ -214,6 +247,12 @@ pub struct VoiceState {
     /// Tune and Body Tune, which `tune` glides to the sum of.
     tunes: (f32, f32),
     ctl: BodyCtl,
+    /// Variation, `0..=1`.
+    variation: f32,
+    /// The per-voice PRNG Variation draws from (xorshift32).
+    rng: u32,
+    /// The voice's clock's scale from the last hit's jitter.
+    clock_scale: f32,
     /// A metal voice's bank, band-pass and settings.
     metal: Option<(body::Metal, SquareBank, Svf)>,
     prefilters: [OnePole; LAYERS],
@@ -257,12 +296,12 @@ impl VoiceState {
             detune: smooth(get(VoiceParam::BodyDetune)),
             tunes,
             ctl: BodyCtl::ZERO,
+            variation: get(VoiceParam::Variation) / 100.0,
+            rng: seed(voice),
+            clock_scale: 1.0,
             metal: body::metal(voice).map(|m| {
-                // Fixed, spread starting phases, as free-running
-                // oscillators would have.
-                let phases = [0.0, 0.37, 0.71, 0.19, 0.53, 0.88];
                 let band = Svf::new(m.band, m.q, sample_rate);
-                (m, SquareBank::new(m.count, phases), band)
+                (m, SquareBank::new(m.count, BANK_PHASES), band)
             }),
             slots: [Slot::IDLE; SLOTS],
             hits: 0,
@@ -286,7 +325,7 @@ impl VoiceState {
     /// Retune the DAC's clock and filters to its settings.
     fn retune(&mut self) {
         let sr = self.sample_rate;
-        self.hold.set_clock(self.dac.clock, sr);
+        self.hold.set_clock(self.dac.clock * self.clock_scale, sr);
         for (f, &amount) in self.prefilters.iter_mut().zip(&self.dac.prefilter) {
             if amount > 0.0 {
                 f.set(self.dac.prefilter_cutoff(amount), sr);
@@ -333,6 +372,7 @@ impl VoiceState {
             VoiceParam::BodyDecay => self.body_decay.set(value),
             VoiceParam::BodyBendTime => self.bend_time.set(value),
             VoiceParam::BodyDetune => self.detune.set(value),
+            VoiceParam::Variation => self.variation = value / 100.0,
             p => self.set_layer(p, value),
         }
     }
@@ -388,11 +428,30 @@ impl VoiceState {
                 .map_or(0, |(i, _)| i),
         };
         self.hits = self.hits.wrapping_add(1);
+        // Variation: at 0, every hit the same; above, small offsets and a
+        // fresh noise seed from the voice's PRNG.
+        let (pitch, decay_scale, noise_seed) = if self.variation > 0.0 {
+            let v = self.variation;
+            let cents = self.bipolar() * JITTER_CENTS * v;
+            let decay = 1.0 + self.bipolar() * JITTER_DECAY * v;
+            self.clock_scale = 1.0 + self.bipolar() * JITTER_CLOCK * v;
+            self.retune();
+            ((cents / 1200.0).exp2(), decay, self.next_random())
+        } else {
+            if self.clock_scale.to_bits() != 1f32.to_bits() {
+                self.clock_scale = 1.0;
+                self.retune();
+            }
+            (1.0, 1.0, seed(self.voice))
+        };
         self.slots[slot] = Slot {
             state: SlotState::Sounding,
             hit: self.hits,
             velocity,
             body: Body::strike(self.voice),
+            pitch,
+            decay_scale,
+            noise_seed,
             remaining: self.stub_length(values),
             fade: 1.0,
         };
@@ -456,6 +515,40 @@ impl VoiceState {
         }
     }
 
+    /// The next draw from the voice's PRNG.
+    fn next_random(&mut self) -> u32 {
+        let mut x = self.rng;
+        x ^= x << 13;
+        x ^= x >> 17;
+        x ^= x << 5;
+        self.rng = x;
+        x
+    }
+
+    /// A draw in `-1..1`.
+    #[allow(clippy::cast_precision_loss)]
+    fn bipolar(&mut self) -> f32 {
+        (self.next_random() >> 8) as f32 * (2.0 / 16_777_216.0) - 1.0
+    }
+
+    /// Back to the voice's first draw, and a resting voice's bank to its
+    /// start: at transport start, so a bounce renders the same twice
+    /// whatever played before it.
+    pub fn reseed(&mut self) {
+        self.rng = seed(self.voice);
+        if !self.active() && self.tail == 0 {
+            self.reset_bank();
+        }
+    }
+
+    /// The metal bank and its band at their starting state.
+    fn reset_bank(&mut self) {
+        if let Some((m, bank, band)) = &mut self.metal {
+            *bank = SquareBank::new(m.count, BANK_PHASES);
+            band.reset();
+        }
+    }
+
     /// Every glide jumps to its target: for a voice at rest.
     fn snap(&mut self) {
         for s in [
@@ -513,6 +606,11 @@ impl VoiceState {
                 for f in &mut self.prefilters {
                     f.reset();
                 }
+                // At Variation 0 the next hit starts the bank afresh, so
+                // it sounds as this one did; above, the bank runs on.
+                if self.variation == 0.0 {
+                    self.reset_bank();
+                }
             }
         }
     }
@@ -569,6 +667,7 @@ impl VoiceState {
             f.reset();
         }
         self.tail = 0;
+        self.reset_bank();
         self.snap();
     }
 
@@ -580,6 +679,13 @@ impl VoiceState {
             velocity: s.velocity,
         })
     }
+}
+
+/// A voice's PRNG and noise seed: fixed, distinct per voice, never 0.
+fn seed(voice: Voice) -> u32 {
+    #[allow(clippy::cast_possible_truncation)]
+    let i = voice.position() as u32 + 1;
+    0x9E37_79B9 ^ i.wrapping_mul(0x85EB_CA6B)
 }
 
 /// Where a voice's parameter sits in the values.

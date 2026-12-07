@@ -16,7 +16,7 @@ mod body;
 mod notes;
 mod voice;
 
-use silkscreen_bridge::{Engine, NoteEvent, ParamIndex};
+use silkscreen_bridge::{Engine, NoteEvent, ParamIndex, Transport};
 use vxn3_dsp::{Hold, Smoothed, StepTable};
 use vxn3_params::{COUNT, DEFAULTS, Global, Param, Voice, VoiceParam};
 
@@ -51,6 +51,8 @@ pub struct Drums {
     right: [f32; BLOCK],
     /// A voice's layers' sums, while it renders.
     layers: [[f32; BLOCK]; LAYERS],
+    /// Whether the host's transport was playing last block.
+    playing: bool,
 }
 
 impl Drums {
@@ -72,6 +74,7 @@ impl Drums {
             left: [0.0; BLOCK],
             right: [0.0; BLOCK],
             layers: [[0.0; BLOCK]; LAYERS],
+            playing: false,
         }
     }
 
@@ -131,6 +134,16 @@ impl Engine for Drums {
             Param::Voice(v, vp) => self.voices[v.position()].set(vp, value),
             Param::Global(_) => {}
         }
+    }
+
+    fn transport(&mut self, transport: &Transport) {
+        // Transport start: Variation's draws begin again (0030).
+        if transport.playing && !self.playing {
+            for v in &mut self.voices {
+                v.reseed();
+            }
+        }
+        self.playing = transport.playing;
     }
 
     fn note(&mut self, event: NoteEvent) {

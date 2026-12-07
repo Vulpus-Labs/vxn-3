@@ -78,6 +78,7 @@
 1060 kick.drive
 1061 kick.tilt
 1062 kick.transient
+1063 kick.variation
 1100 snare.level
 1101 snare.pan
 1102 snare.tune
@@ -127,6 +128,7 @@
 1160 snare.drive
 1161 snare.tilt
 1162 snare.transient
+1163 snare.variation
 1200 rim.level
 1201 rim.pan
 1202 rim.tune
@@ -176,6 +178,7 @@
 1260 rim.drive
 1261 rim.tilt
 1262 rim.transient
+1263 rim.variation
 1300 clap.level
 1301 clap.pan
 1302 clap.tune
@@ -225,6 +228,7 @@
 1360 clap.drive
 1361 clap.tilt
 1362 clap.transient
+1363 clap.variation
 1400 low_tom.level
 1401 low_tom.pan
 1402 low_tom.tune
@@ -274,6 +278,7 @@
 1460 low_tom.drive
 1461 low_tom.tilt
 1462 low_tom.transient
+1463 low_tom.variation
 1500 mid_tom.level
 1501 mid_tom.pan
 1502 mid_tom.tune
@@ -323,6 +328,7 @@
 1560 mid_tom.drive
 1561 mid_tom.tilt
 1562 mid_tom.transient
+1563 mid_tom.variation
 1600 high_tom.level
 1601 high_tom.pan
 1602 high_tom.tune
@@ -372,6 +378,7 @@
 1660 high_tom.drive
 1661 high_tom.tilt
 1662 high_tom.transient
+1663 high_tom.variation
 1700 closed_hat.level
 1701 closed_hat.pan
 1702 closed_hat.tune
@@ -421,6 +428,7 @@
 1760 closed_hat.drive
 1761 closed_hat.tilt
 1762 closed_hat.transient
+1763 closed_hat.variation
 1800 open_hat.level
 1801 open_hat.pan
 1802 open_hat.tune
@@ -470,6 +478,7 @@
 1860 open_hat.drive
 1861 open_hat.tilt
 1862 open_hat.transient
+1863 open_hat.variation
 1900 crash.level
 1901 crash.pan
 1902 crash.tune
@@ -519,6 +528,7 @@
 1960 crash.drive
 1961 crash.tilt
 1962 crash.transient
+1963 crash.variation
 2000 ride.level
 2001 ride.pan
 2002 ride.tune
@@ -568,6 +578,7 @@
 2060 ride.drive
 2061 ride.tilt
 2062 ride.transient
+2063 ride.variation
 2100 cowbell.level
 2101 cowbell.pan
 2102 cowbell.tune
@@ -617,6 +628,7 @@
 2160 cowbell.drive
 2161 cowbell.tilt
 2162 cowbell.transient
+2163 cowbell.variation
 2200 claves.level
 2201 claves.pan
 2202 claves.tune
@@ -666,6 +678,7 @@
 2260 claves.drive
 2261 claves.tilt
 2262 claves.transient
+2263 claves.variation
 2300 tambourine.level
 2301 tambourine.pan
 2302 tambourine.tune
@@ -715,3 +728,4 @@
 2360 tambourine.drive
 2361 tambourine.tilt
 2362 tambourine.transient
+2363 tambourine.variation
