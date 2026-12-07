@@ -1,11 +1,29 @@
 //! vxn-3's engine (ADR 0001): the drum machine's sound. It sees only
-//! silkscreen's bridge, `vxn3-dsp` and `vxn3-params`, and runs on the audio thread, so
-//! it never allocates or locks: everything is built in [`Drums::new`].
+//! silkscreen's bridge, `vxn3-dsp` and `vxn3-params`, and runs on the
+//! audio thread, so it never allocates or locks: everything is built in
+//! [`Drums::new`].
 //!
-//! For now it is silent: the voices come with E002.
+//! The frame: notes through the [`NoteMap`] to fourteen voices of three
+//! slots each, rendered in blocks of [`BLOCK`] samples, summed through
+//! each voice's level and pan and the master level. The voices' layers
+//! are silent stubs until E002.
+
+mod notes;
+mod voice;
 
 use silkscreen_bridge::{Engine, NoteEvent, ParamIndex};
-use vxn3_params::{COUNT, Param};
+use vxn3_dsp::Smoothed;
+use vxn3_params::{COUNT, DEFAULTS, Global, Param, Voice, VoiceParam};
+
+pub use notes::NoteMap;
+use voice::VoiceState;
+pub use voice::{SLOTS, SlotState, SlotView, level_gain};
+
+/// The most samples rendered at once; longer host blocks are split.
+pub const BLOCK: usize = 64;
+
+/// How fast the master level glides.
+const SMOOTH_MS: f32 = 5.0;
 
 /// The drum machine. Build it with [`Drums::new`] at the host's sample
 /// rate, off the audio thread.
@@ -14,15 +32,32 @@ pub struct Drums {
     sample_rate: f32,
     /// Every parameter's value, by index, as the host last set it.
     values: [f32; COUNT],
+    notes: NoteMap,
+    voices: [VoiceState; Voice::ALL.len()],
+    master: Smoothed,
+    left: [f32; BLOCK],
+    right: [f32; BLOCK],
+    scratch: [f32; BLOCK],
 }
 
 impl Drums {
-    /// An engine at `sample_rate`.
+    /// An engine at `sample_rate`, every parameter at its default.
     #[must_use]
     pub fn new(sample_rate: f32) -> Self {
+        let values = DEFAULTS;
         Self {
             sample_rate,
-            values: [0.0; COUNT],
+            values,
+            notes: NoteMap::new(&values),
+            voices: Voice::ALL.map(|v| VoiceState::new(v, &values, sample_rate)),
+            master: Smoothed::new(
+                master_gain(values[Param::Global(Global::Master).index().0 as usize]),
+                SMOOTH_MS,
+                sample_rate,
+            ),
+            left: [0.0; BLOCK],
+            right: [0.0; BLOCK],
+            scratch: [0.0; BLOCK],
         }
     }
 
@@ -37,50 +72,232 @@ impl Drums {
     pub fn value(&self, param: Param) -> f32 {
         self.values[param.index().0 as usize]
     }
+
+    /// A voice's slots.
+    #[must_use]
+    pub fn slots(&self, voice: Voice) -> [SlotView; SLOTS] {
+        self.voices[voice.position()].slots()
+    }
+
+    /// Play `voice` at `velocity` (`0..=1`), as a note mapped to it would.
+    pub fn hit(&mut self, voice: Voice, velocity: f32) {
+        self.voices[voice.position()].hit(velocity, &self.values);
+    }
+
+    /// Render `left` and `right` (the same length, at most [`BLOCK`]).
+    fn render(&mut self, n: usize) {
+        let (left, right) = (&mut self.left[..n], &mut self.right[..n]);
+        left.fill(0.0);
+        right.fill(0.0);
+        for v in &mut self.voices {
+            v.render(left, right, &mut self.scratch[..n]);
+        }
+        for (l, r) in left.iter_mut().zip(right.iter_mut()) {
+            let g = self.master.tick();
+            *l *= g;
+            *r *= g;
+        }
+    }
+}
+
+/// Master Level's dB as a gain: its whole range sounds.
+fn master_gain(db: f32) -> f32 {
+    10f32.powf(db / 20.0)
 }
 
 impl Engine for Drums {
     fn set_param(&mut self, index: ParamIndex, value: f32) {
-        if let Some(p) = Param::from_index(index) {
-            self.values[p.index().0 as usize] = value;
+        let Some(p) = Param::from_index(index) else {
+            return;
+        };
+        self.values[p.index().0 as usize] = value;
+        match p {
+            Param::Global(Global::Master) => self.master.set(master_gain(value)),
+            Param::Voice(_, VoiceParam::Note) => self.notes.rebuild(&self.values),
+            Param::Voice(v, vp) => self.voices[v.position()].set(vp, value),
+            Param::Global(_) => {}
         }
     }
 
-    fn note(&mut self, _event: NoteEvent) {}
+    fn note(&mut self, event: NoteEvent) {
+        if let NoteEvent::On { key, velocity, .. } = event {
+            for v in self.notes.voices(key) {
+                self.voices[v.position()].hit(velocity, &self.values);
+            }
+        }
+    }
 
     fn process(&mut self, channels: &mut [&mut [f32]]) {
-        for ch in channels.iter_mut() {
-            ch.fill(0.0);
+        let len = channels.first().map_or(0, |c| c.len());
+        let mut at = 0;
+        while at < len {
+            let n = BLOCK.min(len - at);
+            self.render(n);
+            match channels {
+                [] => {}
+                [mono] => {
+                    for ((o, l), r) in mono[at..at + n].iter_mut().zip(&self.left).zip(&self.right)
+                    {
+                        *o = 0.5 * (l + r);
+                    }
+                }
+                [l, r, rest @ ..] => {
+                    l[at..at + n].copy_from_slice(&self.left[..n]);
+                    r[at..at + n].copy_from_slice(&self.right[..n]);
+                    for c in rest {
+                        c[at..at + n].fill(0.0);
+                    }
+                }
+            }
+            at += n;
         }
     }
 
-    fn reset(&mut self) {}
+    fn reset(&mut self) {
+        for v in &mut self.voices {
+            v.reset();
+        }
+        self.master.snap(self.master.target());
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    #[test]
-    fn it_is_silent_for_now() {
-        let mut e = Drums::new(48_000.0);
-        e.note(NoteEvent::On {
-            channel: 0,
-            key: 36,
-            velocity: 1.0,
-        });
-        let (mut l, mut r) = (vec![1.0; 256], vec![1.0; 256]);
+    const SR: f32 = 48_000.0;
+
+    fn on(key: u8) -> NoteEvent {
+        NoteEvent::On {
+            channel: 9,
+            key,
+            velocity: 0.8,
+        }
+    }
+
+    fn states(e: &Drums, v: Voice) -> Vec<SlotState> {
+        e.slots(v).iter().map(|s| s.state).collect()
+    }
+
+    fn run(e: &mut Drums, samples: usize) {
+        let (mut l, mut r) = (vec![0.0; samples], vec![0.0; samples]);
         e.process(&mut [&mut l, &mut r]);
-        assert!(l.iter().chain(&r).all(|&s| s == 0.0));
     }
 
     #[test]
-    fn it_keeps_parameters_by_their_typed_names() {
-        use vxn3_params::{Voice, VoiceParam};
-        let mut e = Drums::new(48_000.0);
+    fn a_note_plays_its_voices_next_slot() {
+        let mut e = Drums::new(SR);
+        e.note(on(38));
+        let s = e.slots(Voice::Snare);
+        assert_eq!(s[0].state, SlotState::Sounding);
+        assert_eq!((s[0].hit, s[0].velocity), (1, 0.8));
+        assert!(
+            e.slots(Voice::Kick)
+                .iter()
+                .all(|s| s.state == SlotState::Idle)
+        );
+        e.note(on(60));
+        assert!(
+            Voice::ALL
+                .iter()
+                .filter(|&&v| v != Voice::Snare)
+                .all(|&v| e.slots(v).iter().all(|s| s.state == SlotState::Idle))
+        );
+    }
+
+    #[test]
+    fn two_hits_overlap_and_a_third_fades_the_oldest() {
+        use SlotState::{Fading, Idle, Sounding};
+        let mut e = Drums::new(SR);
+        e.note(on(38));
+        run(&mut e, 480);
+        e.note(on(38));
+        assert_eq!(states(&e, Voice::Snare), [Sounding, Sounding, Idle]);
+        run(&mut e, 480);
+        e.note(on(38));
+        assert_eq!(states(&e, Voice::Snare), [Fading, Sounding, Sounding]);
+        let hits: Vec<u32> = e.slots(Voice::Snare).iter().map(|s| s.hit).collect();
+        assert_eq!(hits, [1, 2, 3]);
+        // 2 ms at 48 kHz: 96 samples.
+        run(&mut e, 95);
+        assert_eq!(states(&e, Voice::Snare)[0], Fading);
+        run(&mut e, 1);
+        assert_eq!(states(&e, Voice::Snare), [Idle, Sounding, Sounding]);
+        // The fourth hit fades the second and takes the first slot.
+        e.note(on(38));
+        assert_eq!(states(&e, Voice::Snare), [Sounding, Fading, Sounding]);
+    }
+
+    #[test]
+    fn hits_closer_than_the_fade_cut_the_fading_slot() {
+        use SlotState::{Fading, Sounding};
+        let mut e = Drums::new(SR);
+        for _ in 0..3 {
+            e.note(on(38));
+        }
+        e.note(on(38));
+        // The fourth took the fading slot; the second now fades.
+        let s = e.slots(Voice::Snare);
+        assert_eq!(s.map(|s| s.state), [Sounding, Fading, Sounding]);
+        assert_eq!(s.map(|s| s.hit), [4, 2, 3]);
+    }
+
+    #[test]
+    fn a_hit_ends_when_its_longest_layer_decays() {
+        let mut e = Drums::new(SR);
+        e.note(on(75)); // Claves: body decay 40 ms, noise and PCM off.
+        let ms = [
+            VoiceParam::BodyDecay,
+            VoiceParam::NoiseDecay,
+            VoiceParam::PcmDecay,
+        ]
+        .map(|p| e.value(Param::Voice(Voice::Claves, p)))
+        .into_iter()
+        .fold(0.0, f32::max);
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let n = (ms * 0.001 * SR) as usize;
+        run(&mut e, n - 1);
+        assert_eq!(e.slots(Voice::Claves)[0].state, SlotState::Sounding);
+        run(&mut e, 1);
+        assert_eq!(e.slots(Voice::Claves)[0].state, SlotState::Idle);
+    }
+
+    #[test]
+    fn stubs_render_zeros_bit_exactly() {
+        let mut e = Drums::new(SR);
+        e.set_param(Param::Global(Global::Master).index(), 6.0);
+        for v in Voice::ALL {
+            e.set_param(Param::Voice(v, VoiceParam::Pan).index(), 0.7);
+            e.hit(v, 1.0);
+        }
+        for len in [1, 63, 64, 65, 1000] {
+            let (mut l, mut r) = (vec![1.0; len], vec![-1.0; len]);
+            e.process(&mut [&mut l, &mut r]);
+            assert!(l.iter().chain(&r).all(|s| s.to_bits() == 0), "{len}");
+            let mut m = vec![1.0; len];
+            e.process(&mut [&mut m]);
+            assert!(m.iter().all(|s| s.to_bits() == 0), "{len}");
+        }
+    }
+
+    #[test]
+    fn it_starts_at_the_defaults_and_keeps_parameters_by_their_typed_names() {
+        let mut e = Drums::new(SR);
+        let p = Param::Voice(Voice::Kick, VoiceParam::Note);
+        assert!((e.value(p) - 36.0).abs() < f32::EPSILON);
         let p = Param::Voice(Voice::Claves, VoiceParam::BodyDecay);
         e.set_param(p.index(), 40.0);
         assert!((e.value(p) - 40.0).abs() < f32::EPSILON);
         e.set_param(ParamIndex(u32::MAX), 1.0);
+    }
+
+    #[test]
+    fn a_new_note_moves_its_voice() {
+        let mut e = Drums::new(SR);
+        e.set_param(Param::Voice(Voice::Kick, VoiceParam::Note).index(), 35.0);
+        e.note(on(36));
+        assert_eq!(e.slots(Voice::Kick)[0].state, SlotState::Idle);
+        e.note(on(35));
+        assert_eq!(e.slots(Voice::Kick)[0].state, SlotState::Sounding);
     }
 }

@@ -15,6 +15,11 @@ one-pole and a TPT state-variable filter, xorshift noise, a 2× half-band
 oversampler, and BLEP and BLAMP residuals (the kernel 0004 chooses).
 The compressor and the plate's blocks come with 0020 and 0018.
 
+## Notes
+
+Parameter smoothing (`Smoothed`, a one-pole that lands exactly on its
+target) came with 0003.
+
 ## Acceptance criteria
 
 - [ ] Each kernel measured where it matters: the filters' responses,

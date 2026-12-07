@@ -307,7 +307,30 @@ impl Param {
 }
 ",
     );
+    let _ = writeln!(
+        s,
+        "\n/// Every parameter's default, by index: what the engine starts from.\n\
+         #[allow(clippy::unreadable_literal)]\n\
+         pub const DEFAULTS: [f32; COUNT] = [{}];",
+        rows.iter()
+            .map(|r| lit(default_of(r.kind)))
+            .collect::<Vec<_>>()
+            .join(", ")
+    );
     Ok(s)
+}
+
+/// A kind's default as the plain value hosts and the engine see: a
+/// stepped parameter's position, a toggle's 0 or 1.
+#[must_use]
+#[allow(clippy::cast_precision_loss)]
+pub fn default_of(kind: Kind) -> f32 {
+    match kind {
+        Kind::Linear { default, .. } | Kind::Exp { default, .. } => default,
+        Kind::Bipolar { .. } => 0.0,
+        Kind::Stepped { default, .. } => default as f32,
+        Kind::Toggle { default } => f32::from(u8::from(default)),
+    }
 }
 
 /// An `f32` as a Rust literal.
