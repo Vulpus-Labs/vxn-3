@@ -8,6 +8,7 @@ members = [
     "crates/vxn3-engine",
     "crates/vxn3",
     "crates/vxn3-plugin",
+    "scratch/degradation",
 ]
 
 [workspace.package]

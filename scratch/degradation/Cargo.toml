@@ -1,0 +1,14 @@
+[package]
+name = "degradation-measure"
+description = "Scratch harness for ticket 0004: the degradation stage's zero-order hold, measured. Not shipped."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+vxn3-dsp.workspace = true
+
+[lints]
+workspace = true

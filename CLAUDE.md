@@ -54,6 +54,9 @@ else.
 - `crates/vxn3`: the `ParamSpec` table, `vxn3.svg` and the editor.
 - `crates/vxn3-plugin`: the CLAP plugin; VST3 through silkscreen's
   wrapper.
+- `scratch/`: measuring harnesses, not shipped (`scratch/degradation`:
+  0004's, with its `RESULTS.md`). Workspace members, so they keep
+  building; run them with `--release`.
 
 ## Building the plugin
 
