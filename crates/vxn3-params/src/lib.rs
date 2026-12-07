@@ -17,4 +17,9 @@ pub mod def;
 
 pub use silkscreen_bridge::ParamIndex;
 
+/// The engine value (`Engine::values`) the engine reports its latest
+/// note-on in, as a `silkscreen_bridge::LastNote`: what the editor's
+/// note learn reads (ADR 0001 §8).
+pub const LAST_NOTE_VALUE: usize = 0;
+
 include!(concat!(env!("OUT_DIR"), "/typed.rs"));

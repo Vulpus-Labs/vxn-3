@@ -28,7 +28,7 @@ mod reverb;
 pub mod rom;
 mod voice;
 
-use silkscreen_bridge::{Engine, NoteEvent, ParamIndex, Transport};
+use silkscreen_bridge::{Engine, LastNote, NoteEvent, ParamIndex, Transport};
 use vxn3_dsp::{Hold, Smoothed, StepTable};
 use vxn3_params::{COUNT, DEFAULTS, Global, Param, Voice, VoiceParam};
 
@@ -63,6 +63,8 @@ pub struct Drums {
     /// Every parameter's value, by index, as the host last set it.
     values: [f32; COUNT],
     notes: NoteMap,
+    /// The latest note-on, mapped or not, for the editor's learn.
+    last_note: LastNote,
     voices: [VoiceState; Voice::ALL.len()],
     reverb: Reverb,
     bus: bus::Bus,
@@ -92,6 +94,7 @@ impl Drums {
             sample_rate,
             values,
             notes: NoteMap::new(&values),
+            last_note: LastNote::new(),
             voices: Voice::ALL.map(|v| VoiceState::new(v, &values, sample_rate)),
             reverb: Reverb::new(&values, sample_rate),
             bus: bus::Bus::new(&values, sample_rate),
@@ -258,11 +261,17 @@ impl Engine for Drums {
 
     fn note(&mut self, event: NoteEvent) {
         if let NoteEvent::On { key, velocity, .. } = event {
+            // Learn hears every note, the map's or not.
+            self.last_note.on(key);
             let notes = self.notes;
             for v in notes.voices(key) {
                 self.hit(v, velocity);
             }
         }
+    }
+
+    fn values(&mut self, report: &mut dyn FnMut(usize, f32)) {
+        report(vxn3_params::LAST_NOTE_VALUE, self.last_note.value());
     }
 
     fn process(&mut self, channels: &mut [&mut [f32]]) {
@@ -463,6 +472,32 @@ mod tests {
         e.set_param(p.index(), 40.0);
         assert!((e.value(p) - 40.0).abs() < f32::EPSILON);
         e.set_param(ParamIndex(u32::MAX), 1.0);
+    }
+
+    fn last_note(e: &mut Drums) -> f32 {
+        let mut seen = None;
+        e.values(&mut |n, v| {
+            if n == vxn3_params::LAST_NOTE_VALUE {
+                seen = Some(v);
+            }
+        });
+        seen.expect("the engine reports its last note")
+    }
+
+    #[test]
+    fn notes_outside_the_map_play_nothing_but_reach_learn() {
+        let mut e = Drums::loaded(SR);
+        let before = last_note(&mut e);
+        e.note(on(60));
+        for v in Voice::ALL {
+            assert!(states(&e, v).iter().all(|s| *s == SlotState::Idle), "{v:?}");
+        }
+        let after = last_note(&mut e);
+        assert_ne!(after.to_bits(), before.to_bits());
+        assert_eq!(LastNote::key(after), 60);
+        // The same key again is a new note.
+        e.note(on(60));
+        assert_ne!(last_note(&mut e).to_bits(), after.to_bits());
     }
 
     #[test]
