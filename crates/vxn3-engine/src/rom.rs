@@ -11,6 +11,7 @@
 //! images two octaves down; each is trimmed where it falls below −100 dB.
 
 use std::sync::OnceLock;
+use std::sync::atomic::{AtomicBool, Ordering};
 use vxn3_dsp::{Noise, Resampler, Svf};
 
 /// The ROM's sample rate.
@@ -64,9 +65,37 @@ pub struct Rom {
 
 static ROM: OnceLock<Rom> = OnceLock::new();
 
+/// Whether [`Rom::load`] has started the generator.
+static STARTED: AtomicBool = AtomicBool::new(false);
+
 impl Rom {
-    /// The process's ROM, generated on first use: call it off the audio
-    /// thread first (the engine does, in [`Drums::new`](crate::Drums::new)).
+    /// Start generating the process's ROM on a thread of its own, once:
+    /// it takes a while, and the host mustn't wait for it.
+    /// [`ready`](Self::ready) has it when it's done. Should no thread
+    /// start, it's generated here instead.
+    pub fn load() {
+        if STARTED.swap(true, Ordering::AcqRel) {
+            return;
+        }
+        let spawned = std::thread::Builder::new()
+            .name("vxn3-rom".into())
+            .spawn(|| {
+                ROM.get_or_init(Self::generate);
+            });
+        if spawned.is_err() {
+            ROM.get_or_init(Self::generate);
+        }
+    }
+
+    /// The process's ROM if it's been generated. Never blocks or
+    /// allocates: one atomic load, safe on the audio thread.
+    #[must_use]
+    pub fn ready() -> Option<&'static Self> {
+        ROM.get()
+    }
+
+    /// The process's ROM, waiting for it (or generating it here) if need
+    /// be: for tests and offline renders, never the audio thread.
     pub fn get() -> &'static Self {
         ROM.get_or_init(Self::generate)
     }

@@ -188,13 +188,13 @@ pub struct SlotView {
     pub velocity: f32,
 }
 
-/// A block's controls for every layer, and the ROM.
+/// A block's controls for every layer, and the ROM once it's loaded.
 #[derive(Clone, Copy)]
 struct Controls<'a> {
     body: &'a BodyCtl,
     noise: &'a NoiseCtl,
     pcm: &'a PcmCtl,
-    rom: &'a Rom,
+    rom: Option<&'a Rom>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -277,7 +277,11 @@ impl Slot {
             }
             layers[0][i] += self.body.tick(ctl, i, strike) * self.fade;
             layers[1][i] += self.noise.tick(nctl, i, self.pitch, noise_decay) * self.fade;
-            layers[2][i] += self.pcm.tick(pctl, &rom.reader, i, self.pitch, pcm_decay) * self.fade;
+            // A PCM layer strikes only once the ROM is loaded.
+            if let Some(rom) = rom {
+                layers[2][i] +=
+                    self.pcm.tick(pctl, &rom.reader, i, self.pitch, pcm_decay) * self.fade;
+            }
             if self.state == SlotState::Fading {
                 self.fade -= fade_step;
                 if self.fade <= 0.0 {
@@ -346,7 +350,9 @@ pub struct VoiceState {
     /// The variant the last hit played.
     variant: usize,
     pctl: PcmCtl,
-    rom: &'static Rom,
+    /// The ROM, once its thread has generated it (`Rom::load`); until
+    /// then the PCM layer is silent.
+    rom: Option<&'static Rom>,
     /// Variation, `0..=1`.
     variation: f32,
     /// The per-voice PRNG Variation draws from (xorshift32).
@@ -428,7 +434,7 @@ impl VoiceState {
             velocity_pcm: get(VoiceParam::VelocityPcm) / 100.0,
             variant: 0,
             pctl: PcmCtl::ZERO,
-            rom: Rom::get(),
+            rom: Rom::ready(),
             variation: get(VoiceParam::Variation) / 100.0,
             rng: seed(voice),
             clock_scale: 1.0,
@@ -586,6 +592,10 @@ impl VoiceState {
     /// Play a hit at `velocity`, reading the voice's parameters from
     /// `values`.
     pub fn hit(&mut self, velocity: f32) {
+        // The ROM, if its thread has finished since: one atomic load.
+        if self.rom.is_none() {
+            self.rom = Rom::ready();
+        }
         // Struck from rest: what changed while it was quiet applies at
         // once, not as a glide into the hit.
         if !self.active() && self.tail == 0 {
@@ -660,11 +670,12 @@ impl VoiceState {
             } else {
                 NoiseHit::IDLE
             },
-            pcm: if self.pcm_gain.target() > 0.0 {
-                let layers = pcm::velocity_layers(velocity, self.velocity_pcm);
-                PcmHit::strike(self.rom, self.pcm_hit, layers, variant)
-            } else {
-                PcmHit::IDLE
+            pcm: match self.rom {
+                Some(rom) if self.pcm_gain.target() > 0.0 => {
+                    let layers = pcm::velocity_layers(velocity, self.velocity_pcm);
+                    PcmHit::strike(rom, self.pcm_hit, layers, variant)
+                }
+                _ => PcmHit::IDLE,
             },
             fade: 1.0,
         };

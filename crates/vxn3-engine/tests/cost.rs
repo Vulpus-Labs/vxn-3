@@ -52,7 +52,7 @@ fn a_kit_playing() {
 
 /// ns a sample for the kit, with `changes` over the worst case.
 fn measure(changes: &[(VoiceParam, f32)]) -> f64 {
-    let mut e = Drums::new(SR);
+    let mut e = Drums::loaded(SR);
     for v in Voice::ALL {
         let p = |q| Param::Voice(v, q).index();
         // The worst case: every layer on and degraded, the chain busy.

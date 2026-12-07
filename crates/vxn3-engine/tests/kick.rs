@@ -15,7 +15,7 @@ use vxn3_params::{Param, Voice, VoiceParam};
 /// An engine with every voice's noise and PCM layers and send off: the
 /// body alone, dry.
 fn body_only() -> Drums {
-    let mut e = Drums::new(SR);
+    let mut e = Drums::loaded(SR);
     for v in Voice::ALL {
         e.set_param(Param::Voice(v, VoiceParam::NoiseLevel).index(), -60.0);
         e.set_param(Param::Voice(v, VoiceParam::PcmLevel).index(), -60.0);

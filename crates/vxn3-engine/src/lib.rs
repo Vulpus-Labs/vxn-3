@@ -67,9 +67,13 @@ pub struct Drums {
 }
 
 impl Drums {
-    /// An engine at `sample_rate`, every parameter at its default.
+    /// An engine at `sample_rate`, every parameter at its default. It
+    /// starts the ROM's generation on a thread of its own and doesn't
+    /// wait: until [`rom_ready`](Self::rom_ready), hits play without
+    /// their PCM layers.
     #[must_use]
     pub fn new(sample_rate: f32) -> Self {
+        rom::Rom::load();
         let values = DEFAULTS;
         Self {
             sample_rate,
@@ -89,6 +93,21 @@ impl Drums {
             layers: [[0.0; BLOCK]; LAYERS],
             playing: false,
         }
+    }
+
+    /// An engine as [`new`](Self::new) builds it, once the ROM is
+    /// loaded: for tests and offline renders, never the audio thread.
+    #[must_use]
+    pub fn loaded(sample_rate: f32) -> Self {
+        rom::Rom::get();
+        Self::new(sample_rate)
+    }
+
+    /// Whether the ROM is loaded, so hits play their PCM layers: for the
+    /// editor. Never blocks.
+    #[must_use]
+    pub fn rom_ready() -> bool {
+        rom::Rom::ready().is_some()
     }
 
     /// The sample rate it was built for.
@@ -255,7 +274,7 @@ mod tests {
 
     #[test]
     fn a_note_plays_its_voices_next_slot() {
-        let mut e = Drums::new(SR);
+        let mut e = Drums::loaded(SR);
         e.note(on(38));
         let s = e.slots(Voice::Snare);
         assert_eq!(s[0].state, SlotState::Sounding);
@@ -277,7 +296,7 @@ mod tests {
     #[test]
     fn two_hits_overlap_and_a_third_fades_the_oldest() {
         use SlotState::{Fading, Idle, Sounding};
-        let mut e = Drums::new(SR);
+        let mut e = Drums::loaded(SR);
         e.note(on(38));
         run(&mut e, 480);
         e.note(on(38));
@@ -300,7 +319,7 @@ mod tests {
     #[test]
     fn hits_closer_than_the_fade_cut_the_fading_slot() {
         use SlotState::{Fading, Sounding};
-        let mut e = Drums::new(SR);
+        let mut e = Drums::loaded(SR);
         for _ in 0..3 {
             e.note(on(38));
         }
@@ -332,12 +351,12 @@ mod tests {
         let ms_to_end = |ms: f32| ms * 0.001 * SR * 100.0 / 60.0;
         let p = |v| Param::Voice(Voice::Claves, v).index();
         // Claves: body 40 ms, noise and PCM off.
-        let mut e = Drums::new(SR);
+        let mut e = Drums::loaded(SR);
         e.note(on(75));
         let n = lifetime(&mut e, Voice::Claves);
         assert!((n as f32 - ms_to_end(40.0)).abs() < 2.0, "{n}");
         // The noise on and longer.
-        let mut e = Drums::new(SR);
+        let mut e = Drums::loaded(SR);
         e.set_param(p(VoiceParam::NoiseLevel), -12.0);
         e.set_param(p(VoiceParam::NoiseDecay), 100.0);
         e.set_param(p(VoiceParam::Snappy), 0.5);
@@ -348,7 +367,7 @@ mod tests {
         // exactly (rate 1 at 48 kHz). Its decay short: that.
         let rim = rom::Rom::get().sound(2, 1, 0).len;
         for (decay, want) in [(5_000.0, rim as f32), (40.0, ms_to_end(40.0))] {
-            let mut e = Drums::new(SR);
+            let mut e = Drums::loaded(SR);
             e.set_param(p(VoiceParam::PcmLevel), -12.0);
             e.set_param(p(VoiceParam::PcmHit), 2.0);
             e.set_param(p(VoiceParam::PcmDecay), decay);
@@ -362,7 +381,7 @@ mod tests {
     fn layers_off_render_zeros_bit_exactly() {
         // The voices with no body, their noise and PCM off.
         use vxn3_params::def::{Body, VOICES};
-        let mut e = Drums::new(SR);
+        let mut e = Drums::loaded(SR);
         e.set_param(Param::Global(Global::Master).index(), 6.0);
         for v in Voice::ALL
             .into_iter()
@@ -385,7 +404,7 @@ mod tests {
 
     #[test]
     fn it_starts_at_the_defaults_and_keeps_parameters_by_their_typed_names() {
-        let mut e = Drums::new(SR);
+        let mut e = Drums::loaded(SR);
         let p = Param::Voice(Voice::Kick, VoiceParam::Note);
         assert!((e.value(p) - 36.0).abs() < f32::EPSILON);
         let p = Param::Voice(Voice::Claves, VoiceParam::BodyDecay);
@@ -396,7 +415,7 @@ mod tests {
 
     #[test]
     fn a_new_note_moves_its_voice() {
-        let mut e = Drums::new(SR);
+        let mut e = Drums::loaded(SR);
         e.set_param(Param::Voice(Voice::Kick, VoiceParam::Note).index(), 35.0);
         e.note(on(36));
         assert_eq!(e.slots(Voice::Kick)[0].state, SlotState::Idle);

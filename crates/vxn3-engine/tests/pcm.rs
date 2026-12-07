@@ -17,7 +17,7 @@ const SR: f32 = 48_000.0;
 
 /// The snare with only its PCM layer, undegraded, at `settings`.
 fn pcm_only(settings: &[(VoiceParam, f32)]) -> Drums {
-    let mut e = Drums::new(SR);
+    let mut e = Drums::loaded(SR);
     let p = |v| Param::Voice(Voice::Snare, v).index();
     e.set_param(p(VoiceParam::BodyLevel), -60.0);
     e.set_param(p(VoiceParam::NoiseLevel), -60.0);

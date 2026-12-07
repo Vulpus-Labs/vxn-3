@@ -15,7 +15,7 @@ const NOTES: [u8; 14] = [36, 38, 37, 39, 41, 45, 48, 42, 46, 49, 51, 56, 75, 54]
 /// An engine with every voice's layers short, so hits `GAP` apart end,
 /// at Variation `amount`, dry (the reverb's gate outlasts `GAP`).
 fn engine(amount: f32) -> Drums {
-    let mut e = Drums::new(SR);
+    let mut e = Drums::loaded(SR);
     e.set_param(Param::Global(Global::ReturnLevel).index(), -60.0);
     for v in Voice::ALL {
         let mut set = |p, x| e.set_param(Param::Voice(v, p).index(), x);

@@ -10,7 +10,7 @@ use vxn3_engine::Drums;
 use vxn3_params::{Global, Param};
 
 fn check(name: &str, key: u8) {
-    let mut e = Drums::new(48_000.0);
+    let mut e = Drums::loaded(48_000.0);
     e.set_param(Param::Global(Global::ReturnLevel).index(), -60.0);
     e.note(NoteEvent::On {
         channel: 9,

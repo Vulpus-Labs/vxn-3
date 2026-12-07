@@ -50,7 +50,7 @@ static GLOBAL: Counting = Counting;
 
 #[test]
 fn the_audio_thread_never_allocates() {
-    let mut e = Box::new(Drums::new(48_000.0));
+    let mut e = Box::new(Drums::loaded(48_000.0));
     let (mut l, mut r) = (vec![0.0; 4096], vec![0.0; 4096]);
     let indices: Vec<_> = (0..COUNT)
         .filter_map(|i| Param::from_index(silkscreen_bridge::ParamIndex(u32::try_from(i).unwrap())))
