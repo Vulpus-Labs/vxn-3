@@ -10,13 +10,17 @@
 //! - [`blep`] and [`blamp`]: two-sample polynomial residuals for steps
 //!   and corners at fractional positions.
 //! - [`Hold`] and [`StepTable`]: the modelled DAC's zero-order hold at a
-//!   fractional clock, steps drawn with a windowed-sinc residual.
+//!   fractional clock, steps drawn with a windowed-sinc residual; with
+//!   [`Quantiser`] (linear or µ-law) at each clock tick.
+//! - [`Reconstruction`]: the DAC's Butterworth low-pass, 0–6 poles.
 
 mod blep;
 mod halfband;
 mod hold;
 mod noise;
 mod one_pole;
+mod quantise;
+mod recon;
 mod smooth;
 mod svf;
 
@@ -25,6 +29,8 @@ pub use halfband::{HalfBand, HalfBandDown, HalfBandUp};
 pub use hold::{Hold, StepTable};
 pub use noise::Noise;
 pub use one_pole::OnePole;
+pub use quantise::Quantiser;
+pub use recon::Reconstruction;
 pub use smooth::Smoothed;
 pub use svf::{Svf, SvfOut};
 

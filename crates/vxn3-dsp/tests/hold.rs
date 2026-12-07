@@ -10,7 +10,7 @@
 mod common;
 
 use std::f64::consts::PI;
-use vxn3_dsp::{Hold, StepTable};
+use vxn3_dsp::{Hold, Quantiser, StepTable};
 
 /// A sine at `f` held at `fc`, `n` samples at `sr`, latency trimmed.
 fn held_sine(f: f64, fc: f64, sr: f64, n: usize) -> Vec<f32> {
@@ -20,7 +20,7 @@ fn held_sine(f: f64, fc: f64, sr: f64, n: usize) -> Vec<f32> {
     (0..n + lat)
         .map(|i| {
             let x = (2.0 * PI * f * i as f64 / sr).sin() as f32;
-            h.tick(&table, [x], [false])[0]
+            h.tick(&table, [x], [false], &[Quantiser::OFF])[0]
         })
         .skip(lat)
         .collect()
@@ -74,7 +74,14 @@ fn a_bypassed_layer_is_its_input_delayed_bit_for_bit() {
         .collect();
     let y: Vec<[f32; 3]> = x
         .iter()
-        .map(|&s| h.tick(&table, [s, s, s], [true, false, true]))
+        .map(|&s| {
+            h.tick(
+                &table,
+                [s, s, s],
+                [true, false, true],
+                &[Quantiser::new(6, true); 3],
+            )
+        })
         .collect();
     for i in lat..x.len() {
         assert_eq!(y[i][0].to_bits(), x[i - lat].to_bits());
@@ -87,7 +94,12 @@ fn silence_holds_silence_exactly() {
     let table = StepTable::for_rate(44_100.0);
     let mut h = Hold::<3>::new(7_000.0, 44_100.0);
     for _ in 0..1000 {
-        let y = h.tick(&table, [0.0; 3], [false, true, false]);
+        let y = h.tick(
+            &table,
+            [0.0; 3],
+            [false, true, false],
+            &[Quantiser::new(8, true); 3],
+        );
         assert!(y.iter().all(|s| s.to_bits() == 0));
     }
 }
@@ -130,7 +142,7 @@ fn clock_changes_mid_note_do_not_click() {
                     sr,
                 );
             }
-            let y = h.tick(&table, [x(i)], [false])[0];
+            let y = h.tick(&table, [x(i)], [false], &[Quantiser::OFF])[0];
             if i > 1000 {
                 worst = worst.max((y - x(i - lat)).abs());
             }

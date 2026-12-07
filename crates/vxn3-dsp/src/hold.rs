@@ -9,6 +9,8 @@
 //! output is [`Hold::LATENCY`] samples behind its input at every sample
 //! rate. A bypassed layer is delayed the same, bit for bit.
 
+use crate::Quantiser;
+
 /// Table entries per sample of the kernel.
 const PHASES: usize = 512;
 
@@ -151,10 +153,17 @@ impl<const L: usize> Hold<L> {
     }
 
     /// One host sample of each layer in, one out, [`Self::LATENCY`] late.
-    /// A layer with `bypass` set comes out as it went in.
+    /// Each layer's new value at a clock tick goes through its
+    /// quantiser. A layer with `bypass` set comes out as it went in.
     #[inline]
     #[allow(clippy::cast_precision_loss)]
-    pub fn tick(&mut self, table: &StepTable, input: [f32; L], bypass: [bool; L]) -> [f32; L] {
+    pub fn tick(
+        &mut self,
+        table: &StepTable,
+        input: [f32; L],
+        bypass: [bool; L],
+        quantise: &[Quantiser; L],
+    ) -> [f32; L] {
         let mask = RING - 1;
         let at = self.at;
         for (ring, &sample) in self.input.iter_mut().zip(&input) {
@@ -173,11 +182,12 @@ impl<const L: usize> Hold<L> {
             for (k, tap) in taps.iter_mut().enumerate().take(2 * z) {
                 *tap = table.residual(k as f32 - z as f32 + ago);
             }
-            for ((ring, (held, res)), &bypassed) in self
+            for (((ring, (held, res)), &bypassed), q) in self
                 .input
                 .iter()
                 .zip(self.held.iter_mut().zip(self.residuals.iter_mut()))
                 .zip(&bypass)
+                .zip(quantise)
             {
                 let value = hermite(
                     [
@@ -188,6 +198,7 @@ impl<const L: usize> Hold<L> {
                     ],
                     1.0 - ago,
                 );
+                let value = q.apply(value);
                 let height = value - *held;
                 *held = value;
                 if !bypassed && height != 0.0 {

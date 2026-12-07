@@ -22,7 +22,7 @@ Generated from `crates/vxn3-params/src/def.rs` by its tests (`VXN3_BLESS=1 cargo
 | 113 | Return Level | -60 dB .. 6 dB | 0 dB |
 | 114 | Return Degrade | Off / On | On |
 | 115 | Return Clock | 4000 Hz .. 48000 Hz, exp (mid 16000 Hz) | 24000 Hz |
-| 116 | Return Bits | 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11 / 12 / 13 / 14 / 15 / 16 | 12 |
+| 116 | Return Bits | 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11 / 12 / 13 / 14 / 15 / 16 / Off | 12 |
 | 117 | Return Law | Linear / µ-law | Linear |
 | 200 | Clip Drive | 0 dB .. 24 dB | 0 dB |
 | 201 | Glue Threshold | -40 dB .. 0 dB | -12 dB |
@@ -91,17 +91,17 @@ A voice's parameter's id is the voice's base plus the offset; its name is the vo
 | 43 | Reconstruction Tracks Clock | Off / On | On |
 | 44 | Reconstruction Cutoff | 1000 Hz .. 20000 Hz, exp (mid 8000 Hz) | 12000 Hz |
 | 45 | Body Degrade | Off / On | Off |
-| 46 | Body Bits | 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11 / 12 / 13 / 14 / 15 / 16 | 12 |
+| 46 | Body Bits | 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11 / 12 / 13 / 14 / 15 / 16 / Off | 12 |
 | 47 | Body Law | Linear / µ-law | Linear |
 | 48 | Body Input Filter | 0 .. 1 | 0 |
 | 49 | Body Envelope | Degrade, then envelope / Envelope, then degrade | Degrade, then envelope |
 | 50 | Noise Degrade | Off / On | Off |
-| 51 | Noise Bits | 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11 / 12 / 13 / 14 / 15 / 16 | 12 |
+| 51 | Noise Bits | 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11 / 12 / 13 / 14 / 15 / 16 / Off | 12 |
 | 52 | Noise Law | Linear / µ-law | Linear |
 | 53 | Noise Input Filter | 0 .. 1 | 0 |
 | 54 | Noise Envelope | Degrade, then envelope / Envelope, then degrade | Degrade, then envelope |
 | 55 | PCM Degrade | Off / On | On |
-| 56 | PCM Bits | 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11 / 12 / 13 / 14 / 15 / 16 | 8 |
+| 56 | PCM Bits | 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11 / 12 / 13 / 14 / 15 / 16 / Off | 8 |
 | 57 | PCM Law | Linear / µ-law | µ-law |
 | 58 | PCM Input Filter | 0 .. 1 | 0 |
 | 59 | PCM Envelope | Degrade, then envelope / Envelope, then degrade | Degrade, then envelope |

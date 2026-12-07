@@ -121,9 +121,10 @@ const DECAY: Kind = exp(5.0, 250.0, 5000.0, 250.0);
 /// Tune offsets in semitones.
 const SEMIS: Kind = bip(24.0);
 
-/// The labels of a degradation stage's bits, 4 to 16.
+/// The labels of a degradation stage's bits, 4 to 16, then off (no
+/// quantising). Position `i` below 13 is `4 + i` bits.
 const BITS: &[&str] = &[
-    "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16",
+    "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "Off",
 ];
 /// Linear or µ-law quantising.
 const LAW: &[&str] = &["Linear", "µ-law"];

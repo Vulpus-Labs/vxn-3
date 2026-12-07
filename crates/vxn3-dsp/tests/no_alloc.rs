@@ -13,7 +13,8 @@ use std::cell::Cell;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use vxn3_dsp::{
-    HalfBand, HalfBandDown, HalfBandUp, Hold, Noise, OnePole, Smoothed, StepTable, Svf, blamp, blep,
+    HalfBand, HalfBandDown, HalfBandUp, Hold, Noise, OnePole, Quantiser, Reconstruction, Smoothed,
+    StepTable, Svf, blamp, blep,
 };
 
 struct Counting;
@@ -66,6 +67,12 @@ fn no_kernel_allocates_per_sample() {
     let (mut up, mut down) = (HalfBandUp::new(taps), HalfBandDown::new(taps));
     let table = StepTable::for_rate(sr);
     let mut hold = Hold::<3>::new(11_025.0, sr);
+    let quant = [
+        Quantiser::new(8, true),
+        Quantiser::new(12, false),
+        Quantiser::OFF,
+    ];
+    let mut recon = Reconstruction::new(6, 9_000.0, sr);
     let mut acc = 0.0f32;
 
     ARMED.with(|a| a.set(true));
@@ -80,7 +87,12 @@ fn no_kernel_allocates_per_sample() {
         acc += s.tick() + l + h + y.low + y.band + y.high + blep(d).0 + blamp(d).1;
         acc += down.tick(up.tick(x));
         hold.set_clock(5_000.0 + f32::from(i % 300) * 100.0, sr);
-        acc += hold.tick(&table, [x, l, h], [false, i % 2 == 0, false])[0];
+        acc += recon.tick(hold.tick(&table, [x, l, h], [false, i % 2 == 0, false], &quant)[0]);
+        recon.set(
+            2 * usize::from(i % 4),
+            4_000.0 + f32::from(i % 50) * 100.0,
+            sr,
+        );
     }
     one.reset();
     svf.reset();
