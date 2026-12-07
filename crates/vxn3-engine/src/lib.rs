@@ -4,20 +4,29 @@
 //! [`Drums::new`].
 //!
 //! The frame: notes through the [`NoteMap`] to fourteen voices of three
-//! slots each, rendered in blocks of [`BLOCK`] samples, summed through
-//! each voice's level and pan and the master level. The voices' layers
-//! are silent stubs until E002.
+//! slots each, rendered in blocks of [`BLOCK`] samples, each voice's
+//! layers through its modelled DAC, summed through each voice's level
+//! and pan and the master level. The voices' layers are silent stubs
+//! until E002.
+//!
+//! The output is [`LATENCY`] samples behind the notes: the DAC's hold
+//! draws its steps that late, and every path waits for it.
 
 mod notes;
 mod voice;
 
 use silkscreen_bridge::{Engine, NoteEvent, ParamIndex};
-use vxn3_dsp::Smoothed;
+use vxn3_dsp::{Hold, Smoothed, StepTable};
 use vxn3_params::{COUNT, DEFAULTS, Global, Param, Voice, VoiceParam};
 
 pub use notes::NoteMap;
 use voice::VoiceState;
-pub use voice::{SLOTS, SlotState, SlotView, level_gain};
+pub use voice::{LAYERS, SLOTS, SlotState, SlotView, level_gain};
+
+/// The engine's latency, in samples, at every sample rate: the hosts
+/// are told it.
+#[allow(clippy::cast_possible_truncation)]
+pub const LATENCY: u32 = Hold::<LAYERS>::LATENCY as u32;
 
 /// The most samples rendered at once; longer host blocks are split.
 pub const BLOCK: usize = 64;
@@ -35,9 +44,12 @@ pub struct Drums {
     notes: NoteMap,
     voices: [VoiceState; Voice::ALL.len()],
     master: Smoothed,
+    /// The DACs' step, for this sample rate.
+    table: StepTable,
     left: [f32; BLOCK],
     right: [f32; BLOCK],
-    scratch: [f32; BLOCK],
+    /// A voice's layers' sums, while it renders.
+    layers: [[f32; BLOCK]; LAYERS],
 }
 
 impl Drums {
@@ -55,9 +67,10 @@ impl Drums {
                 SMOOTH_MS,
                 sample_rate,
             ),
+            table: StepTable::for_rate(sample_rate),
             left: [0.0; BLOCK],
             right: [0.0; BLOCK],
-            scratch: [0.0; BLOCK],
+            layers: [[0.0; BLOCK]; LAYERS],
         }
     }
 
@@ -90,7 +103,7 @@ impl Drums {
         left.fill(0.0);
         right.fill(0.0);
         for v in &mut self.voices {
-            v.render(left, right, &mut self.scratch[..n]);
+            v.render(left, right, &mut self.layers, &self.table);
         }
         for (l, r) in left.iter_mut().zip(right.iter_mut()) {
             let g = self.master.tick();

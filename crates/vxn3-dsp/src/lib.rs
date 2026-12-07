@@ -9,9 +9,12 @@
 //! - [`HalfBand`]: 2× up- and down-sampling through a half-band FIR.
 //! - [`blep`] and [`blamp`]: two-sample polynomial residuals for steps
 //!   and corners at fractional positions.
+//! - [`Hold`] and [`StepTable`]: the modelled DAC's zero-order hold at a
+//!   fractional clock, steps drawn with a windowed-sinc residual.
 
 mod blep;
 mod halfband;
+mod hold;
 mod noise;
 mod one_pole;
 mod smooth;
@@ -19,6 +22,7 @@ mod svf;
 
 pub use blep::{blamp, blep};
 pub use halfband::{HalfBand, HalfBandDown, HalfBandUp};
+pub use hold::{Hold, StepTable};
 pub use noise::Noise;
 pub use one_pole::OnePole;
 pub use smooth::Smoothed;
@@ -29,4 +33,17 @@ pub use svf::{Svf, SvfOut};
 #[inline]
 fn prewarp(cutoff: f32, sample_rate: f32) -> f32 {
     (std::f32::consts::PI * (cutoff / sample_rate).clamp(1e-6, 0.49)).tan()
+}
+
+/// `I₀`, the modified Bessel function of the first kind, by its series:
+/// for Kaiser windows.
+fn bessel_i0(x: f64) -> f64 {
+    let (mut sum, mut term, q) = (1.0, 1.0, x * x / 4.0);
+    let mut k = 1.0;
+    while term > 1e-12 * sum {
+        term *= q / (k * k);
+        sum += term;
+        k += 1.0;
+    }
+    sum
 }

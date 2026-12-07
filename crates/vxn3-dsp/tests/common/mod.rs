@@ -111,3 +111,39 @@ pub fn sine_gain_db(f: f64, sr: f64, mut tick: impl FnMut(f32) -> f32) -> f64 {
     }
     db(sum_out / sum_in)
 }
+
+/// Aliasing in a held sine: `y` is a sine at `f0` held at clock `fc`,
+/// rendered at `sr`. The power below `limit` Hz away from every wanted
+/// component (`|k·fc ± f0|` below Nyquist), against the wanted power, in
+/// dB.
+#[allow(
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss
+)]
+pub fn held_aliasing_db(y: &[f32], f0: f64, fc: f64, sr: f64, limit: f64) -> f64 {
+    let p = power(y);
+    let bin = sr / y.len() as f64;
+    let nyq = sr / 2.0;
+    let kmax = (nyq / fc).ceil() as i64 + 2;
+    let mut wanted = Vec::new();
+    for k in -kmax..=kmax {
+        for s in [f0, -f0] {
+            let f = (k as f64 * fc + s).abs();
+            if f < nyq {
+                wanted.push(f);
+            }
+        }
+    }
+    let lobe = 6.0;
+    let (mut want, mut alias) = (0.0, 0.0);
+    for (b, &pw) in p.iter().enumerate().skip(1) {
+        let f = b as f64 * bin;
+        if wanted.iter().any(|w| (f - w).abs() <= lobe * bin) {
+            want += pw;
+        } else if f < limit {
+            alias += pw;
+        }
+    }
+    db(alias / want)
+}

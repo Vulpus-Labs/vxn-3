@@ -2,10 +2,15 @@
 //! fades the older over 2 ms while it starts in a spare slot, so a voice
 //! has three slots and never more than two at full level.
 //!
+//! Each voice has one modelled DAC (ADR 0001 §5): its slots' layers are
+//! summed layer by layer and held at the voice's clock, each layer
+//! through the hold or past it (delayed the same) as its Degrade switch
+//! says.
+//!
 //! The layers are silent stubs until E002: a slot "sounds" for its
 //! voice's longest layer decay, rendering zeros.
 
-use vxn3_dsp::Smoothed;
+use vxn3_dsp::{Hold, Smoothed, StepTable};
 use vxn3_params::{Param, Voice, VoiceParam};
 
 /// Slots per voice: two sounding, one for the hit that steals.
@@ -16,6 +21,16 @@ const FADE_MS: f32 = 2.0;
 
 /// How fast level and pan glide.
 const SMOOTH_MS: f32 = 5.0;
+
+/// The layers: body, noise, PCM.
+pub const LAYERS: usize = 3;
+
+/// The layers' Degrade switches, in layer order.
+const DEGRADE: [VoiceParam; LAYERS] = [
+    VoiceParam::BodyDegrade,
+    VoiceParam::NoiseDegrade,
+    VoiceParam::PcmDegrade,
+];
 
 /// Where a slot is in its life.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -59,15 +74,16 @@ impl Slot {
         fade: 1.0,
     };
 
-    /// Add this slot's output for `out.len()` samples to `out`.
-    fn render(&mut self, out: &mut [f32], fade_step: f32) {
-        for o in out.iter_mut() {
+    /// Add this slot's layers for `n` samples to `layers`.
+    fn render(&mut self, layers: &mut [[f32; crate::BLOCK]; LAYERS], n: usize, fade_step: f32) {
+        for i in 0..n {
             if self.state == SlotState::Idle {
                 return;
             }
             // The stub's layers: silence.
-            let s = 0.0;
-            *o += s * self.fade;
+            for layer in layers.iter_mut() {
+                layer[i] += 0.0 * self.fade;
+            }
             if self.state == SlotState::Fading {
                 self.fade -= fade_step;
                 if self.fade <= 0.0 {
@@ -89,12 +105,17 @@ impl Slot {
     }
 }
 
-/// One voice: its slots, level and pan.
+/// One voice: its slots, its DAC, level and pan.
 #[derive(Clone, Copy, Debug)]
 pub struct VoiceState {
     voice: Voice,
     slots: [Slot; SLOTS],
     hits: u32,
+    hold: Hold<LAYERS>,
+    /// Each layer's hold bypassed (its Degrade off).
+    bypass: [bool; LAYERS],
+    /// Samples still to run through the hold after the last slot ends.
+    tail: usize,
     level: Smoothed,
     pan: Smoothed,
     /// Equal-power pan gains while the pan is settled.
@@ -112,6 +133,9 @@ impl VoiceState {
             voice,
             slots: [Slot::IDLE; SLOTS],
             hits: 0,
+            hold: Hold::new(values[at(voice, VoiceParam::Clock)], sample_rate),
+            bypass: DEGRADE.map(|p| values[at(voice, p)] < 0.5),
+            tail: 0,
             level: Smoothed::new(level, SMOOTH_MS, sample_rate),
             pan: Smoothed::new(pan, SMOOTH_MS, sample_rate),
             pan_gains: pan_gains(pan),
@@ -125,7 +149,12 @@ impl VoiceState {
         match param {
             VoiceParam::Level => self.level.set(level_gain(value)),
             VoiceParam::Pan => self.pan.set(value),
-            _ => {}
+            VoiceParam::Clock => self.hold.set_clock(value, self.sample_rate),
+            p => {
+                if let Some(l) = DEGRADE.iter().position(|&d| d == p) {
+                    self.bypass[l] = value < 0.5;
+                }
+            }
         }
     }
 
@@ -186,21 +215,39 @@ impl VoiceState {
         self.slots.iter().any(|s| s.state != SlotState::Idle)
     }
 
-    /// Add this voice's output to `left` and `right`, using `scratch`
-    /// (as long) for its mono sum. A voice at rest costs nothing; its
-    /// level and pan jump to their targets.
-    pub fn render(&mut self, left: &mut [f32], right: &mut [f32], scratch: &mut [f32]) {
-        if !self.active() {
+    /// Add this voice's `n` samples to `left` and `right`, using `layers`
+    /// for its layers' sums and `table` for the hold's steps. A voice at
+    /// rest, its hold flushed, costs nothing; its level and pan jump to
+    /// their targets.
+    pub fn render(
+        &mut self,
+        left: &mut [f32],
+        right: &mut [f32],
+        layers: &mut [[f32; crate::BLOCK]; LAYERS],
+        table: &StepTable,
+    ) {
+        let n = left.len();
+        if self.active() {
+            self.tail = Hold::<LAYERS>::LATENCY + n;
+        } else if self.tail == 0 {
             self.level.snap(self.level.target());
             self.pan.snap(self.pan.target());
             self.pan_gains = pan_gains(self.pan.target());
             return;
         }
-        scratch.fill(0.0);
-        for slot in &mut self.slots {
-            slot.render(scratch, self.fade_step);
+        for layer in layers.iter_mut() {
+            layer[..n].fill(0.0);
         }
-        for ((s, l), r) in scratch.iter().zip(left.iter_mut()).zip(right.iter_mut()) {
+        for slot in &mut self.slots {
+            slot.render(layers, n, self.fade_step);
+        }
+        for (i, (l, r)) in left.iter_mut().zip(right.iter_mut()).enumerate() {
+            let held = self.hold.tick(
+                table,
+                [layers[0][i], layers[1][i], layers[2][i]],
+                self.bypass,
+            );
+            let s = held[0] + held[1] + held[2];
             let g = self.level.tick();
             if !self.pan.settled() {
                 self.pan_gains = pan_gains(self.pan.tick());
@@ -209,11 +256,19 @@ impl VoiceState {
             *l += x * self.pan_gains.0;
             *r += x * self.pan_gains.1;
         }
+        if !self.active() {
+            self.tail = self.tail.saturating_sub(n);
+            if self.tail == 0 {
+                self.hold.reset();
+            }
+        }
     }
 
     /// Silence every slot at once.
     pub fn reset(&mut self) {
         self.slots = [Slot::IDLE; SLOTS];
+        self.hold.reset();
+        self.tail = 0;
         self.level.snap(self.level.target());
         self.pan.snap(self.pan.target());
         self.pan_gains = pan_gains(self.pan.target());

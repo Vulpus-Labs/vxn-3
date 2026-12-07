@@ -33,13 +33,13 @@ impl HalfBand {
     #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
     pub fn new() -> Self {
         let m = Self::DELAY as f64;
-        let i0_beta = bessel_i0(Self::BETA);
+        let i0_beta = crate::bessel_i0(Self::BETA);
         let mut side = [0.0; SIDE];
         for (i, t) in side.iter_mut().enumerate() {
             let n = (2 * i + 1) as f64;
             let ideal = (std::f64::consts::FRAC_PI_2 * n).sin() / (std::f64::consts::PI * n);
             let r = n / m;
-            let w = bessel_i0(Self::BETA * (1.0 - r * r).max(0.0).sqrt()) / i0_beta;
+            let w = crate::bessel_i0(Self::BETA * (1.0 - r * r).max(0.0).sqrt()) / i0_beta;
             *t = (ideal * w) as f32;
         }
         Self { side }
@@ -63,18 +63,6 @@ impl Default for HalfBand {
     fn default() -> Self {
         Self::new()
     }
-}
-
-/// `I₀`, the modified Bessel function of the first kind, by its series.
-fn bessel_i0(x: f64) -> f64 {
-    let (mut sum, mut term, q) = (1.0, 1.0, x * x / 4.0);
-    let mut k = 1.0;
-    while term > 1e-12 * sum {
-        term *= q / (k * k);
-        sum += term;
-        k += 1.0;
-    }
-    sum
 }
 
 /// A delay line of `SIDE * 2` base samples, read newest first.

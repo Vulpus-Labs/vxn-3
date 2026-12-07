@@ -12,7 +12,9 @@ use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use vxn3_dsp::{HalfBand, HalfBandDown, HalfBandUp, Noise, OnePole, Smoothed, Svf, blamp, blep};
+use vxn3_dsp::{
+    HalfBand, HalfBandDown, HalfBandUp, Hold, Noise, OnePole, Smoothed, StepTable, Svf, blamp, blep,
+};
 
 struct Counting;
 
@@ -62,6 +64,8 @@ fn no_kernel_allocates_per_sample() {
     let mut svf = Svf::new(1_000.0, 2.0, sr);
     let mut noise = Noise::new(3);
     let (mut up, mut down) = (HalfBandUp::new(taps), HalfBandDown::new(taps));
+    let table = StepTable::for_rate(sr);
+    let mut hold = Hold::<3>::new(11_025.0, sr);
     let mut acc = 0.0f32;
 
     ARMED.with(|a| a.set(true));
@@ -75,11 +79,14 @@ fn no_kernel_allocates_per_sample() {
         let d = f32::from(i % 10) / 10.0;
         acc += s.tick() + l + h + y.low + y.band + y.high + blep(d).0 + blamp(d).1;
         acc += down.tick(up.tick(x));
+        hold.set_clock(5_000.0 + f32::from(i % 300) * 100.0, sr);
+        acc += hold.tick(&table, [x, l, h], [false, i % 2 == 0, false])[0];
     }
     one.reset();
     svf.reset();
     up.reset();
     down.reset();
+    hold.reset();
     ARMED.with(|a| a.set(false));
 
     assert!(acc.is_finite());

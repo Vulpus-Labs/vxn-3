@@ -25,6 +25,7 @@ impl SilkscreenPlugin for Vxn3Plugin {
         features::STEREO,
     ];
     const AUDIO_INPUT: bool = false;
+    const LATENCY: u32 = vxn3_engine::LATENCY;
     const NOTE_INPUT: bool = true;
     const USER_PRESETS: bool = true;
     const UI: PluginUi = vxn3::UI;
