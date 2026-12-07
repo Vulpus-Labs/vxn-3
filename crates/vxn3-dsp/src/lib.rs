@@ -13,6 +13,7 @@
 //!   fractional clock, steps drawn with a windowed-sinc residual; with
 //!   [`Quantiser`] (linear or µ-law) at each clock tick.
 //! - [`Reconstruction`]: the DAC's Butterworth low-pass, 0–6 poles.
+//! - [`Triangle`]: a triangle oscillator with BLAMP corners.
 
 mod blep;
 mod halfband;
@@ -23,6 +24,7 @@ mod quantise;
 mod recon;
 mod smooth;
 mod svf;
+mod triangle;
 
 pub use blep::{blamp, blep};
 pub use halfband::{HalfBand, HalfBandDown, HalfBandUp};
@@ -33,6 +35,7 @@ pub use quantise::Quantiser;
 pub use recon::Reconstruction;
 pub use smooth::Smoothed;
 pub use svf::{Svf, SvfOut};
+pub use triangle::Triangle;
 
 /// `tan(π · cutoff / sample_rate)`: the TPT filters' prewarped gain, the
 /// cutoff held below Nyquist.

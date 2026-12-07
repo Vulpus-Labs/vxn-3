@@ -147,3 +147,59 @@ pub fn held_aliasing_db(y: &[f32], f0: f64, fc: f64, sr: f64, limit: f64) -> f64
     }
     db(alias / want)
 }
+
+/// The power spectrum of `x` with a Kaiser window of `beta` (20 puts its
+/// sidelobes near −150 dB), bins `0..=n/2`.
+#[allow(clippy::cast_precision_loss)]
+pub fn power_kaiser(x: &[f32], beta: f64) -> Vec<f64> {
+    let i0 = |v: f64| {
+        let (mut s, mut t, q) = (1.0, 1.0, v * v / 4.0);
+        let mut k = 1.0;
+        while t > 1e-15 * s {
+            t *= q / (k * k);
+            s += t;
+            k += 1.0;
+        }
+        s
+    };
+    let n = x.len();
+    let i0b = i0(beta);
+    let mut re: Vec<f64> = x
+        .iter()
+        .enumerate()
+        .map(|(i, &s)| {
+            let r = 2.0 * i as f64 / (n - 1) as f64 - 1.0;
+            f64::from(s) * i0(beta * (1.0 - r * r).max(0.0).sqrt()) / i0b
+        })
+        .collect();
+    let mut im = vec![0.0; n];
+    fft(&mut re, &mut im);
+    (0..=n / 2).map(|k| re[k] * re[k] + im[k] * im[k]).collect()
+}
+
+/// [`aliasing_db`], through a Kaiser window (β 20): for figures below the
+/// Blackman-Harris window's −92 dB floor.
+#[allow(
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss
+)]
+pub fn aliasing_db_deep(x: &[f32], f0: f64, sr: f64, limit: f64) -> f64 {
+    let p = power_kaiser(x, 20.0);
+    let bin = sr / x.len() as f64;
+    let lobe = 9.0;
+    let near = |f: f64, at: f64| (f - at).abs() <= lobe * bin;
+    let fundamental: f64 = (0..p.len())
+        .filter(|&k| near(k as f64 * bin, f0))
+        .map(|k| p[k])
+        .sum();
+    let alias: f64 = (lobe as usize + 1..p.len())
+        .filter(|&k| {
+            let f = k as f64 * bin;
+            let h = (f / f0).round();
+            f < limit && !(h >= 1.0 && near(f, h * f0))
+        })
+        .map(|k| p[k])
+        .sum();
+    db(alias / fundamental)
+}

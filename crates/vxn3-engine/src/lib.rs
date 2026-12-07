@@ -12,6 +12,7 @@
 //! The output is [`LATENCY`] samples behind the notes: the DAC's hold
 //! draws its steps that late, and every path waits for it.
 
+mod body;
 mod notes;
 mod voice;
 
@@ -277,9 +278,10 @@ mod tests {
 
     #[test]
     fn stubs_render_zeros_bit_exactly() {
+        // Every voice but the kick (0005), whose body sounds.
         let mut e = Drums::new(SR);
         e.set_param(Param::Global(Global::Master).index(), 6.0);
-        for v in Voice::ALL {
+        for v in Voice::ALL.into_iter().filter(|&v| v != Voice::Kick) {
             e.set_param(Param::Voice(v, VoiceParam::Pan).index(), 0.7);
             e.hit(v, 1.0);
         }

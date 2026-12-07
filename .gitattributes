@@ -3,3 +3,4 @@
 # Generated files are compared with what the generator writes (LF).
 PARAMETERS.md text eol=lf
 *.ledger text eol=lf
+*.f32 binary

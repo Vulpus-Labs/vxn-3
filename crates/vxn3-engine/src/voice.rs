@@ -7,9 +7,11 @@
 //! through the hold or past it (delayed the same) as its Degrade switch
 //! says.
 //!
-//! The layers are silent stubs until E002: a slot "sounds" for its
-//! voice's longest layer decay, rendering zeros.
+//! The kick's body sounds (0005); the other bodies, the noise and the
+//! PCM layers are silent stubs until the rest of E002: a stub "sounds"
+//! for the longest of its layers' decays, rendering zeros.
 
+use crate::body::{self, Body, BodyCtl};
 use vxn3_dsp::{Hold, OnePole, Quantiser, Reconstruction, Smoothed, StepTable};
 use vxn3_params::{Param, Voice, VoiceParam};
 
@@ -132,7 +134,8 @@ struct Slot {
     state: SlotState,
     hit: u32,
     velocity: f32,
-    /// Samples left before the stub's layers are done.
+    body: Body,
+    /// Samples left before the stub layers are done.
     remaining: u32,
     /// The fade's gain, 1 until stolen.
     fade: f32,
@@ -143,38 +146,48 @@ impl Slot {
         state: SlotState::Idle,
         hit: 0,
         velocity: 0.0,
+        body: Body::None,
         remaining: 0,
         fade: 1.0,
     };
 
     /// Add this slot's layers for `n` samples to `layers`.
-    fn render(&mut self, layers: &mut [[f32; crate::BLOCK]; LAYERS], n: usize, fade_step: f32) {
+    fn render(
+        &mut self,
+        layers: &mut [[f32; crate::BLOCK]; LAYERS],
+        n: usize,
+        fade_step: f32,
+        ctl: &BodyCtl,
+    ) {
         for i in 0..n {
             if self.state == SlotState::Idle {
                 return;
             }
-            // The stub's layers: silence.
-            for layer in layers.iter_mut() {
+            layers[0][i] += self.body.tick(ctl, i) * self.fade;
+            // The stubs' layers, noise and PCM: silence.
+            for layer in &mut layers[1..] {
                 layer[i] += 0.0 * self.fade;
             }
             if self.state == SlotState::Fading {
                 self.fade -= fade_step;
                 if self.fade <= 0.0 {
-                    *self = Self {
-                        hit: self.hit,
-                        ..Self::IDLE
-                    };
+                    self.end();
                     continue;
                 }
             }
             self.remaining = self.remaining.saturating_sub(1);
-            if self.remaining == 0 {
-                *self = Self {
-                    hit: self.hit,
-                    ..Self::IDLE
-                };
+            if self.remaining == 0 && !self.body.alive() {
+                self.end();
             }
         }
+    }
+
+    /// Free the slot, keeping its hit number.
+    fn end(&mut self) {
+        *self = Self {
+            hit: self.hit,
+            ..Self::IDLE
+        };
     }
 }
 
@@ -188,6 +201,16 @@ pub struct VoiceState {
     /// Each layer's hold bypassed (its Degrade off).
     bypass: [bool; LAYERS],
     dac: DacSettings,
+    /// The body's parameters, gliding.
+    tune: Smoothed,
+    bend: Smoothed,
+    wave: Smoothed,
+    body_gain: Smoothed,
+    body_decay: Smoothed,
+    bend_time: Smoothed,
+    /// Tune and Body Tune, which `tune` glides to the sum of.
+    tunes: (f32, f32),
+    ctl: BodyCtl,
     prefilters: [OnePole; LAYERS],
     quantisers: [Quantiser; LAYERS],
     recon: Reconstruction,
@@ -216,8 +239,18 @@ impl VoiceState {
             tracks: get(VoiceParam::ReconTracks) >= 0.5,
             cutoff: get(VoiceParam::ReconCutoff),
         };
+        let smooth = |v| Smoothed::new(v, SMOOTH_MS, sample_rate);
+        let tunes = (get(VoiceParam::Tune), get(VoiceParam::BodyTune));
         let mut v = Self {
             voice,
+            tune: smooth(tunes.0 + tunes.1),
+            bend: smooth(get(VoiceParam::BodyBend)),
+            wave: smooth(get(VoiceParam::BodyWave)),
+            body_gain: smooth(level_gain(get(VoiceParam::BodyLevel))),
+            body_decay: smooth(get(VoiceParam::BodyDecay)),
+            bend_time: smooth(get(VoiceParam::BodyBendTime)),
+            tunes,
+            ctl: BodyCtl::ZERO,
             slots: [Slot::IDLE; SLOTS],
             hits: 0,
             hold: Hold::new(dac.clock, sample_rate),
@@ -273,6 +306,19 @@ impl VoiceState {
                 self.dac.cutoff = value;
                 self.retune();
             }
+            VoiceParam::Tune => {
+                self.tunes.0 = value;
+                self.tune.set(self.tunes.0 + self.tunes.1);
+            }
+            VoiceParam::BodyTune => {
+                self.tunes.1 = value;
+                self.tune.set(self.tunes.0 + self.tunes.1);
+            }
+            VoiceParam::BodyBend => self.bend.set(value),
+            VoiceParam::BodyWave => self.wave.set(value),
+            VoiceParam::BodyLevel => self.body_gain.set(level_gain(value)),
+            VoiceParam::BodyDecay => self.body_decay.set(value),
+            VoiceParam::BodyBendTime => self.bend_time.set(value),
             p => self.set_layer(p, value),
         }
     }
@@ -297,6 +343,11 @@ impl VoiceState {
     /// Play a hit at `velocity`, reading the voice's parameters from
     /// `values`.
     pub fn hit(&mut self, velocity: f32, values: &[f32]) {
+        // Struck from rest: what changed while it was quiet applies at
+        // once, not as a glide into the hit.
+        if !self.active() && self.tail == 0 {
+            self.snap();
+        }
         let sounding = self
             .slots
             .iter()
@@ -327,23 +378,67 @@ impl VoiceState {
             state: SlotState::Sounding,
             hit: self.hits,
             velocity,
+            body: Body::strike(self.voice),
             remaining: self.stub_length(values),
             fade: 1.0,
         };
     }
 
-    /// The stub's length: the longest layer decay.
+    /// The stub layers' length: the longest of their decays. A body with
+    /// a model ends by its own envelope instead.
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     fn stub_length(&self, values: &[f32]) -> u32 {
+        let modelled = !matches!(Body::strike(self.voice), Body::None);
         let ms = [
             VoiceParam::BodyDecay,
             VoiceParam::NoiseDecay,
             VoiceParam::PcmDecay,
         ]
         .into_iter()
+        .filter(|&p| !(modelled && p == VoiceParam::BodyDecay))
         .map(|p| values[at(self.voice, p)])
         .fold(0.0, f32::max);
         ((ms * 0.001 * self.sample_rate) as u32).max(1)
+    }
+
+    /// The body's controls for the next `n` samples.
+    fn control(&mut self, n: usize) {
+        let base = body::pitch(self.voice) / self.sample_rate;
+        let c = &mut self.ctl;
+        let mut dt = base * (self.tune.target() / 12.0).exp2();
+        for i in 0..n {
+            if !self.tune.settled() {
+                dt = base * (self.tune.tick() / 12.0).exp2();
+            }
+            c.dt[i] = dt;
+            c.bend[i] = self.bend.tick();
+            c.wave[i] = self.wave.tick();
+            c.gain[i] = self.body_gain.tick();
+        }
+        let (mut decay, mut fall) = (0.0, 0.0);
+        for _ in 0..n {
+            decay = self.body_decay.tick();
+            fall = self.bend_time.tick();
+        }
+        c.decay = body::decay_step(decay, self.sample_rate);
+        c.fall = body::time_step(fall, self.sample_rate);
+    }
+
+    /// Every glide jumps to its target: for a voice at rest.
+    fn snap(&mut self) {
+        for s in [
+            &mut self.level,
+            &mut self.pan,
+            &mut self.tune,
+            &mut self.bend,
+            &mut self.wave,
+            &mut self.body_gain,
+            &mut self.body_decay,
+            &mut self.bend_time,
+        ] {
+            s.snap(s.target());
+        }
+        self.pan_gains = pan_gains(self.pan.target());
     }
 
     /// Whether any slot is playing.
@@ -366,16 +461,15 @@ impl VoiceState {
         if self.active() {
             self.tail = Hold::<LAYERS>::LATENCY + n;
         } else if self.tail == 0 {
-            self.level.snap(self.level.target());
-            self.pan.snap(self.pan.target());
-            self.pan_gains = pan_gains(self.pan.target());
+            self.snap();
             return;
         }
+        self.control(n);
         for layer in layers.iter_mut() {
             layer[..n].fill(0.0);
         }
         for slot in &mut self.slots {
-            slot.render(layers, n, self.fade_step);
+            slot.render(layers, n, self.fade_step, &self.ctl);
         }
         self.dac(layers, left, right, table);
         if !self.active() {
@@ -442,9 +536,7 @@ impl VoiceState {
             f.reset();
         }
         self.tail = 0;
-        self.level.snap(self.level.target());
-        self.pan.snap(self.pan.target());
-        self.pan_gains = pan_gains(self.pan.target());
+        self.snap();
     }
 
     /// Its slots, for tests and the editor.
