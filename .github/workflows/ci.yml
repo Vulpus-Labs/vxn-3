@@ -62,8 +62,13 @@ jobs:
 
   # `cargo silkscreen bundle --vst3 --validate`: the CLAP, then the VST3
   # through clap-wrapper, with Steinberg's validator over it.
+  #
+  # After the macOS job, pass or fail: two macOS jobs queued at once
+  # kept losing one to a 15-minute queue cancel.
   bundle:
     name: Bundle (${{ matrix.os }})
+    needs: macos
+    if: ${{ !cancelled() }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
