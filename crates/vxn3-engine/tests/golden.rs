@@ -58,4 +58,9 @@ golden! {
     mid_tom: "mid_tom" at 45,
     high_tom: "high_tom" at 48,
     claves: "claves" at 75,
+    closed_hat: "closed_hat" at 42,
+    open_hat: "open_hat" at 46,
+    crash: "crash" at 49,
+    ride: "ride" at 51,
+    cowbell: "cowbell" at 56,
 }

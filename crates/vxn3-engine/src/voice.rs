@@ -12,7 +12,9 @@
 //! for the longest of its layers' decays, rendering zeros.
 
 use crate::body::{self, Body, BodyCtl};
-use vxn3_dsp::{Hold, OnePole, Quantiser, Reconstruction, Smoothed, StepTable};
+use vxn3_dsp::{
+    Hold, MAX_SQUARES, OnePole, Quantiser, Reconstruction, Smoothed, SquareBank, StepTable, Svf,
+};
 use vxn3_params::{Param, Voice, VoiceParam};
 
 /// Slots per voice: two sounding, one for the hit that steals.
@@ -212,6 +214,8 @@ pub struct VoiceState {
     /// Tune and Body Tune, which `tune` glides to the sum of.
     tunes: (f32, f32),
     ctl: BodyCtl,
+    /// A metal voice's bank, band-pass and settings.
+    metal: Option<(body::Metal, SquareBank, Svf)>,
     prefilters: [OnePole; LAYERS],
     quantisers: [Quantiser; LAYERS],
     recon: Reconstruction,
@@ -253,6 +257,13 @@ impl VoiceState {
             detune: smooth(get(VoiceParam::BodyDetune)),
             tunes,
             ctl: BodyCtl::ZERO,
+            metal: body::metal(voice).map(|m| {
+                // Fixed, spread starting phases, as free-running
+                // oscillators would have.
+                let phases = [0.0, 0.37, 0.71, 0.19, 0.53, 0.88];
+                let band = Svf::new(m.band, m.q, sample_rate);
+                (m, SquareBank::new(m.count, phases), band)
+            }),
             slots: [Slot::IDLE; SLOTS],
             hits: 0,
             hold: Hold::new(dac.clock, sample_rate),
@@ -405,7 +416,7 @@ impl VoiceState {
     }
 
     /// The body's controls for the next `n` samples.
-    fn control(&mut self, n: usize) {
+    fn control(&mut self, n: usize, table: &StepTable) {
         let base = body::pitch(self.voice) / self.sample_rate;
         let c = &mut self.ctl;
         let mut dt = base * (self.tune.target() / 12.0).exp2();
@@ -426,6 +437,23 @@ impl VoiceState {
         }
         c.decay = body::decay_step(decay, self.sample_rate);
         c.fall = body::time_step(fall, self.sample_rate);
+        if let Some((m, bank, band)) = &mut self.metal {
+            // Tune moves the squares and the band together.
+            let sr = self.sample_rate;
+            let mut ratio = f32::NAN;
+            let mut dt = [0.0; MAX_SQUARES];
+            for i in 0..n {
+                let r = c.dt[i] / base;
+                if r.to_bits() != ratio.to_bits() {
+                    ratio = r;
+                    for (d, f) in dt.iter_mut().zip(&m.freqs) {
+                        *d = (f * r / sr).min(0.45);
+                    }
+                    band.set(m.band * r, m.q, sr);
+                }
+                c.metal[i] = band.tick(bank.tick(table, &dt)).band * m.gain;
+            }
+        }
     }
 
     /// Every glide jumps to its target: for a voice at rest.
@@ -469,7 +497,7 @@ impl VoiceState {
             self.snap();
             return;
         }
-        self.control(n);
+        self.control(n, table);
         for layer in layers.iter_mut() {
             layer[..n].fill(0.0);
         }

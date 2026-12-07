@@ -278,14 +278,14 @@ mod tests {
 
     #[test]
     fn stubs_render_zeros_bit_exactly() {
-        // Every voice whose body has no model yet (0007's metal ones,
-        // and the bodiless).
+        // Every voice with no body: the clap and tambourine, until their
+        // noise and PCM layers sound.
         use vxn3_params::def::{Body, VOICES};
         let mut e = Drums::new(SR);
         e.set_param(Param::Global(Global::Master).index(), 6.0);
         for v in Voice::ALL
             .into_iter()
-            .filter(|v| matches!(VOICES[v.position()].body, Body::Metal | Body::None))
+            .filter(|v| matches!(VOICES[v.position()].body, Body::None))
         {
             e.set_param(Param::Voice(v, VoiceParam::Pan).index(), 0.7);
             e.hit(v, 1.0);

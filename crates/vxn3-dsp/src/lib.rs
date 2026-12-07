@@ -14,6 +14,8 @@
 //!   [`Quantiser`] (linear or µ-law) at each clock tick.
 //! - [`Reconstruction`]: the DAC's Butterworth low-pass, 0–6 poles.
 //! - [`Triangle`]: a triangle oscillator with BLAMP corners.
+//! - [`SquareBank`]: up to six squares, their edges drawn with the
+//!   [`StepTable`]'s windowed-sinc step.
 
 mod blep;
 mod halfband;
@@ -23,6 +25,7 @@ mod one_pole;
 mod quantise;
 mod recon;
 mod smooth;
+mod squares;
 mod svf;
 mod triangle;
 
@@ -34,6 +37,7 @@ pub use one_pole::OnePole;
 pub use quantise::Quantiser;
 pub use recon::Reconstruction;
 pub use smooth::Smoothed;
+pub use squares::{MAX_SQUARES, SquareBank};
 pub use svf::{Svf, SvfOut};
 pub use triangle::Triangle;
 

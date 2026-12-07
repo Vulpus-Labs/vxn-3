@@ -7,10 +7,13 @@
 //!   resonators, the second at Body Detune times the first, bent by the
 //!   same pitch envelope.
 //!
-//! The metal bodies (hats, cymbals, cowbell) come with 0007.
+//! - The metal voices' (hats, crash, ride, cowbell): the 808's square
+//!   oscillators summed into a band-pass, one bank per voice shared by
+//!   its hits (as the 808's six squares were shared), each hit applying
+//!   its own envelope.
 
 use crate::BLOCK;
-use vxn3_dsp::Triangle;
+use vxn3_dsp::{MAX_SQUARES, Triangle};
 use vxn3_params::Voice;
 use vxn3_params::def::{Body as Model, VOICES};
 
@@ -35,6 +38,51 @@ pub fn pitch(voice: Voice) -> f32 {
 
 /// The second resonator's level against the first's.
 const SECOND: f32 = 0.7;
+
+/// The 808's six metal oscillators, in hertz.
+const CYMBAL: [f32; MAX_SQUARES] = [205.3, 304.4, 369.6, 522.7, 540.0, 800.0];
+
+/// A metal voice's oscillators and band: `count` of `freqs`, through a
+/// band-pass at `band` hertz and `q`, scaled by `gain`. Tune moves the
+/// oscillators and the band together.
+#[derive(Clone, Copy, Debug)]
+pub struct Metal {
+    /// The oscillators' frequencies at Tune 0.
+    pub freqs: [f32; MAX_SQUARES],
+    /// How many sound.
+    pub count: usize,
+    /// The band-pass's centre at Tune 0.
+    pub band: f32,
+    /// Its resonance.
+    pub q: f32,
+    /// Its output's scale.
+    pub gain: f32,
+}
+
+/// The metal voices' banks (first picks; tuned by ear in 0028).
+#[must_use]
+pub fn metal(voice: Voice) -> Option<Metal> {
+    let cymbal = |band, q, gain| Metal {
+        freqs: CYMBAL,
+        count: 6,
+        band,
+        q,
+        gain,
+    };
+    match voice {
+        Voice::ClosedHat | Voice::OpenHat => Some(cymbal(8_000.0, 1.0, 0.6)),
+        Voice::Crash => Some(cymbal(5_500.0, 0.8, 0.45)),
+        Voice::Ride => Some(cymbal(3_800.0, 2.0, 0.7)),
+        Voice::Cowbell => Some(Metal {
+            freqs: [540.0, 800.0, 0.0, 0.0, 0.0, 0.0],
+            count: 2,
+            band: 800.0,
+            q: 1.5,
+            gain: 0.5,
+        }),
+        _ => None,
+    }
+}
 
 /// A decay time (to −60 dB) as a per-sample multiplier.
 #[must_use]
@@ -64,6 +112,8 @@ pub struct BodyCtl {
     pub gain: [f32; BLOCK],
     /// The second resonator's ratio to the first.
     pub detune: [f32; BLOCK],
+    /// The voice's metal bank through its band, for metal hits.
+    pub metal: [f32; BLOCK],
     /// The amplitude envelope's per-sample multiplier.
     pub decay: f32,
     /// The pitch envelope's per-sample multiplier.
@@ -78,6 +128,7 @@ impl BodyCtl {
         wave: [0.0; BLOCK],
         gain: [0.0; BLOCK],
         detune: [1.0; BLOCK],
+        metal: [0.0; BLOCK],
         decay: 0.0,
         fall: 0.0,
     };
@@ -92,6 +143,11 @@ pub enum Body {
     Kick(Kick),
     /// The bridged-T voices' resonators.
     BridgedT(BridgedT),
+    /// A metal voice's hit: an envelope over its bank.
+    Metal {
+        /// The amplitude envelope, from 1.
+        amp: f32,
+    },
 }
 
 impl Body {
@@ -101,7 +157,8 @@ impl Body {
         match VOICES[voice.position()].body {
             Model::Kick => Self::Kick(Kick::new()),
             Model::BridgedT => Self::BridgedT(BridgedT::new()),
-            Model::Metal | Model::None => Self::None,
+            Model::Metal => Self::Metal { amp: 1.0 },
+            Model::None => Self::None,
         }
     }
 
@@ -112,6 +169,7 @@ impl Body {
             Self::None => false,
             Self::Kick(k) => k.amp > SILENT,
             Self::BridgedT(b) => b.amp > SILENT,
+            Self::Metal { amp } => *amp > SILENT,
         }
     }
 
@@ -122,6 +180,11 @@ impl Body {
             Self::None => 0.0,
             Self::Kick(k) => k.tick(ctl, i),
             Self::BridgedT(b) => b.tick(ctl, i),
+            Self::Metal { amp } => {
+                let out = ctl.metal[i] * *amp * ctl.gain[i];
+                *amp *= ctl.decay;
+                out
+            }
         }
     }
 }
