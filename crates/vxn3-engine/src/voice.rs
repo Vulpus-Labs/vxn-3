@@ -7,11 +7,12 @@
 //! through the hold or past it (delayed the same) as its Degrade switch
 //! says.
 //!
-//! The kick's body sounds (0005); the other bodies, the noise and the
-//! PCM layers are silent stubs until the rest of E002: a stub "sounds"
-//! for the longest of its layers' decays, rendering zeros.
+//! The bodies (0005–0007) and the noise layer (0008) sound; the PCM
+//! layer is a silent stub until 0010: it "sounds" for PCM Decay,
+//! rendering zeros.
 
 use crate::body::{self, Body, BodyCtl, Strike};
+use crate::noise::{self, NoiseCtl, NoiseHit};
 use vxn3_dsp::{
     Hold, MAX_SQUARES, OnePole, Quantiser, Reconstruction, Smoothed, SquareBank, StepTable, Svf,
 };
@@ -151,10 +152,9 @@ struct Slot {
     pitch: f32,
     /// The hit's decay time's scale (Variation's jitter; 1 at 0).
     decay_scale: f32,
-    /// The hit's noise seed.
-    #[allow(dead_code)] // read by the noise layer, 0008
-    noise_seed: u32,
-    /// Samples left before the stub layers are done.
+    /// The hit's noise.
+    noise: NoiseHit,
+    /// Samples left before the stub layer is done.
     remaining: u32,
     /// The fade's gain, 1 until stolen.
     fade: f32,
@@ -168,41 +168,46 @@ impl Slot {
         body: Body::None,
         pitch: 1.0,
         decay_scale: 1.0,
-        noise_seed: 0,
+        noise: NoiseHit::IDLE,
         remaining: 0,
         fade: 1.0,
     };
 
     /// Add this slot's layers for `n` samples to `layers`.
+    #[allow(clippy::needless_range_loop)] // `i` also indexes the controls
     fn render(
         &mut self,
         layers: &mut [[f32; crate::BLOCK]; LAYERS],
         n: usize,
         fade_step: f32,
         ctl: &BodyCtl,
+        nctl: &NoiseCtl,
     ) {
         if self.state == SlotState::Idle {
             return;
         }
         // The hit's decay: the voice's, unless Variation stretched it.
         // (A time scaled by `s` is the multiplier to the power 1/s.)
+        let scale = |decay: f32| {
+            if self.decay_scale.to_bits() == 1f32.to_bits() {
+                decay
+            } else {
+                decay.powf(1.0 / self.decay_scale)
+            }
+        };
         let strike = Strike {
             pitch: self.pitch,
-            decay: if self.decay_scale.to_bits() == 1f32.to_bits() {
-                ctl.decay
-            } else {
-                ctl.decay.powf(1.0 / self.decay_scale)
-            },
+            decay: scale(ctl.decay),
         };
+        let noise_decay = scale(nctl.decay);
         for i in 0..n {
             if self.state == SlotState::Idle {
                 return;
             }
             layers[0][i] += self.body.tick(ctl, i, strike) * self.fade;
-            // The stubs' layers, noise and PCM: silence.
-            for layer in &mut layers[1..] {
-                layer[i] += 0.0 * self.fade;
-            }
+            layers[1][i] += self.noise.tick(nctl, i, self.pitch, noise_decay) * self.fade;
+            // The stub layer, PCM: silence.
+            layers[2][i] += 0.0 * self.fade;
             if self.state == SlotState::Fading {
                 self.fade -= fade_step;
                 if self.fade <= 0.0 {
@@ -211,7 +216,7 @@ impl Slot {
                 }
             }
             self.remaining = self.remaining.saturating_sub(1);
-            if self.remaining == 0 && !self.body.alive() {
+            if self.remaining == 0 && !self.body.alive() && !self.noise.alive() {
                 self.end();
             }
         }
@@ -247,6 +252,15 @@ pub struct VoiceState {
     /// Tune and Body Tune, which `tune` glides to the sum of.
     tunes: (f32, f32),
     ctl: BodyCtl,
+    /// The noise's cutoff, in octaves (log₂ Hz), with Tune.
+    noise_cut: Smoothed,
+    noise_tune: f32,
+    noise_gain: Smoothed,
+    noise_decay: Smoothed,
+    snappy: Smoothed,
+    noise_q: f32,
+    noise_high: bool,
+    nctl: NoiseCtl,
     /// Variation, `0..=1`.
     variation: f32,
     /// The per-voice PRNG Variation draws from (xorshift32).
@@ -296,6 +310,17 @@ impl VoiceState {
             detune: smooth(get(VoiceParam::BodyDetune)),
             tunes,
             ctl: BodyCtl::ZERO,
+            noise_cut: smooth(get(VoiceParam::NoiseTune).log2() + tunes.0 / 12.0),
+            noise_tune: get(VoiceParam::NoiseTune),
+            noise_gain: smooth(level_gain(get(VoiceParam::NoiseLevel))),
+            noise_decay: smooth(get(VoiceParam::NoiseDecay)),
+            snappy: smooth(get(VoiceParam::Snappy)),
+            noise_q: noise::resonance_q(get(VoiceParam::NoiseResonance)),
+            noise_high: get(VoiceParam::NoiseFilter) >= 0.5,
+            nctl: NoiseCtl {
+                sample_rate,
+                ..NoiseCtl::ZERO
+            },
             variation: get(VoiceParam::Variation) / 100.0,
             rng: seed(voice),
             clock_scale: 1.0,
@@ -361,6 +386,7 @@ impl VoiceState {
             VoiceParam::Tune => {
                 self.tunes.0 = value;
                 self.tune.set(self.tunes.0 + self.tunes.1);
+                self.noise_cut.set(self.noise_cutoff_octaves());
             }
             VoiceParam::BodyTune => {
                 self.tunes.1 = value;
@@ -373,8 +399,22 @@ impl VoiceState {
             VoiceParam::BodyBendTime => self.bend_time.set(value),
             VoiceParam::BodyDetune => self.detune.set(value),
             VoiceParam::Variation => self.variation = value / 100.0,
+            VoiceParam::NoiseTune => {
+                self.noise_tune = value;
+                self.noise_cut.set(self.noise_cutoff_octaves());
+            }
+            VoiceParam::NoiseLevel => self.noise_gain.set(level_gain(value)),
+            VoiceParam::NoiseDecay => self.noise_decay.set(value),
+            VoiceParam::Snappy => self.snappy.set(value),
+            VoiceParam::NoiseResonance => self.noise_q = noise::resonance_q(value),
+            VoiceParam::NoiseFilter => self.noise_high = value >= 0.5,
             p => self.set_layer(p, value),
         }
+    }
+
+    /// The noise's cutoff in octaves: Noise Tune moved by Tune.
+    fn noise_cutoff_octaves(&self) -> f32 {
+        self.noise_tune.max(1.0).log2() + self.tunes.0 / 12.0
     }
 
     /// A layer's degradation parameter changed.
@@ -430,7 +470,7 @@ impl VoiceState {
         self.hits = self.hits.wrapping_add(1);
         // Variation: at 0, every hit the same; above, small offsets and a
         // fresh noise seed from the voice's PRNG.
-        let (pitch, decay_scale, noise_seed) = if self.variation > 0.0 {
+        let (pitch, decay_scale, seed) = if self.variation > 0.0 {
             let v = self.variation;
             let cents = self.bipolar() * JITTER_CENTS * v;
             let decay = 1.0 + self.bipolar() * JITTER_DECAY * v;
@@ -451,26 +491,25 @@ impl VoiceState {
             body: Body::strike(self.voice),
             pitch,
             decay_scale,
-            noise_seed,
+            // A layer that's off at the strike stays silent for the hit.
+            noise: if self.noise_gain.target() > 0.0 {
+                NoiseHit::strike(seed)
+            } else {
+                NoiseHit::IDLE
+            },
             remaining: self.stub_length(values),
             fade: 1.0,
         };
     }
 
-    /// The stub layers' length: the longest of their decays. A body with
-    /// a model ends by its own envelope instead.
+    /// The stub layer's length: PCM Decay, or none if PCM Level is off.
+    /// The body and the noise end by their own envelopes.
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     fn stub_length(&self, values: &[f32]) -> u32 {
-        let modelled = !matches!(Body::strike(self.voice), Body::None);
-        let ms = [
-            VoiceParam::BodyDecay,
-            VoiceParam::NoiseDecay,
-            VoiceParam::PcmDecay,
-        ]
-        .into_iter()
-        .filter(|&p| !(modelled && p == VoiceParam::BodyDecay))
-        .map(|p| values[at(self.voice, p)])
-        .fold(0.0, f32::max);
+        if level_gain(values[at(self.voice, VoiceParam::PcmLevel)]) == 0.0 {
+            return 0;
+        }
+        let ms = values[at(self.voice, VoiceParam::PcmDecay)];
         ((ms * 0.001 * self.sample_rate) as u32).max(1)
     }
 
@@ -513,6 +552,29 @@ impl VoiceState {
                 c.metal[i] = band.tick(bank.tick(table, &dt)).band * m.gain;
             }
         }
+    }
+
+    /// The noise's controls for the next `n` samples.
+    fn noise_control(&mut self, n: usize) {
+        let nc = &mut self.nctl;
+        let nyquist = 0.45 * self.sample_rate;
+        let mut cutoff = self.noise_cut.target().exp2().min(nyquist);
+        let (mut snappy, mut decay) = (0.0, 0.0);
+        for _ in 0..n {
+            snappy = self.snappy.tick();
+            decay = self.noise_decay.tick();
+        }
+        let snap_gain = noise::snappy_gain(snappy);
+        for i in 0..n {
+            if !self.noise_cut.settled() {
+                cutoff = self.noise_cut.tick().exp2().min(nyquist);
+            }
+            nc.cutoff[i] = cutoff;
+            nc.gain[i] = self.noise_gain.tick() * snap_gain;
+        }
+        nc.q = self.noise_q;
+        nc.high = self.noise_high;
+        nc.decay = body::decay_step(decay * noise::snappy_decay(snappy), self.sample_rate);
     }
 
     /// The next draw from the voice's PRNG.
@@ -561,6 +623,10 @@ impl VoiceState {
             &mut self.body_decay,
             &mut self.bend_time,
             &mut self.detune,
+            &mut self.noise_cut,
+            &mut self.noise_gain,
+            &mut self.noise_decay,
+            &mut self.snappy,
         ] {
             s.snap(s.target());
         }
@@ -591,11 +657,12 @@ impl VoiceState {
             return;
         }
         self.control(n, table);
+        self.noise_control(n);
         for layer in layers.iter_mut() {
             layer[..n].fill(0.0);
         }
         for slot in &mut self.slots {
-            slot.render(layers, n, self.fade_step, &self.ctl);
+            slot.render(layers, n, self.fade_step, &self.ctl, &self.nctl);
         }
         self.dac(layers, left, right, table);
         if !self.active() {

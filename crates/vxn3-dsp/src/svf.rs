@@ -27,6 +27,16 @@ pub struct Svf {
 }
 
 impl Svf {
+    /// At rest and untuned: [`set`](Self::set) it before use.
+    pub const REST: Self = Self {
+        k: 0.0,
+        a1: 0.0,
+        a2: 0.0,
+        a3: 0.0,
+        ic1: 0.0,
+        ic2: 0.0,
+    };
+
     /// At `cutoff` Hz and resonance `q` (0.5 and up; 0.707 is
     /// Butterworth), at rest.
     #[must_use]

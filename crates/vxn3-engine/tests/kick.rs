@@ -12,6 +12,15 @@ use silkscreen_bridge::{Engine, NoteEvent};
 use vxn3_engine::Drums;
 use vxn3_params::{Param, Voice, VoiceParam};
 
+/// An engine with every voice's noise layer off: the body alone.
+fn body_only() -> Drums {
+    let mut e = Drums::new(SR);
+    for v in Voice::ALL {
+        e.set_param(Param::Voice(v, VoiceParam::NoiseLevel).index(), -60.0);
+    }
+    e
+}
+
 const SR: f32 = 48_000.0;
 
 fn set(e: &mut Drums, p: VoiceParam, v: f32) {
@@ -53,7 +62,7 @@ fn peak(x: &[f32]) -> f32 {
 
 #[test]
 fn it_falls_from_two_octaves_up_to_its_pitch() {
-    let mut e = Drums::new(SR);
+    let mut e = body_only();
     let x = kick(&mut e, 48_000);
     let late = frequency(&x, 12_000, 24_000);
     println!("kick: settles at {late:.2} Hz");
@@ -67,7 +76,7 @@ fn it_falls_from_two_octaves_up_to_its_pitch() {
 
 #[test]
 fn tune_and_body_tune_move_it() {
-    let mut e = Drums::new(SR);
+    let mut e = body_only();
     set(&mut e, VoiceParam::Tune, 12.0);
     set(&mut e, VoiceParam::BodyTune, -5.0);
     set(&mut e, VoiceParam::BodyBend, 0.0);
@@ -79,7 +88,7 @@ fn tune_and_body_tune_move_it() {
 
 #[test]
 fn decay_is_the_time_to_minus_60_db() {
-    let mut e = Drums::new(SR);
+    let mut e = body_only();
     set(&mut e, VoiceParam::BodyDecay, 200.0);
     set(&mut e, VoiceParam::BodyBend, 0.0);
     let x = kick(&mut e, 24_000);
@@ -94,7 +103,7 @@ fn decay_is_the_time_to_minus_60_db() {
 #[test]
 fn the_triangle_has_the_odd_harmonics_the_sine_lacks() {
     let third = |wave: f32| {
-        let mut e = Drums::new(SR);
+        let mut e = body_only();
         set(&mut e, VoiceParam::BodyBend, 0.0);
         set(&mut e, VoiceParam::BodyDecay, 5_000.0);
         set(&mut e, VoiceParam::BodyWave, wave);
@@ -126,7 +135,7 @@ fn the_triangle_has_the_odd_harmonics_the_sine_lacks() {
 fn changes_while_it_sounds_glide() {
     // Tune jumping an octave mid-hit, and the wave switching: no sample
     // steps further than the signal moves on its own.
-    let mut e = Drums::new(SR);
+    let mut e = body_only();
     set(&mut e, VoiceParam::BodyBend, 0.0);
     set(&mut e, VoiceParam::BodyDecay, 5_000.0);
     let mut x = kick(&mut e, 4_800);

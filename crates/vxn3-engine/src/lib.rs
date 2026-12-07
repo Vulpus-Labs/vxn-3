@@ -13,6 +13,7 @@
 //! draws its steps that late, and every path waits for it.
 
 mod body;
+mod noise;
 mod notes;
 mod voice;
 
@@ -269,30 +270,52 @@ mod tests {
         assert_eq!(s.map(|s| s.hit), [4, 2, 3]);
     }
 
+    /// Samples until the voice's first slot falls idle.
+    fn lifetime(e: &mut Drums, voice: Voice) -> usize {
+        let mut n = 0;
+        while e.slots(voice)[0].state != SlotState::Idle {
+            run(e, 1);
+            n += 1;
+        }
+        n
+    }
+
     #[test]
+    #[allow(
+        clippy::cast_precision_loss,
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss
+    )]
     fn a_hit_ends_when_its_longest_layer_decays() {
+        // A decay is to −60 dB; a layer ends at −100 dB, 5/3 as long.
+        let ms_to_end = |ms: f32| ms * 0.001 * SR * 100.0 / 60.0;
+        let p = |v| Param::Voice(Voice::Claves, v).index();
+        // Claves: body 40 ms, noise and PCM off.
         let mut e = Drums::new(SR);
-        e.note(on(75)); // Claves: body decay 40 ms, noise and PCM off.
-        let ms = [
-            VoiceParam::BodyDecay,
-            VoiceParam::NoiseDecay,
-            VoiceParam::PcmDecay,
-        ]
-        .map(|p| e.value(Param::Voice(Voice::Claves, p)))
-        .into_iter()
-        .fold(0.0, f32::max);
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let n = (ms * 0.001 * SR) as usize;
-        run(&mut e, n - 1);
-        assert_eq!(e.slots(Voice::Claves)[0].state, SlotState::Sounding);
-        run(&mut e, 1);
-        assert_eq!(e.slots(Voice::Claves)[0].state, SlotState::Idle);
+        e.note(on(75));
+        let n = lifetime(&mut e, Voice::Claves);
+        assert!((n as f32 - ms_to_end(40.0)).abs() < 2.0, "{n}");
+        // The noise on and longer.
+        let mut e = Drums::new(SR);
+        e.set_param(p(VoiceParam::NoiseLevel), -12.0);
+        e.set_param(p(VoiceParam::NoiseDecay), 100.0);
+        e.set_param(p(VoiceParam::Snappy), 0.5);
+        e.note(on(75));
+        let n = lifetime(&mut e, Voice::Claves);
+        assert!((n as f32 - ms_to_end(100.0)).abs() < 2.0, "{n}");
+        // The PCM stub on and longer still: its decay, exactly.
+        let mut e = Drums::new(SR);
+        e.set_param(p(VoiceParam::PcmLevel), -12.0);
+        e.set_param(p(VoiceParam::PcmDecay), 300.0);
+        e.note(on(75));
+        let n = lifetime(&mut e, Voice::Claves);
+        assert_eq!(n, (0.3 * SR) as usize);
     }
 
     #[test]
     fn stubs_render_zeros_bit_exactly() {
-        // Every voice with no body: the clap and tambourine, until their
-        // noise and PCM layers sound.
+        // Every voice with no body, its noise off: the clap and
+        // tambourine, until their PCM layers sound.
         use vxn3_params::def::{Body, VOICES};
         let mut e = Drums::new(SR);
         e.set_param(Param::Global(Global::Master).index(), 6.0);
@@ -301,6 +324,7 @@ mod tests {
             .filter(|v| matches!(VOICES[v.position()].body, Body::None))
         {
             e.set_param(Param::Voice(v, VoiceParam::Pan).index(), 0.7);
+            e.set_param(Param::Voice(v, VoiceParam::NoiseLevel).index(), -60.0);
             e.hit(v, 1.0);
         }
         for len in [1, 63, 64, 65, 1000] {

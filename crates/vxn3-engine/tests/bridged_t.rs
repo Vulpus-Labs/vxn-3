@@ -13,6 +13,15 @@ use silkscreen_bridge::{Engine, NoteEvent};
 use vxn3_engine::Drums;
 use vxn3_params::{Param, Voice, VoiceParam};
 
+/// An engine with every voice's noise layer off: the body alone.
+fn body_only() -> Drums {
+    let mut e = Drums::new(SR);
+    for v in Voice::ALL {
+        e.set_param(Param::Voice(v, VoiceParam::NoiseLevel).index(), -60.0);
+    }
+    e
+}
+
 const SR: f32 = 48_000.0;
 
 /// The bridged-T voices, their notes and own pitches.
@@ -53,7 +62,7 @@ fn rms(x: &[f32]) -> f32 {
 #[test]
 fn each_rings_at_its_pitch_and_decays_as_set() {
     for (voice, key, pitch) in VOICES {
-        let mut e = Drums::new(SR);
+        let mut e = body_only();
         let set = |e: &mut Drums, p, v| e.set_param(Param::Voice(voice, p).index(), v);
         // One resonator (Detune 1), a decay long enough to measure.
         set(&mut e, VoiceParam::BodyDetune, 1.0);
@@ -74,7 +83,7 @@ fn each_rings_at_its_pitch_and_decays_as_set() {
 #[test]
 fn two_resonators_sound_at_their_ratio() {
     // Snare at Detune 1.6: energy at 180 and 288 Hz.
-    let mut e = Drums::new(SR);
+    let mut e = body_only();
     let p = |v| Param::Voice(Voice::Snare, v).index();
     e.set_param(p(VoiceParam::BodyDecay), 2_000.0);
     let x = play(&mut e, 38, 48_000);
@@ -106,7 +115,7 @@ fn two_resonators_sound_at_their_ratio() {
 fn a_bend_does_not_click() {
     // A tom bent an octave and a half down to its pitch: no sample steps
     // further than the bent wave's own slope allows.
-    let mut e = Drums::new(SR);
+    let mut e = body_only();
     let p = |v| Param::Voice(Voice::LowTom, v).index();
     e.set_param(p(VoiceParam::BodyBend), 18.0);
     e.set_param(p(VoiceParam::BodyBendTime), 40.0);

@@ -12,6 +12,15 @@ use silkscreen_bridge::{Engine, NoteEvent};
 use vxn3_engine::Drums;
 use vxn3_params::{Param, Voice, VoiceParam};
 
+/// An engine with every voice's noise layer off: the body alone.
+fn body_only() -> Drums {
+    let mut e = Drums::new(SR);
+    for v in Voice::ALL {
+        e.set_param(Param::Voice(v, VoiceParam::NoiseLevel).index(), -60.0);
+    }
+    e
+}
+
 const SR: f32 = 48_000.0;
 
 /// The metal voices, their notes and bands.
@@ -65,7 +74,7 @@ fn centroid(x: &[f32]) -> f32 {
 #[test]
 fn each_sounds_in_its_band_and_decays_as_set() {
     for (voice, key, band) in VOICES {
-        let mut e = Drums::new(SR);
+        let mut e = body_only();
         // Body alone, at 0 dB, a decay long enough to measure.
         let set = |e: &mut Drums, p, v| e.set_param(Param::Voice(voice, p).index(), v);
         set(&mut e, VoiceParam::BodyLevel, 0.0);
@@ -102,7 +111,7 @@ fn tune_moves_the_squares() {
     // The cowbell's 540 and 800 Hz squares; an octave up, 1080 and 1600,
     // and nothing left at 800.
     let play_at = |tune: f32| {
-        let mut e = Drums::new(SR);
+        let mut e = body_only();
         let set = |e: &mut Drums, p, v| e.set_param(Param::Voice(Voice::Cowbell, p).index(), v);
         set(&mut e, VoiceParam::BodyDecay, 5_000.0);
         set(&mut e, VoiceParam::Tune, tune);

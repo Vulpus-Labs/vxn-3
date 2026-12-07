@@ -10,7 +10,7 @@ pub struct Noise {
 impl Noise {
     /// From `seed`; 0 is replaced, as xorshift would stick there.
     #[must_use]
-    pub fn new(seed: u32) -> Self {
+    pub const fn new(seed: u32) -> Self {
         Self {
             state: if seed == 0 { 0x9E37_79B9 } else { seed },
         }

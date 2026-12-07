@@ -63,4 +63,6 @@ golden! {
     crash: "crash" at 49,
     ride: "ride" at 51,
     cowbell: "cowbell" at 56,
+    clap: "clap" at 39,
+    tambourine: "tambourine" at 54,
 }
