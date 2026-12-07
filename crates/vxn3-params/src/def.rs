@@ -270,6 +270,8 @@ pub const VOICE: &[Param] = &[
     Param::new("transient", "Transient", 62, bip(1.0)),
     // performance (ADR 0001 §8): from identical hits to a player's
     Param::new("variation", "Variation", 63, lin(0.0, 100.0, 0.0)).unit("%", 0),
+    // how far velocity moves the PCM layer's velocity layer (ADR 0001 §8)
+    Param::new("velocity_pcm", "Velocity to PCM", 64, lin(0.0, 100.0, 0.0)).unit("%", 0),
 ];
 
 /// Divisions for a tempo-synced gate hold.

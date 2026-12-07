@@ -15,6 +15,8 @@
 mod body;
 mod noise;
 mod notes;
+mod pcm;
+pub mod rom;
 mod voice;
 
 use silkscreen_bridge::{Engine, NoteEvent, ParamIndex, Transport};
@@ -99,7 +101,7 @@ impl Drums {
 
     /// Play `voice` at `velocity` (`0..=1`), as a note mapped to it would.
     pub fn hit(&mut self, voice: Voice, velocity: f32) {
-        self.voices[voice.position()].hit(velocity, &self.values);
+        self.voices[voice.position()].hit(velocity);
     }
 
     /// Render `left` and `right` (the same length, at most [`BLOCK`]).
@@ -150,7 +152,7 @@ impl Engine for Drums {
     fn note(&mut self, event: NoteEvent) {
         if let NoteEvent::On { key, velocity, .. } = event {
             for v in self.notes.voices(key) {
-                self.voices[v.position()].hit(velocity, &self.values);
+                self.voices[v.position()].hit(velocity);
             }
         }
     }
@@ -303,19 +305,23 @@ mod tests {
         e.note(on(75));
         let n = lifetime(&mut e, Voice::Claves);
         assert!((n as f32 - ms_to_end(100.0)).abs() < 2.0, "{n}");
-        // The PCM stub on and longer still: its decay, exactly.
-        let mut e = Drums::new(SR);
-        e.set_param(p(VoiceParam::PcmLevel), -12.0);
-        e.set_param(p(VoiceParam::PcmDecay), 300.0);
-        e.note(on(75));
-        let n = lifetime(&mut e, Voice::Claves);
-        assert_eq!(n, (0.3 * SR) as usize);
+        // The PCM layer on, its decay long: the ROM sound's length,
+        // exactly (rate 1 at 48 kHz). Its decay short: that.
+        let rim = rom::Rom::get().sound(2, 1, 0).len;
+        for (decay, want) in [(5_000.0, rim as f32), (40.0, ms_to_end(40.0))] {
+            let mut e = Drums::new(SR);
+            e.set_param(p(VoiceParam::PcmLevel), -12.0);
+            e.set_param(p(VoiceParam::PcmHit), 2.0);
+            e.set_param(p(VoiceParam::PcmDecay), decay);
+            e.note(on(75));
+            let n = lifetime(&mut e, Voice::Claves);
+            assert!((n as f32 - want).abs() < 2.0, "{n} against {want}");
+        }
     }
 
     #[test]
-    fn stubs_render_zeros_bit_exactly() {
-        // Every voice with no body, its noise off: the clap and
-        // tambourine, until their PCM layers sound.
+    fn layers_off_render_zeros_bit_exactly() {
+        // The voices with no body, their noise and PCM off.
         use vxn3_params::def::{Body, VOICES};
         let mut e = Drums::new(SR);
         e.set_param(Param::Global(Global::Master).index(), 6.0);
@@ -325,6 +331,7 @@ mod tests {
         {
             e.set_param(Param::Voice(v, VoiceParam::Pan).index(), 0.7);
             e.set_param(Param::Voice(v, VoiceParam::NoiseLevel).index(), -60.0);
+            e.set_param(Param::Voice(v, VoiceParam::PcmLevel).index(), -60.0);
             e.hit(v, 1.0);
         }
         for len in [1, 63, 64, 65, 1000] {

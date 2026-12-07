@@ -7,12 +7,14 @@
 //! through the hold or past it (delayed the same) as its Degrade switch
 //! says.
 //!
-//! The bodies (0005–0007) and the noise layer (0008) sound; the PCM
-//! layer is a silent stub until 0010: it "sounds" for PCM Decay,
-//! rendering zeros.
+//! Each slot plays a hit's three layers: its body (0005–0007), its noise
+//! (0008, 0009) and its PCM sound (0010). A hit ends when all three
+//! have.
 
 use crate::body::{self, Body, BodyCtl, Strike};
 use crate::noise::{self, Bursts, NoiseCtl, NoiseHit};
+use crate::pcm::{self, PcmCtl, PcmHit};
+use crate::rom::{ROM_RATE, Rom, VARIANTS};
 use vxn3_dsp::{
     Hold, MAX_SQUARES, OnePole, Quantiser, Reconstruction, Smoothed, SquareBank, StepTable, Svf,
 };
@@ -142,6 +144,15 @@ pub struct SlotView {
     pub velocity: f32,
 }
 
+/// A block's controls for every layer, and the ROM.
+#[derive(Clone, Copy)]
+struct Controls<'a> {
+    body: &'a BodyCtl,
+    noise: &'a NoiseCtl,
+    pcm: &'a PcmCtl,
+    rom: &'a Rom,
+}
+
 #[derive(Clone, Copy, Debug)]
 struct Slot {
     state: SlotState,
@@ -154,8 +165,8 @@ struct Slot {
     decay_scale: f32,
     /// The hit's noise.
     noise: NoiseHit,
-    /// Samples left before the stub layer is done.
-    remaining: u32,
+    /// The hit's PCM sound.
+    pcm: PcmHit,
     /// The fade's gain, 1 until stolen.
     fade: f32,
 }
@@ -169,7 +180,7 @@ impl Slot {
         pitch: 1.0,
         decay_scale: 1.0,
         noise: NoiseHit::IDLE,
-        remaining: 0,
+        pcm: PcmHit::IDLE,
         fade: 1.0,
     };
 
@@ -180,8 +191,12 @@ impl Slot {
         layers: &mut [[f32; crate::BLOCK]; LAYERS],
         n: usize,
         fade_step: f32,
-        ctl: &BodyCtl,
-        nctl: &NoiseCtl,
+        Controls {
+            body: ctl,
+            noise: nctl,
+            pcm: pctl,
+            rom,
+        }: Controls<'_>,
     ) {
         if self.state == SlotState::Idle {
             return;
@@ -200,14 +215,14 @@ impl Slot {
             decay: scale(ctl.decay),
         };
         let noise_decay = scale(nctl.decay);
+        let pcm_decay = scale(pctl.decay);
         for i in 0..n {
             if self.state == SlotState::Idle {
                 return;
             }
             layers[0][i] += self.body.tick(ctl, i, strike) * self.fade;
             layers[1][i] += self.noise.tick(nctl, i, self.pitch, noise_decay) * self.fade;
-            // The stub layer, PCM: silence.
-            layers[2][i] += 0.0 * self.fade;
+            layers[2][i] += self.pcm.tick(pctl, &rom.reader, i, self.pitch, pcm_decay) * self.fade;
             if self.state == SlotState::Fading {
                 self.fade -= fade_step;
                 if self.fade <= 0.0 {
@@ -215,8 +230,7 @@ impl Slot {
                     continue;
                 }
             }
-            self.remaining = self.remaining.saturating_sub(1);
-            if self.remaining == 0 && !self.body.alive() && !self.noise.alive() {
+            if !self.body.alive() && !self.noise.alive() && !self.pcm.alive() {
                 self.end();
             }
         }
@@ -263,6 +277,19 @@ pub struct VoiceState {
     /// Noise Bursts' position and Burst Spacing, taken at each strike.
     bursts: (f32, f32),
     nctl: NoiseCtl,
+    /// Tune and PCM Tune, in semitones, gliding.
+    pcm_semis: Smoothed,
+    pcm_tune: f32,
+    pcm_gain: Smoothed,
+    pcm_decay: Smoothed,
+    /// PCM Hit's position and Velocity → PCM (`0..=1`), taken at each
+    /// strike.
+    pcm_hit: f32,
+    velocity_pcm: f32,
+    /// The variant the last hit played.
+    variant: usize,
+    pctl: PcmCtl,
+    rom: &'static Rom,
     /// Variation, `0..=1`.
     variation: f32,
     /// The per-voice PRNG Variation draws from (xorshift32).
@@ -324,6 +351,15 @@ impl VoiceState {
                 sample_rate,
                 ..NoiseCtl::ZERO
             },
+            pcm_semis: smooth(tunes.0 + get(VoiceParam::PcmTune)),
+            pcm_tune: get(VoiceParam::PcmTune),
+            pcm_gain: smooth(level_gain(get(VoiceParam::PcmLevel))),
+            pcm_decay: smooth(get(VoiceParam::PcmDecay)),
+            pcm_hit: get(VoiceParam::PcmHit),
+            velocity_pcm: get(VoiceParam::VelocityPcm) / 100.0,
+            variant: 0,
+            pctl: PcmCtl::ZERO,
+            rom: Rom::get(),
             variation: get(VoiceParam::Variation) / 100.0,
             rng: seed(voice),
             clock_scale: 1.0,
@@ -390,6 +426,7 @@ impl VoiceState {
                 self.tunes.0 = value;
                 self.tune.set(self.tunes.0 + self.tunes.1);
                 self.noise_cut.set(self.noise_cutoff_octaves());
+                self.pcm_semis.set(self.tunes.0 + self.pcm_tune);
             }
             VoiceParam::BodyTune => {
                 self.tunes.1 = value;
@@ -413,6 +450,14 @@ impl VoiceState {
             VoiceParam::NoiseFilter => self.noise_high = value >= 0.5,
             VoiceParam::NoiseBursts => self.bursts.0 = value,
             VoiceParam::NoiseSpacing => self.bursts.1 = value,
+            VoiceParam::PcmTune => {
+                self.pcm_tune = value;
+                self.pcm_semis.set(self.tunes.0 + value);
+            }
+            VoiceParam::PcmLevel => self.pcm_gain.set(level_gain(value)),
+            VoiceParam::PcmDecay => self.pcm_decay.set(value),
+            VoiceParam::PcmHit => self.pcm_hit = value,
+            VoiceParam::VelocityPcm => self.velocity_pcm = value / 100.0,
             p => self.set_layer(p, value),
         }
     }
@@ -441,7 +486,7 @@ impl VoiceState {
 
     /// Play a hit at `velocity`, reading the voice's parameters from
     /// `values`.
-    pub fn hit(&mut self, velocity: f32, values: &[f32]) {
+    pub fn hit(&mut self, velocity: f32) {
         // Struck from rest: what changed while it was quiet applies at
         // once, not as a glide into the hit.
         if !self.active() && self.tail == 0 {
@@ -489,6 +534,15 @@ impl VoiceState {
             }
             (1.0, 1.0, seed(self.voice))
         };
+        // The PCM variant: the first at Variation 0; above, another than
+        // the last, from the PRNG.
+        #[allow(clippy::cast_possible_truncation)]
+        let variant = if self.variation > 0.0 {
+            (self.variant + 1 + self.next_random() as usize % (VARIANTS - 1)) % VARIANTS
+        } else {
+            0
+        };
+        self.variant = variant;
         self.slots[slot] = Slot {
             state: SlotState::Sounding,
             hit: self.hits,
@@ -503,20 +557,14 @@ impl VoiceState {
             } else {
                 NoiseHit::IDLE
             },
-            remaining: self.stub_length(values),
+            pcm: if self.pcm_gain.target() > 0.0 {
+                let layers = pcm::velocity_layers(velocity, self.velocity_pcm);
+                PcmHit::strike(self.rom, self.pcm_hit, layers, variant)
+            } else {
+                PcmHit::IDLE
+            },
             fade: 1.0,
         };
-    }
-
-    /// The stub layer's length: PCM Decay, or none if PCM Level is off.
-    /// The body and the noise end by their own envelopes.
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-    fn stub_length(&self, values: &[f32]) -> u32 {
-        if level_gain(values[at(self.voice, VoiceParam::PcmLevel)]) == 0.0 {
-            return 0;
-        }
-        let ms = values[at(self.voice, VoiceParam::PcmDecay)];
-        ((ms * 0.001 * self.sample_rate) as u32).max(1)
     }
 
     /// The body's controls for the next `n` samples.
@@ -583,6 +631,23 @@ impl VoiceState {
         nc.decay = body::decay_step(decay * noise::snappy_decay(snappy), self.sample_rate);
     }
 
+    /// The PCM layer's controls for the next `n` samples.
+    fn pcm_control(&mut self, n: usize) {
+        let pc = &mut self.pctl;
+        let base = ROM_RATE / self.sample_rate;
+        let mut rate = base * (self.pcm_semis.target() / 12.0).exp2();
+        let mut decay = 0.0;
+        for i in 0..n {
+            if !self.pcm_semis.settled() {
+                rate = base * (self.pcm_semis.tick() / 12.0).exp2();
+            }
+            pc.rate[i] = rate;
+            pc.gain[i] = self.pcm_gain.tick();
+            decay = self.pcm_decay.tick();
+        }
+        pc.decay = body::decay_step(decay, self.sample_rate);
+    }
+
     /// The next draw from the voice's PRNG.
     fn next_random(&mut self) -> u32 {
         let mut x = self.rng;
@@ -604,6 +669,7 @@ impl VoiceState {
     /// whatever played before it.
     pub fn reseed(&mut self) {
         self.rng = seed(self.voice);
+        self.variant = 0;
         if !self.active() && self.tail == 0 {
             self.reset_bank();
         }
@@ -633,6 +699,9 @@ impl VoiceState {
             &mut self.noise_gain,
             &mut self.noise_decay,
             &mut self.snappy,
+            &mut self.pcm_semis,
+            &mut self.pcm_gain,
+            &mut self.pcm_decay,
         ] {
             s.snap(s.target());
         }
@@ -664,11 +733,18 @@ impl VoiceState {
         }
         self.control(n, table);
         self.noise_control(n);
+        self.pcm_control(n);
         for layer in layers.iter_mut() {
             layer[..n].fill(0.0);
         }
         for slot in &mut self.slots {
-            slot.render(layers, n, self.fade_step, &self.ctl, &self.nctl);
+            let controls = Controls {
+                body: &self.ctl,
+                noise: &self.nctl,
+                pcm: &self.pctl,
+                rom: self.rom,
+            };
+            slot.render(layers, n, self.fade_step, controls);
         }
         self.dac(layers, left, right, table);
         if !self.active() {

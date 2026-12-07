@@ -1,0 +1,111 @@
+//! The PCM layer (0010): Velocity → PCM picks and crossfades the
+//! velocity layers with no step; Tune and PCM Tune set the rate; the
+//! variants follow Variation.
+
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    clippy::cast_sign_loss
+)] // measuring code
+
+use silkscreen_bridge::{Engine, NoteEvent};
+use vxn3_engine::Drums;
+use vxn3_engine::rom::Rom;
+use vxn3_params::{Param, Voice, VoiceParam};
+
+const SR: f32 = 48_000.0;
+
+/// The snare with only its PCM layer, undegraded, at `settings`.
+fn pcm_only(settings: &[(VoiceParam, f32)]) -> Drums {
+    let mut e = Drums::new(SR);
+    let p = |v| Param::Voice(Voice::Snare, v).index();
+    e.set_param(p(VoiceParam::BodyLevel), -60.0);
+    e.set_param(p(VoiceParam::NoiseLevel), -60.0);
+    e.set_param(p(VoiceParam::PcmLevel), 0.0);
+    e.set_param(p(VoiceParam::PcmDegrade), 0.0);
+    e.set_param(p(VoiceParam::PcmDecay), 5_000.0);
+    for &(v, x) in settings {
+        e.set_param(p(v), x);
+    }
+    e
+}
+
+fn play(e: &mut Drums, velocity: f32, samples: usize) -> Vec<f32> {
+    e.note(NoteEvent::On {
+        channel: 9,
+        key: 38,
+        velocity,
+    });
+    let (mut l, mut r) = (vec![0.0f32; samples], vec![0.0f32; samples]);
+    for (a, b) in l.chunks_mut(256).zip(r.chunks_mut(256)) {
+        e.process(&mut [a, b]);
+    }
+    l
+}
+
+fn rms(x: &[f32]) -> f32 {
+    (x.iter().map(|s| s * s).sum::<f32>() / x.len() as f32).sqrt()
+}
+
+fn diff_db(a: &[f32], b: &[f32]) -> f32 {
+    let d: Vec<f32> = a.iter().zip(b).map(|(x, y)| x - y).collect();
+    20.0 * (rms(&d) / rms(a)).log10()
+}
+
+#[test]
+fn at_zero_velocity_doesnt_reach_the_pcm_layer() {
+    let render = |v| play(&mut pcm_only(&[]), v, 9_600);
+    let mid = render(0.6);
+    assert!(rms(&mid) > 0.01);
+    for v in [0.05, 0.3, 1.0] {
+        let x = render(v);
+        assert!(
+            x.iter().zip(&mid).all(|(a, b)| a.to_bits() == b.to_bits()),
+            "{v}"
+        );
+    }
+}
+
+#[test]
+fn at_full_velocity_crossfades_the_layers_with_no_step() {
+    let render = |v| play(&mut pcm_only(&[(VoiceParam::VelocityPcm, 100.0)]), v, 9_600);
+    let soft = render(0.0);
+    let hard = render(1.0);
+    let apart = diff_db(&hard, &soft);
+    // Adjacent MIDI velocities: none moves the sound much more than the
+    // others.
+    let renders: Vec<Vec<f32>> = (0..=127).map(|k| render(k as f32 / 127.0)).collect();
+    let steps: Vec<f32> = renders.windows(2).map(|w| diff_db(&w[1], &w[0])).collect();
+    let worst = steps.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+    // Either side of the middle layer, where the pair of layers changes.
+    let seam = diff_db(&render(0.5 + 1e-4), &render(0.5 - 1e-4));
+    println!(
+        "soft against hard: {apart:.1} dB; worst adjacent velocity step {worst:.1} dB; across the middle layer {seam:.1} dB"
+    );
+    assert!(apart > -20.0, "the layers barely differ: {apart}");
+    assert!(worst < apart - 30.0, "{worst}");
+    assert!(seam < -60.0, "{seam}");
+}
+
+#[test]
+fn tune_and_pcm_tune_set_the_rate() {
+    // An octave up plays the sound in half the time.
+    let len = Rom::get().sound(1, 1, 0).len as f32;
+    for (tune, pcm_tune) in [(0.0, 0.0), (12.0, 0.0), (5.0, 7.0), (-12.0, 0.0)] {
+        let mut e = pcm_only(&[(VoiceParam::Tune, tune), (VoiceParam::PcmTune, pcm_tune)]);
+        let x = play(&mut e, 1.0, (len * 2.2) as usize);
+        let last = x.iter().rposition(|v| v.abs() > 0.0).unwrap_or(0) as f32;
+        let want = len / ((tune + pcm_tune) / 12.0).exp2();
+        println!("{:+} st: {last} samples (want {want:.0})", tune + pcm_tune);
+        assert!((last - want).abs() < 70.0, "{last} against {want}");
+    }
+}
+
+#[test]
+fn above_zero_variation_moves_through_the_variants() {
+    let mut e = pcm_only(&[(VoiceParam::Variation, 100.0)]);
+    let hits: Vec<Vec<f32>> = (0..8).map(|_| play(&mut e, 1.0, 24_000)).collect();
+    for w in hits.windows(2) {
+        assert!(diff_db(&w[1][..4_800], &w[0][..4_800]) > -40.0);
+    }
+}

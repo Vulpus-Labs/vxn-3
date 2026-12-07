@@ -38,6 +38,16 @@ unsafe_code = "deny"
 [workspace.lints.clippy]
 pedantic = { level = "warn", priority = -1 }
 
+# The DSP is optimised in every profile: the PCM ROM takes seconds to
+# generate unoptimised, and optimisation changes some results (LLVM fuses
+# sin and cos into one call), so golden renders must come from the same
+# code generation in debug and release.
+[profile.dev.package.vxn3-dsp]
+opt-level = 3
+
+[profile.dev.package.vxn3-engine]
+opt-level = 3
+
 # Faceplates are rendered by build scripts: unoptimised, that is slow.
 [profile.dev.build-override]
 opt-level = 3

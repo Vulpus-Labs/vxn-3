@@ -16,6 +16,8 @@
 //! - [`Triangle`]: a triangle oscillator with BLAMP corners.
 //! - [`SquareBank`]: up to six squares, their edges drawn with the
 //!   [`StepTable`]'s windowed-sinc step.
+//! - [`Resampler`]: a stored sound read at a rate, two octaves either
+//!   way, through a stretched windowed sinc.
 
 mod blep;
 mod halfband;
@@ -24,6 +26,7 @@ mod noise;
 mod one_pole;
 mod quantise;
 mod recon;
+mod resample;
 mod smooth;
 mod squares;
 mod svf;
@@ -36,6 +39,7 @@ pub use noise::Noise;
 pub use one_pole::OnePole;
 pub use quantise::Quantiser;
 pub use recon::Reconstruction;
+pub use resample::{MAX_RATE, Resampler};
 pub use smooth::Smoothed;
 pub use squares::{MAX_SQUARES, SquareBank};
 pub use svf::{Svf, SvfOut};
