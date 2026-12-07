@@ -213,6 +213,8 @@ struct Slot {
     pcm: PcmHit,
     /// The fade's gain, 1 until stolen.
     fade: f32,
+    /// Each layer's gain from the hit's accent (1 at full velocity).
+    gains: [f32; LAYERS],
 }
 
 impl Slot {
@@ -226,6 +228,7 @@ impl Slot {
         noise: NoiseHit::IDLE,
         pcm: PcmHit::IDLE,
         fade: 1.0,
+        gains: [1.0; LAYERS],
     };
 
     /// Add this slot's layers for `n` samples to `layers`.
@@ -272,15 +275,15 @@ impl Slot {
                 self.noise.envelope() * nctl.gain[i],
                 self.pcm.envelope() * pctl.gain[i],
             ];
-            for (e, v) in envs.iter_mut().zip(env) {
-                e[i] = e[i].max(v * self.fade);
+            let g = self.gains.map(|g| self.fade * g);
+            for ((e, v), g) in envs.iter_mut().zip(env).zip(g) {
+                e[i] = e[i].max(v * g);
             }
-            layers[0][i] += self.body.tick(ctl, i, strike) * self.fade;
-            layers[1][i] += self.noise.tick(nctl, i, self.pitch, noise_decay) * self.fade;
+            layers[0][i] += self.body.tick(ctl, i, strike) * g[0];
+            layers[1][i] += self.noise.tick(nctl, i, self.pitch, noise_decay) * g[1];
             // A PCM layer strikes only once the ROM is loaded.
             if let Some(rom) = rom {
-                layers[2][i] +=
-                    self.pcm.tick(pctl, &rom.reader, i, self.pitch, pcm_decay) * self.fade;
+                layers[2][i] += self.pcm.tick(pctl, &rom.reader, i, self.pitch, pcm_decay) * g[2];
             }
             if self.state == SlotState::Fading {
                 self.fade -= fade_step;
@@ -343,6 +346,12 @@ pub struct VoiceState {
     pcm_decay: Smoothed,
     /// Drive, tilt and transient.
     chain: Chain,
+    /// Drive and Transient as set: the chain's at full velocity.
+    drive: f32,
+    transient: f32,
+    /// Accent depth, and the last hit's softness (see [`softness`]).
+    accent: f32,
+    soft: f32,
     /// PCM Hit's position and Velocity → PCM (`0..=1`), taken at each
     /// strike.
     pcm_hit: f32,
@@ -430,6 +439,10 @@ impl VoiceState {
                 get(VoiceParam::Transient),
                 sample_rate,
             ),
+            drive: get(VoiceParam::Drive),
+            transient: get(VoiceParam::Transient),
+            accent: get(VoiceParam::Accent),
+            soft: 0.0,
             pcm_hit: get(VoiceParam::PcmHit),
             velocity_pcm: get(VoiceParam::VelocityPcm) / 100.0,
             variant: 0,
@@ -558,11 +571,31 @@ impl VoiceState {
             VoiceParam::PcmDecay => self.pcm_decay.set(value),
             VoiceParam::PcmHit => self.pcm_hit = value,
             VoiceParam::VelocityPcm => self.velocity_pcm = value / 100.0,
-            VoiceParam::Drive => self.chain.set_drive(value),
+            VoiceParam::Drive => {
+                self.drive = value;
+                self.rechain();
+            }
             VoiceParam::Tilt => self.chain.set_tilt(value),
-            VoiceParam::Transient => self.chain.set_transient(value),
+            VoiceParam::Transient => {
+                self.transient = value;
+                self.rechain();
+            }
+            VoiceParam::Accent => self.accent = value,
             p => self.set_layer(p, value),
         }
+    }
+
+    /// The chain's drive and transient: as set, less the last hit's
+    /// softness.
+    fn rechain(&mut self) {
+        self.chain.set_drive(self.drive * (1.0 - self.soft));
+        self.chain
+            .set_transient((self.transient - ACCENT_TRANSIENT * self.soft).max(-1.0));
+    }
+
+    /// The last hit's softness, `0..=1`: 0 for a full-velocity hit.
+    pub fn softness(&self) -> f32 {
+        self.soft
     }
 
     /// The noise's cutoff in octaves: Noise Tune moved by Tune.
@@ -596,6 +629,11 @@ impl VoiceState {
         if self.rom.is_none() {
             self.rom = Rom::ready();
         }
+        // Accent: the chain's drive and transient for this hit (snapped
+        // below if the voice is at rest), its layers' gains at the strike.
+        let soft = softness(velocity, self.accent);
+        self.soft = soft;
+        self.rechain();
         // Struck from rest: what changed while it was quiet applies at
         // once, not as a glide into the hit.
         if !self.active() && self.tail == 0 {
@@ -678,6 +716,7 @@ impl VoiceState {
                 _ => PcmHit::IDLE,
             },
             fade: 1.0,
+            gains: accent_gains(soft),
         };
     }
 
@@ -1003,6 +1042,32 @@ pub fn level_gain(db: f32) -> f32 {
     } else {
         10f32.powf(db / 20.0)
     }
+}
+
+/// Accent (ADR 0001 §8): a hit at full velocity plays as set; a softer
+/// one is quieter by up to this many dB at full Accent depth…
+const ACCENT_LEVEL_DB: f32 = 18.0;
+/// …its noise this much quieter again (less snap)…
+const ACCENT_SNAP_DB: f32 = 12.0;
+/// …its transient this much less, and its drive scaled by
+/// `1 − softness`.
+const ACCENT_TRANSIENT: f32 = 1.0;
+
+/// A hit's softness, `0..=1`: how far below full velocity, scaled by the
+/// voice's Accent depth. 0 plays the hit as set.
+#[must_use]
+pub fn softness(velocity: f32, depth: f32) -> f32 {
+    depth.clamp(0.0, 1.0) * (1.0 - velocity.clamp(0.0, 1.0))
+}
+
+/// The layers' gains at a hit's softness: body, noise, PCM.
+fn accent_gains(soft: f32) -> [f32; LAYERS] {
+    if soft <= 0.0 {
+        return [1.0; LAYERS];
+    }
+    let level = 10f32.powf(-ACCENT_LEVEL_DB * soft / 20.0);
+    let snap = 10f32.powf(-ACCENT_SNAP_DB * soft / 20.0);
+    [level, level * snap, level]
 }
 
 /// Equal-power gains for a pan in `-1..=1`.

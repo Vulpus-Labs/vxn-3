@@ -15,7 +15,8 @@ use vxn3_params::{Param, Voice, VoiceParam};
 
 const SR: f32 = 48_000.0;
 
-/// The snare with only its PCM layer, undegraded, at `settings`.
+/// The snare with only its PCM layer, undegraded, its Accent depth 0 (so
+/// velocity reaches it only through Velocity → PCM), at `settings`.
 fn pcm_only(settings: &[(VoiceParam, f32)]) -> Drums {
     let mut e = Drums::loaded(SR);
     let p = |v| Param::Voice(Voice::Snare, v).index();
@@ -24,6 +25,7 @@ fn pcm_only(settings: &[(VoiceParam, f32)]) -> Drums {
     e.set_param(p(VoiceParam::PcmLevel), 0.0);
     e.set_param(p(VoiceParam::PcmDegrade), 0.0);
     e.set_param(p(VoiceParam::PcmDecay), 5_000.0);
+    e.set_param(p(VoiceParam::Accent), 0.0);
     for &(v, x) in settings {
         e.set_param(p(v), x);
     }

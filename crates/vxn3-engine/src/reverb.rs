@@ -25,6 +25,10 @@ const COMP_ATTACK_MS: f32 = 1.0;
 const COMP_RELEASE_MS: f32 = 80.0;
 const COMP_MAKEUP: f32 = 0.5;
 
+/// The share of the hold a soft hit loses at Accent to Hold 1 and full
+/// softness (ADR 0001 §8): a full-velocity hit holds for the hold as set.
+const ACCENT_HOLD: f32 = 0.5;
+
 /// No pending trigger.
 const NONE: u64 = u64::MAX;
 
@@ -247,6 +251,11 @@ pub struct Reverb {
     /// stays open and the last restarts its hold.
     first: u64,
     last: u64,
+    /// Their holds' scales, from their hits' accents.
+    first_scale: f32,
+    last_scale: f32,
+    /// Accent to Hold.
+    accent_hold: f32,
 }
 
 impl Reverb {
@@ -270,6 +279,9 @@ impl Reverb {
             now: 0,
             first: NONE,
             last: NONE,
+            first_scale: 1.0,
+            last_scale: 1.0,
+            accent_hold: get(Global::AccentHold).clamp(0.0, 1.0),
         }
     }
 
@@ -282,6 +294,7 @@ impl Reverb {
             Global::GateRelease => self.gate.set_release(value, self.sample_rate),
             Global::GateComp => self.comp.amount = value.clamp(0.0, 1.0),
             Global::ReturnLevel => self.level.set(crate::level_gain(value)),
+            Global::AccentHold => self.accent_hold = value.clamp(0.0, 1.0),
             _ => {}
         }
     }
@@ -307,20 +320,25 @@ impl Reverb {
         }
     }
 
-    /// The hold in samples.
+    /// The hold in samples, scaled.
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-    fn hold_samples(&self) -> u32 {
-        (self.hold_ms() * 0.001 * self.sample_rate).round() as u32
+    fn hold_samples(&self, scale: f32) -> u32 {
+        (self.hold_ms() * scale * 0.001 * self.sample_rate).round() as u32
     }
 
-    /// A sending voice was hit: the gate opens `delay` samples from the
-    /// next sample rendered, when its sound arrives.
-    pub fn trigger(&mut self, delay: u32) {
+    /// A sending voice was hit, its softness `soft` (0 at full
+    /// velocity): the gate opens `delay` samples from the next sample
+    /// rendered, when its sound arrives, and holds the shorter the
+    /// softer the hit, by Accent to Hold.
+    pub fn trigger(&mut self, delay: u32, soft: f32) {
         let at = self.now + u64::from(delay);
+        let scale = 1.0 - ACCENT_HOLD * self.accent_hold * soft.clamp(0.0, 1.0);
         if self.first == NONE {
             self.first = at;
+            self.first_scale = scale;
         }
         self.last = at;
+        self.last_scale = scale;
     }
 
     /// The gate's gain at the last sample rendered, for tests and the
@@ -333,16 +351,15 @@ impl Reverb {
     /// The return of `send` added to `left` and `right`. While the gate
     /// is closed nothing runs, and nothing passes.
     pub fn render(&mut self, send: &[f32], left: &mut [f32], right: &mut [f32]) {
-        let hold = self.hold_samples();
         for ((&x, l), r) in send.iter().zip(left.iter_mut()).zip(right.iter_mut()) {
             let now = self.now;
             self.now += 1;
             if now == self.first {
-                self.gate.trigger(hold);
+                self.gate.trigger(self.hold_samples(self.first_scale));
                 if self.first == self.last {
                     (self.first, self.last) = (NONE, NONE);
                 } else {
-                    self.first = self.last;
+                    (self.first, self.first_scale) = (self.last, self.last_scale);
                 }
             }
             if self.gate.phase == Phase::Closed {

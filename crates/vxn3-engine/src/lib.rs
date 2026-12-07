@@ -134,7 +134,7 @@ impl Drums {
         v.hit(velocity);
         // A voice that sends keys the gate, which opens with its sound.
         if v.sends() {
-            self.reverb.trigger(LATENCY);
+            self.reverb.trigger(LATENCY, v.softness());
         }
     }
 
