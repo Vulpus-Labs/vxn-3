@@ -1,7 +1,7 @@
 ---
 id: E001
 title: "Scaffold: workspace, parameter table, engine skeleton, plugin"
-status: open
+status: closed
 created: 2026-12-07
 ---
 
@@ -20,3 +20,7 @@ Decisions: ADR 0001 §1, §2, §10.
 | 0003 | Engine skeleton: note map, voices, slots |
 | 0004 | Measure the degradation stage before building it |
 | 0029 | vxn3-dsp: the kernels the engine builds on |
+
+## Close-out (2026-12-07)
+
+Every ticket closed: 0001, 0002, 0003, 0004, 0029. What each built and measured is in its close-out; the decisions as built are in ADR 0001.

@@ -1,7 +1,7 @@
 ---
 id: E003
 title: "Degradation: the modelled DAC, per layer"
-status: open
+status: closed
 created: 2026-12-07
 ---
 
@@ -19,3 +19,7 @@ Decisions: ADR 0001 §5.
 | 0013 | Degradation: input filter, quantiser, reconstruction |
 | 0014 | Degradation: the voice clock tracks tune; per-layer switches |
 | 0015 | The Era macro |
+
+## Close-out (2026-12-07)
+
+Every ticket closed: 0012, 0013, 0014, 0015. What each built and measured is in its close-out; the decisions as built are in ADR 0001.
