@@ -19,7 +19,7 @@ use crate::rom::{ROM_RATE, Rom, VARIANTS};
 use vxn3_dsp::{
     Hold, MAX_SQUARES, OnePole, Quantiser, Reconstruction, Smoothed, SquareBank, StepTable, Svf,
 };
-use vxn3_params::{Param, Voice, VoiceParam};
+use vxn3_params::{Global, Param, Voice, VoiceParam};
 
 /// Slots per voice: two sounding, one for the hit that steals.
 pub const SLOTS: usize = 3;
@@ -105,6 +105,8 @@ struct DacSettings {
     poles: usize,
     tracks: bool,
     cutoff: f32,
+    /// The Era macro, `0..=1`.
+    era: f32,
 }
 
 impl DacSettings {
@@ -133,6 +135,28 @@ fn quantiser(bits: f32, law: f32) -> Quantiser {
         Quantiser::OFF
     } else {
         Quantiser::new(4 + i, law >= 0.5)
+    }
+}
+
+/// Era at 1 (ADR 0001 §5; a first path, to be set by ear): the clock
+/// two octaves down, six bits fewer, the reconstruction one 2-pole step
+/// gentler (never below 2 poles, and an absent filter stays absent).
+const ERA_OCTAVES: f32 = 2.0;
+const ERA_BITS: f32 = 6.0;
+
+/// Era's offsets to a layer's Bits position: `era` in `0..=1`; Off (13)
+/// counts as 17 bits, so Era reaches it too.
+fn era_bits(bits: f32, era: f32) -> f32 {
+    bits.round().min(13.0) - ERA_BITS * era
+}
+
+/// Era's offset to the reconstruction's poles.
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+fn era_poles(poles: usize, era: f32) -> usize {
+    if poles == 0 {
+        0
+    } else {
+        poles.saturating_sub(2 * era.round() as usize).max(2)
     }
 }
 
@@ -361,6 +385,7 @@ impl VoiceState {
             poles: poles(get(VoiceParam::Recon)),
             tracks: get(VoiceParam::ReconTracks) >= 0.5,
             cutoff: get(VoiceParam::ReconCutoff),
+            era: values[Param::Global(Global::Era).index().0 as usize].clamp(0.0, 1.0),
         };
         let smooth = |v| Smoothed::new(v, SMOOTH_MS, sample_rate);
         let tunes = (get(VoiceParam::Tune), get(VoiceParam::BodyTune));
@@ -432,18 +457,31 @@ impl VoiceState {
     fn retune(&mut self) {
         let sr = self.sample_rate;
         // The clock tracks the voice's Tune (not a layer's own tune).
-        let ratio = (self.tunes.0 * self.dac.track / 12.0).exp2();
-        self.dac.running = self.dac.clock * ratio * self.clock_scale;
+        let octaves = self.tunes.0 * self.dac.track / 12.0 - ERA_OCTAVES * self.dac.era;
+        self.dac.running = self.dac.clock * octaves.exp2() * self.clock_scale;
         self.hold.set_clock(self.dac.running, sr);
         for (f, &amount) in self.prefilters.iter_mut().zip(&self.dac.prefilter) {
             if amount > 0.0 {
                 f.set(self.dac.prefilter_cutoff(amount), sr);
             }
         }
-        self.recon.set(self.dac.poles, self.dac.recon_cutoff(), sr);
-        for (l, q) in self.quantisers.iter_mut().enumerate() {
-            *q = quantiser(self.dac.bits[l], self.dac.laws[l]);
+        let poles = era_poles(self.dac.poles, self.dac.era);
+        self.recon.set(poles, self.dac.recon_cutoff(), sr);
+        for l in 0..LAYERS {
+            self.requantise(l);
         }
+    }
+
+    /// A layer's quantiser from its Bits, Law and Era.
+    fn requantise(&mut self, l: usize) {
+        let bits = era_bits(self.dac.bits[l], self.dac.era);
+        self.quantisers[l] = quantiser(bits, self.dac.laws[l]);
+    }
+
+    /// The Era macro changed: `era` in `0..=1`.
+    pub fn set_era(&mut self, era: f32) {
+        self.dac.era = era.clamp(0.0, 1.0);
+        self.retune();
     }
 
     /// A parameter of this voice's changed.
@@ -532,10 +570,10 @@ impl VoiceState {
             self.retune();
         } else if let Some(l) = find(&BITS) {
             self.dac.bits[l] = value;
-            self.quantisers[l] = quantiser(value, self.dac.laws[l]);
+            self.requantise(l);
         } else if let Some(l) = find(&LAW) {
             self.dac.laws[l] = value;
-            self.quantisers[l] = quantiser(self.dac.bits[l], value);
+            self.requantise(l);
         } else if let Some(l) = find(&ENV_AT) {
             self.dac.env_first[l] = value >= 0.5;
         }
@@ -967,6 +1005,25 @@ mod tests {
         assert!((v.dac.recon_cutoff() - 7_000.0).abs() < 0.01);
         v.set(VoiceParam::Clock, 8_000.0);
         assert!((v.dac.recon_cutoff() - 7_000.0).abs() < 0.01);
+    }
+
+    #[test]
+    #[allow(clippy::float_cmp)] // whole numbers, exact
+    fn era_offsets_the_settings_as_set() {
+        // At 0, nothing moves; at 1, six bits fewer, Off included.
+        assert_eq!(era_bits(8.0, 0.0), 8.0);
+        assert_eq!(era_bits(8.0, 1.0), 2.0);
+        assert_eq!(era_bits(13.0, 1.0), 7.0);
+        assert_eq!(quantiser(era_bits(13.0, 0.0), 0.0), Quantiser::OFF);
+        // The reconstruction one step gentler, never below 2 poles, and
+        // absent stays absent.
+        assert_eq!([0, 2, 4, 6].map(|p| era_poles(p, 0.0)), [0, 2, 4, 6]);
+        assert_eq!([0, 2, 4, 6].map(|p| era_poles(p, 1.0)), [0, 2, 2, 4]);
+        // The clock two octaves down.
+        let mut v = voice();
+        v.set(VoiceParam::Clock, 20_000.0);
+        v.set_era(1.0);
+        assert!((v.dac.running - 5_000.0).abs() < 0.01);
     }
 
     #[test]

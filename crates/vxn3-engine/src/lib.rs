@@ -135,6 +135,11 @@ impl Engine for Drums {
         self.values[p.index().0 as usize] = value;
         match p {
             Param::Global(Global::Master) => self.master.set(master_gain(value)),
+            Param::Global(Global::Era) => {
+                for v in &mut self.voices {
+                    v.set_era(value);
+                }
+            }
             Param::Voice(_, VoiceParam::Note) => self.notes.rebuild(&self.values),
             Param::Voice(v, vp) => self.voices[v.position()].set(vp, value),
             Param::Global(_) => {}

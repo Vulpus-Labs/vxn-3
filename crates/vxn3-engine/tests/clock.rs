@@ -1,6 +1,6 @@
 //! The voice's DAC (0014): its clock tracks Tune by Clock Track, and
 //! the envelope's position against the quantiser sets how the tail's
-//! noise behaves.
+//! noise behaves; Era (0015) moves clock and bits together.
 
 #![allow(
     clippy::cast_possible_truncation,
@@ -11,14 +11,20 @@
 
 use silkscreen_bridge::{Engine, NoteEvent};
 use vxn3_engine::Drums;
-use vxn3_params::{Param, Voice, VoiceParam};
+use vxn3_params::{Global, Param, Voice, VoiceParam};
 
 const SR: f32 = 48_000.0;
 
 /// The kick's body alone, a steady 50 Hz sine (no bend, a long decay),
 /// degraded at `settings`.
 fn kick(settings: &[(VoiceParam, f32)]) -> Vec<f32> {
+    kick_at_era(0.0, settings)
+}
+
+/// [`kick`] with the Era macro at `era`.
+fn kick_at_era(era: f32, settings: &[(VoiceParam, f32)]) -> Vec<f32> {
     let mut e = Drums::new(SR);
+    e.set_param(Param::Global(Global::Era).index(), era);
     let p = |v| Param::Voice(Voice::Kick, v).index();
     for (q, x) in [
         (VoiceParam::NoiseLevel, -60.0),
@@ -133,4 +139,38 @@ fn the_envelopes_position_sets_the_tails_noise() {
         println!("{name}: SNR {a:.1} dB at 25 ms, {b:.1} dB at 275 ms (−55 dB)");
     }
     assert!(late[0] > late[1] + 20.0, "{late:?}");
+}
+
+#[test]
+fn era_moves_the_clock_and_the_bits_from_where_they_are_set() {
+    let base = [
+        (VoiceParam::Clock, 16_000.0),
+        (VoiceParam::BodyBits, 8.0), // 12 bits
+        (VoiceParam::BodyDecay, 5_000.0),
+    ];
+    let unquantised = [
+        (VoiceParam::Clock, 16_000.0),
+        (VoiceParam::BodyBits, 13.0),
+        (VoiceParam::BodyDecay, 5_000.0),
+    ];
+    for (era, clock) in [(0.0, 16_000.0), (0.5, 8_000.0), (1.0, 4_000.0)] {
+        let x = kick_at_era(era, &base);
+        let seg = &x[4_800..];
+        let fund = level(seg, 50.0);
+        let image = db(level(seg, clock - 50.0) / fund);
+        // The quantising noise: against the same Era unquantised.
+        let clean = kick_at_era(era, &unquantised);
+        let e: f32 = x[4_800..]
+            .iter()
+            .zip(&clean[4_800..])
+            .map(|(a, b)| (a - b) * (a - b))
+            .sum();
+        let s: f32 = clean[4_800..].iter().map(|v| v * v).sum();
+        let snr = 10.0 * (s / e).log10();
+        println!("era {era}: image at {clock:.0} Hz less the tone {image:.1} dB; SNR {snr:.1} dB");
+        assert!(image > -60.0, "{era}: {image}");
+        let bits = 12.0 - 6.0 * era;
+        // About 6 dB a bit.
+        assert!((snr - 6.02 * bits).abs() < 8.0, "{era}: {snr}");
+    }
 }
