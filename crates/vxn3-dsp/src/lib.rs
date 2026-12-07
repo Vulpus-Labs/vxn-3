@@ -18,12 +18,17 @@
 //!   [`StepTable`]'s windowed-sinc step.
 //! - [`Resampler`]: a stored sound read at a rate, two octaves either
 //!   way, through a stretched windowed sinc.
+//! - [`Delay`] and [`Allpass`]: fixed lines, read inside and between
+//!   samples.
+//! - [`Plate`]: a Dattorro-style figure-eight plate reverb.
 
 mod blep;
+mod delay;
 mod halfband;
 mod hold;
 mod noise;
 mod one_pole;
+mod plate;
 mod quantise;
 mod recon;
 mod resample;
@@ -33,10 +38,12 @@ mod svf;
 mod triangle;
 
 pub use blep::{blamp, blep};
+pub use delay::{Allpass, Delay};
 pub use halfband::{HalfBand, HalfBandDown, HalfBandUp};
 pub use hold::{Hold, StepTable};
 pub use noise::Noise;
 pub use one_pole::OnePole;
+pub use plate::Plate;
 pub use quantise::Quantiser;
 pub use recon::Reconstruction;
 pub use resample::{FAST_RATE, MAX_RATE, Resampler};

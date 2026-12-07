@@ -17,7 +17,7 @@ const SR: f32 = 48_000.0;
 #[test]
 #[ignore = "a measurement: run in release"]
 fn a_kit_playing() {
-    let all = measure(&[]);
+    let all = measure(&[], 0.0);
     println!(
         "14 voices, every layer degraded, chain on: {:.0} ns a sample, {:.1} % of one core at 48 kHz",
         all,
@@ -49,16 +49,22 @@ fn a_kit_playing() {
             &[(VoiceParam::Send, 0.0)][..],
         ),
     ] {
-        let t = measure(off);
+        let t = measure(off, 0.0);
         println!("  {label}: {t:.0} ns ({:+.0})", t - all);
     }
+    let t = measure(&[], 1.0);
+    println!("  the plate: {t:.0} ns ({:+.0})", t - all);
 }
 
 /// ns a sample for the kit, with `changes` over the worst case.
-fn measure(changes: &[(VoiceParam, f32)]) -> f64 {
+fn measure(changes: &[(VoiceParam, f32)], mode: f32) -> f64 {
     let mut e = Drums::loaded(SR);
     // The reverb always open, at its densest.
-    for (g, x) in [(Global::GateHold, 2_000.0), (Global::ReverbDensity, 1.0)] {
+    for (g, x) in [
+        (Global::GateHold, 2_000.0),
+        (Global::ReverbDensity, 1.0),
+        (Global::ReverbMode, mode),
+    ] {
         e.set_param(Param::Global(g).index(), x);
     }
     for v in Voice::ALL {

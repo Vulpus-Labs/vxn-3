@@ -6,6 +6,8 @@
 //! odd the right. No feedback: what it returns ends with the last tap,
 //! and the same input returns the same output, every time.
 
+use vxn3_dsp::Allpass;
+
 /// Taps at most, and at Density 0.
 pub const MAX_TAPS: usize = 64;
 const MIN_TAPS: usize = 12;
@@ -24,40 +26,6 @@ const RISE_FLOOR: f32 = 0.1;
 /// The taps' jitter's seed: fixed, so the program is the same in every
 /// instance and every run.
 const SEED: u32 = 0x6A7E_D00D;
-
-/// A Schroeder all-pass of a fixed length.
-#[derive(Clone, Debug)]
-struct Allpass {
-    buf: Vec<f32>,
-    at: usize,
-}
-
-impl Allpass {
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-    fn new(ms: f32, sample_rate: f32) -> Self {
-        Self {
-            buf: vec![0.0; ((ms * 0.001 * sample_rate).round() as usize).max(1)],
-            at: 0,
-        }
-    }
-
-    #[inline]
-    fn tick(&mut self, x: f32, g: f32) -> f32 {
-        let d = self.buf[self.at];
-        let v = x + g * d;
-        self.buf[self.at] = v;
-        self.at += 1;
-        if self.at == self.buf.len() {
-            self.at = 0;
-        }
-        d - g * v
-    }
-
-    fn clear(&mut self) {
-        self.buf.fill(0.0);
-        self.at = 0;
-    }
-}
 
 /// The program's shape.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -103,7 +71,8 @@ impl NonLinear {
             (state >> 8) as f32 / (1u32 << 24) as f32
         });
         Self {
-            diffusers: DIFFUSERS_MS.map(|ms| Allpass::new(ms, sample_rate)),
+            diffusers: DIFFUSERS_MS
+                .map(|ms| Allpass::new(((ms * 0.001 * sample_rate).round() as usize).max(1))),
             diffusion: DIFFUSION.0,
             line: vec![0.0; len],
             mask: len - 1,

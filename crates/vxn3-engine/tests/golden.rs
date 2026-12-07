@@ -1,6 +1,6 @@
 //! Each sounding voice with its defaults, dry (the reverb's return
 //! off), and the snare and clap wet, through the non-linear reverb in
-//! each shape, bit for bit, against
+//! each shape and the plate, bit for bit, against
 //! `tests/golden/<voice>.f32` (`VXN3_BLESS=1` rewrites them; listen to
 //! what changed before you do). The engine uses the platform's `sin`,
 //! `cos` and `exp2`, so the golden files are ARM64 macOS's, where they
@@ -14,9 +14,14 @@ fn check(name: &str, key: u8) {
     render(name, key, &[(Global::ReturnLevel, -60.0)]);
 }
 
-/// The reverb's return on, the envelope in `shape`.
+/// The reverb's return on, the envelope in `shape`; a shape of 2 is
+/// the plate.
 fn wet(name: &str, key: u8, shape: f32) {
-    render(name, key, &[(Global::ReverbShape, shape)]);
+    if shape > 1.0 {
+        render(name, key, &[(Global::ReverbMode, 1.0)]);
+    } else {
+        render(name, key, &[(Global::ReverbShape, shape)]);
+    }
 }
 
 fn render(name: &str, key: u8, globals: &[(Global, f32)]) {
@@ -99,4 +104,5 @@ golden_wet! {
     snare_flat: "snare_flat" at 38, 0.0,
     snare_rising: "snare_rising" at 38, 1.0,
     clap_flat: "clap_flat" at 39, 0.0,
+    snare_plate: "snare_plate" at 38, 2.0,
 }

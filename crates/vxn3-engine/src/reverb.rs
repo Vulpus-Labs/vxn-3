@@ -2,12 +2,12 @@
 //! mono bus, a reverb, a pre-gate compressor and the gate, keyed by the
 //! hits of the voices that send, so the user routes nothing.
 //!
-//! The reverb is the non-linear program ([`NonLinear`]); the plate mode
-//! comes with 0018, the return's filters, width and degradation with
-//! 0019.
+//! Two programs: non-linear ([`NonLinear`], the default) and the plate
+//! ([`Plate`]), gated alike. The return's filters, width and degradation
+//! come with 0019.
 
 use crate::nonlinear::{MAX_SPAN_MS, NonLinear, Shape};
-use vxn3_dsp::Smoothed;
+use vxn3_dsp::{Plate, Smoothed};
 use vxn3_params::{Global, Param};
 
 /// Beats per Gate Division step: 1/32 … 1/1, triplets at a third and
@@ -29,6 +29,13 @@ const COMP_MAKEUP: f32 = 0.5;
 /// The share of the hold a soft hit loses at Accent to Hold 1 and full
 /// softness (ADR 0001 §8): a full-velocity hit holds for the hold as set.
 const ACCENT_HOLD: f32 = 0.5;
+
+/// A Reverb Mode change while the gate is open crossfades the programs
+/// over this long.
+const CROSSFADE_MS: f32 = 20.0;
+
+/// The plate's decay across Reverb Density.
+const PLATE_DECAY: (f32, f32) = (0.5, 0.9);
 
 /// No pending trigger.
 const NONE: u64 = u64::MAX;
@@ -159,7 +166,14 @@ pub struct Reverb {
     gate: Gate,
     comp: Compressor,
     program: NonLinear,
-    /// Its settings, taken when the gate opens from closed.
+    plate: Plate,
+    /// The program playing; while `crossfade` is above 0, the other one
+    /// fades out from that gain.
+    plate_on: bool,
+    crossfade: f32,
+    crossfade_step: f32,
+    /// The non-linear program's settings, taken when the gate opens from
+    /// closed.
     shape: Shape,
     density: f32,
     release_ms: f32,
@@ -192,6 +206,10 @@ impl Reverb {
             gate: Gate::new(get(Global::GateRelease), sample_rate),
             comp: Compressor::new(get(Global::GateComp), sample_rate),
             program: NonLinear::new(sample_rate),
+            plate: Plate::new(plate_decay(get(Global::ReverbDensity)), sample_rate),
+            plate_on: get(Global::ReverbMode) >= 0.5,
+            crossfade: 0.0,
+            crossfade_step: 1.0 / (CROSSFADE_MS * 0.001 * sample_rate),
             shape: shape(get(Global::ReverbShape)),
             density: get(Global::ReverbDensity),
             release_ms: get(Global::GateRelease),
@@ -224,7 +242,11 @@ impl Reverb {
                 self.gate.set_release(value, self.sample_rate);
             }
             Global::ReverbShape => self.shape = shape(value),
-            Global::ReverbDensity => self.density = value,
+            Global::ReverbDensity => {
+                self.density = value;
+                self.plate.set_decay(plate_decay(value));
+            }
+            Global::ReverbMode => self.set_mode(value >= 0.5),
             Global::GateComp => self.comp.amount = value.clamp(0.0, 1.0),
             Global::ReturnLevel => self.level.set(crate::level_gain(value)),
             Global::AccentHold => self.accent_hold = value.clamp(0.0, 1.0),
@@ -305,13 +327,12 @@ impl Reverb {
                 self.level.snap(self.level.target());
                 continue;
             }
-            let (wl, wr) = self.program.tick(x);
+            let (wl, wr) = self.wet(x);
             let g = self.comp.gain(wl.abs().max(wr.abs())) * self.gate.tick() * self.level.tick();
             *l += wl * g;
             *r += wr * g;
             if self.gate.phase == Phase::Closed {
-                self.program.clear();
-                self.comp.reset();
+                self.silence();
             }
         }
     }
@@ -320,14 +341,68 @@ impl Reverb {
     pub fn reset(&mut self) {
         self.gate.phase = Phase::Closed;
         self.gate.gain = 0.0;
-        self.program.clear();
-        self.comp.reset();
+        self.silence();
         self.first = NONE;
         self.last = NONE;
     }
 }
 
 impl Reverb {
+    /// Reverb Mode: the plate or not. With the gate closed both programs
+    /// are silent, so it's at once; open, a crossfade. A change back
+    /// mid-crossfade turns it round from where it is.
+    fn set_mode(&mut self, plate: bool) {
+        if plate == self.plate_on {
+            return;
+        }
+        self.plate_on = plate;
+        self.crossfade = if self.gate.phase == Phase::Closed {
+            0.0
+        } else {
+            1.0 - self.crossfade
+        };
+    }
+
+    /// The playing program's output for `x`, and while crossfading the
+    /// other's, faded out. The faded one is cleared when it's out, so it
+    /// starts again from silence.
+    #[inline]
+    fn wet(&mut self, x: f32) -> (f32, f32) {
+        let on = if self.plate_on {
+            self.plate.tick(x)
+        } else {
+            self.program.tick(x)
+        };
+        if self.crossfade <= 0.0 {
+            return on;
+        }
+        let off = if self.plate_on {
+            self.program.tick(x)
+        } else {
+            self.plate.tick(x)
+        };
+        let out = self.crossfade;
+        self.crossfade -= self.crossfade_step;
+        if self.crossfade <= 0.0 {
+            self.crossfade = 0.0;
+            if self.plate_on {
+                self.program.clear();
+            } else {
+                self.plate.clear();
+            }
+        }
+        let inn = 1.0 - out;
+        (on.0 * inn + off.0 * out, on.1 * inn + off.1 * out)
+    }
+
+    /// Both programs and the compressor silent, the crossfade over.
+    fn silence(&mut self) {
+        self.program.clear();
+        self.plate.clear();
+        self.crossfade = 0.0;
+        self.comp.reset();
+    }
+
     /// The program's taps over `hold` samples and the release.
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     fn retap(&mut self, hold: u32) {
@@ -336,6 +411,11 @@ impl Reverb {
         let span = (hold as usize + release).min(longest);
         self.program.retap(span, self.density, self.shape);
     }
+}
+
+/// The plate's decay at Reverb Density `density`.
+fn plate_decay(density: f32) -> f32 {
+    PLATE_DECAY.0 + (PLATE_DECAY.1 - PLATE_DECAY.0) * density.clamp(0.0, 1.0)
 }
 
 /// Reverb Envelope's shape from its value.
