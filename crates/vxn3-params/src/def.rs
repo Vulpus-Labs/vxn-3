@@ -312,8 +312,6 @@ pub const VOICE: &[Param] = &[
     Param::new("character", "Character", 77, bip(1.0)),
     // the tape echo's send (ADR 0003), after the voice's level
     Param::new("echo_send", "Echo Send", 78, lin(0.0, 1.0, 0.0)),
-    // the kit's: the PCM layer steps through its variants at Variation 0
-    Param::new("pcm_round_robin", "PCM Round Robin", 79, toggle(false)).kit(),
 ];
 
 /// Divisions for a tempo-synced gate hold or echo: triplet, straight and
@@ -880,7 +878,6 @@ pub const KITS: &[Kit] = &[
         year: "1982",
         all: &[
             ("velocity_pcm", 100.0),
-            ("pcm_round_robin", 1.0),
             ALL_THROUGH[0],
             ALL_THROUGH[1],
             ALL_THROUGH[2],
@@ -996,7 +993,6 @@ pub const KITS: &[Kit] = &[
         year: "1987",
         all: &[
             ("velocity_pcm", 100.0),
-            ("pcm_round_robin", 1.0),
             ALL_THROUGH[0],
             ALL_THROUGH[1],
             ALL_THROUGH[2],
@@ -1105,7 +1101,6 @@ pub const KITS: &[Kit] = &[
         year: "1988",
         all: &[
             ("velocity_pcm", 60.0),
-            ("pcm_round_robin", 1.0),
             ALL_THROUGH[0],
             ALL_THROUGH[1],
             ALL_THROUGH[2],

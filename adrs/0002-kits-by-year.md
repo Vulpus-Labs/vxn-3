@@ -71,9 +71,10 @@ call (0040).
 0030, then unheard: Velocity → PCM went to the kits (§5) and no kit set
 it, and the variants played only above Variation 0. The user
 (2026-12-08) took them back: the ROM kits set Velocity → PCM (1982 and
-1987 100 %, 1988 60 %) and PCM Round Robin on, so repeated hits on
-their ROM layer step through its variants; 1980 has no ROM layer and
-1984 stays a fixed-velocity ROM machine. Sensitivity (the voice's
+1987 100 %, 1988 60 %); 1980 has no ROM layer and 1984 stays a
+fixed-velocity ROM machine. The variants stay Variation's: at VARY 0
+every hit is the same (ADR 0001 §8; a kit round-robin switch came and
+went the same day). Sensitivity (the voice's
 Accent, ADR 0001 §8) scales the spread, and itself moves a softer hit's
 strike. Balance's tilt was measured again (§4): the ROM kits' snare,
 crash and ride moved by up to 1.5 dB.

@@ -35,3 +35,9 @@ overwriting it, so round-robin is the kit's own switch and Variation
 still adds on top. The key stays `accent` (id and ledger unchanged);
 only the names moved. At full Sensitivity the PCM layer's soft hit is
 3 dB darker (`tests/accent.rs`). ADR 0001 §8, ADR 0002 §1.
+
+Then (the user, 2026-12-08): "Round-robin needs to be controlled by
+VARY, i.e. no variation if VARY = 0." PCM Round Robin is retired (id 79
+stays in the ledger, never reissued; it was kit-only, so no host saw
+it): the variants follow Variation alone, as 0030 built them. Balance
+re-measured on variant 0.
