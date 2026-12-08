@@ -1,0 +1,269 @@
+//! Ticket 0035: which controls are heard (ADR 0002 §5).
+//!
+//! Each voice alone, struck at velocity 0.8, its first 500 ms at 48 kHz,
+//! the bus and reverb out. Each parameter is set to each of its extremes
+//! (a stepped one to every position, a toggle to both) against the
+//! voice as voiced, and the change scored:
+//!
+//! - the render is cut into 20 ms frames, and each frame into
+//!   third-octave bands (two-pole band-passes, 31.5 Hz to 16 kHz);
+//! - a frame's score is the mean of its bands' level differences in dB,
+//!   each band weighted by its share of the two renders' power there,
+//!   a band floored 60 dB under the frame's loudest;
+//! - the change's score is its loudest frames' worst: over frames within
+//!   40 dB of the reference's loudest, on the worse of the two channels.
+//!
+//! A level change of `g` dB scores `g`; a change nobody hears scores
+//! near 0. Each parameter is scored in two contexts: as voiced, and
+//! "through": every layer through the DAC and Tune at −5, where the
+//! DAC's controls act. Globals are scored on a short pattern (kick,
+//! snare with a send, hat) with the bus and reverb in.
+//!
+//! `cargo run --release -p audibility-measure > scratch/audibility/RESULTS.md`
+
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    clippy::cast_sign_loss
+)] // measuring code
+
+use silkscreen_bridge::Engine;
+use vxn3_dsp::Svf;
+use vxn3_engine::Drums;
+use vxn3_params::def::{self, Kind};
+use vxn3_params::{Global, Param, Voice, VoiceParam};
+
+const SR: f32 = 48_000.0;
+const LEN: usize = 24_000;
+const FRAME: usize = 960;
+const VELOCITY: f32 = 0.8;
+
+/// Parameters that route or vary rather than shape a hit: not scored.
+const UNSCORED: [VoiceParam; 6] = [
+    VoiceParam::Note,
+    VoiceParam::Choke,
+    VoiceParam::Mute,
+    VoiceParam::Solo,
+    VoiceParam::Variation,
+    VoiceParam::Send,
+];
+
+/// Third-octave band centres, 31.5 Hz to 16 kHz.
+fn centres() -> Vec<f32> {
+    (0..28).map(|i| 31.5 * 2f32.powf(i as f32 / 3.0)).collect()
+}
+
+/// Each frame's band powers.
+fn bands(x: &[f32]) -> Vec<Vec<f64>> {
+    let cs = centres();
+    let mut out = vec![vec![0.0; cs.len()]; x.len() / FRAME];
+    for (b, &c) in cs.iter().enumerate() {
+        let mut f = Svf::new(c, 4.32, SR);
+        for (i, &v) in x.iter().enumerate() {
+            let y = f.tick(v).band;
+            if let Some(frame) = out.get_mut(i / FRAME) {
+                frame[b] += f64::from(y * y);
+            }
+        }
+    }
+    out
+}
+
+/// The score of `test` against `reference`, in dB.
+fn score(reference: &[Vec<f64>], test: &[Vec<f64>]) -> f64 {
+    let total = |f: &Vec<f64>| f.iter().sum::<f64>();
+    let loudest = reference.iter().map(total).fold(0.0, f64::max);
+    let mut worst = 0.0f64;
+    for (r, t) in reference.iter().zip(test) {
+        if total(r).max(total(t)) < loudest * 1e-4 {
+            continue;
+        }
+        let peak = r.iter().chain(t).copied().fold(0.0, f64::max);
+        let floor = peak * 1e-6;
+        let sum: f64 = r
+            .iter()
+            .zip(t)
+            .map(|(a, b)| a.max(floor) + b.max(floor))
+            .sum();
+        let d: f64 = r
+            .iter()
+            .zip(t)
+            .map(|(a, b)| {
+                let (a, b) = (a.max(floor), b.max(floor));
+                (a + b) / sum * (10.0 * (b / a).log10()).abs()
+            })
+            .sum();
+        worst = worst.max(d);
+    }
+    worst
+}
+
+/// The values a parameter is scored at: its extremes, or every position.
+fn values(kind: Kind) -> Vec<f32> {
+    match kind {
+        Kind::Linear { min, max, .. } | Kind::Exp { min, max, .. } => vec![min, max],
+        Kind::Bipolar { max } => vec![-max, max],
+        Kind::Stepped { labels, .. } => (0..labels.len()).map(|i| i as f32).collect(),
+        Kind::Toggle { .. } => vec![0.0, 1.0],
+    }
+}
+
+/// An engine as voiced, the bus and reverb out, with `setup` applied.
+fn engine(setup: &[(Param, f32)]) -> Drums {
+    let mut e = Drums::loaded(SR);
+    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
+    e.set_param(Param::Global(Global::ReturnLevel).index(), -120.0);
+    for &(p, x) in setup {
+        e.set_param(p.index(), x);
+    }
+    e
+}
+
+/// `hits` (sample, voice) rendered for `LEN` samples: left, right.
+fn render(mut e: Drums, hits: &[(usize, Voice)]) -> [Vec<f32>; 2] {
+    let (mut l, mut r) = (vec![0.0f32; LEN], vec![0.0f32; LEN]);
+    let block = 64;
+    for (k, (a, b)) in l.chunks_mut(block).zip(r.chunks_mut(block)).enumerate() {
+        for &(at, v) in hits {
+            if at / block == k {
+                e.hit(v, VELOCITY);
+            }
+        }
+        e.process(&mut [a, b]);
+    }
+    [l, r]
+}
+
+/// Each channel's frames' band powers.
+fn stereo(x: &[Vec<f32>; 2]) -> [Vec<Vec<f64>>; 2] {
+    [bands(&x[0]), bands(&x[1])]
+}
+
+/// The worse channel's score.
+fn score2(reference: &[Vec<Vec<f64>>; 2], test: &[Vec<Vec<f64>>; 2]) -> f64 {
+    score(&reference[0], &test[0]).max(score(&reference[1], &test[1]))
+}
+
+/// The context's setup for `voice`.
+fn context(voice: Voice, through: bool) -> Vec<(Param, f32)> {
+    if !through {
+        return Vec::new();
+    }
+    [
+        (VoiceParam::BodyDegrade, 1.0),
+        (VoiceParam::NoiseDegrade, 1.0),
+        (VoiceParam::PcmDegrade, 1.0),
+        (VoiceParam::Tune, -5.0),
+    ]
+    .iter()
+    .map(|&(p, x)| (Param::Voice(voice, p), x))
+    .collect()
+}
+
+/// The worst score of `param` over its values, on `hits`, from `base`.
+fn sweep(base: &[(Param, f32)], param: Param, kind: Kind, hits: &[(usize, Voice)]) -> (f64, f32) {
+    let reference = engine(base);
+    let default = reference.value(param);
+    let r = stereo(&render(reference, hits));
+    let mut worst = (0.0, default);
+    for x in values(kind) {
+        if (x - default).abs() < 1e-6 {
+            continue;
+        }
+        let mut setup = base.to_vec();
+        setup.push((param, x));
+        let s = score2(&r, &stereo(&render(engine(&setup), hits)));
+        if s > worst.0 {
+            worst = (s, x);
+        }
+    }
+    worst
+}
+
+/// The DAC's and the snare macros' globals, scored per voice.
+const VOICE_GLOBALS: [Global; 7] = [
+    Global::DacLaw,
+    Global::DacRecon,
+    Global::DacEnvelope,
+    Global::DacInput,
+    Global::Weight,
+    Global::Crack,
+    Global::Size,
+];
+
+fn main() {
+    let voices = Voice::ALL;
+    println!("# Ticket 0035: audibility\n");
+    println!("Generated by `cargo run --release -p audibility-measure`; method in `src/main.rs`.");
+    println!(
+        "Each cell: the worst score over the parameter's values, in dB, as voiced / through the DAC at Tune −5.\n"
+    );
+    print!("| Parameter |");
+    for v in voices {
+        print!(" {} |", def::VOICES[v.position()].name);
+    }
+    print!("\n|---|");
+    for _ in voices {
+        print!("---:|");
+    }
+    println!();
+    let mut rows: Vec<(String, Param, Kind, bool)> = Vec::new();
+    for p in VoiceParam::ALL {
+        if UNSCORED.contains(&p) {
+            continue;
+        }
+        let d = def::VOICE[p.position()];
+        rows.push((
+            d.name.to_string(),
+            Param::Voice(Voice::Kick, p),
+            d.kind,
+            true,
+        ));
+    }
+    for g in VOICE_GLOBALS {
+        let d = def::GLOBAL[g.position()];
+        rows.push((d.name.to_string(), Param::Global(g), d.kind, false));
+    }
+    for (name, param, kind, per_voice) in &rows {
+        print!("| {name} |");
+        for v in voices {
+            let param = match (param, per_voice) {
+                (Param::Voice(_, p), true) => Param::Voice(v, *p),
+                (p, _) => *p,
+            };
+            let cells: Vec<String> = [false, true]
+                .iter()
+                .map(|&through| {
+                    let (s, _) = sweep(&context(v, through), param, *kind, &[(0, v)]);
+                    format!("{s:.1}")
+                })
+                .collect();
+            print!(" {} |", cells.join(" / "));
+        }
+        println!();
+    }
+    println!("\n## Globals, on a pattern\n");
+    println!(
+        "Kick at 0, snare at 250 ms with Reverb Send 0.5, closed hat at 125 and 375 ms; bus and reverb in.\n"
+    );
+    println!("| Parameter | Score | At |\n|---|---:|---:|");
+    let hits = [
+        (0, Voice::Kick),
+        (6_000, Voice::ClosedHat),
+        (12_000, Voice::Snare),
+        (18_000, Voice::ClosedHat),
+    ];
+    let base = vec![
+        (Param::Global(Global::BusMix), 1.0),
+        (Param::Global(Global::ReturnLevel), 0.0),
+        (Param::Voice(Voice::Snare, VoiceParam::Send), 0.5),
+    ];
+    for g in Global::ALL {
+        if VOICE_GLOBALS.contains(&g) {
+            continue;
+        }
+        let d = def::GLOBAL[g.position()];
+        let (s, x) = sweep(&base, Param::Global(g), d.kind, &hits);
+        println!("| {} | {s:.1} | {x} |", d.name);
+    }
+}

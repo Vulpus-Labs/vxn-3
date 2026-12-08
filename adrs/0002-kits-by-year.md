@@ -61,7 +61,8 @@ retired: the ledger keeps their lines and never reissues them.
 Per voice, provisionally: Kit, Level, Pan, Tune, Decay (all the
 voice's layers together), Send, Mute, Solo, and its macros (§4). A
 control joins only where the audibility sweep (§5) shows it's heard
-across the kits.
+across the kits (§5's figures; the set below is proposed, awaiting the
+user).
 
 ### 4. A few macros (provisional)
 
@@ -81,12 +82,56 @@ voiced.
 A control is exposed only if it's heard. The audibility sweep (0035)
 renders each voice with each candidate control at its extremes against
 its default, on every kit, and scores the change; a control exposed is
-one whose change clears a threshold on the voices it's on. The figures
-go here.
+one whose change clears a threshold on the voices it's on.
+
+*Measured (0035, `scratch/audibility/RESULTS.md`):* the score is the
+worst 20 ms frame's mean third-octave level change, loudness-weighted,
+in dB; a level change of g dB scores g, and about 1 dB is the least a
+change can be and be heard. Two contexts: as voiced, and every layer
+through the DAC at Tune −5.
+
+- **The DAC, as voiced, is silent:** every DAC control scores under
+  0.4 dB on every voice, as only the PCM layer goes through it and the
+  PCM sits low. Through the DAC: Clock up to 7.4 (hats), Input Filter
+  5.5, Pitch 4.8, Bits 2–4 on every voice; Reconstruction 1.2,
+  Envelope 1.1, Law 0.3, each layer's DAC switch under 0.9. The DAC is
+  heard when a kit is built round it, not as a control on a kit that
+  isn't: its controls become the kits' (§1).
+- **The chain is heard on every voice:** Drive 9–10, Transient 8–12,
+  Tilt 2–6, Accent 2.5–3.8 (at velocity 0.8).
+- **The layers are heard, voice by voice:** Snappy (snare, clap, hats,
+  tambourine, up to 58), Body Pitch Env (kick, toms, rim, claves,
+  12–38), Noise Bursts (snare, rim, clap, closed hat), Body Detune
+  (3–5), Noise Resonance (hats, crash, tambourine, 9–12); PCM Hit
+  (rim, ride, crash, tambourine). They're a kit's voicing; the most
+  telling are the per-voice macros' material (§4).
+- **Under 1.5 dB everywhere:** each layer's DAC switch, Law,
+  Reconstruction, Envelope, Velocity → PCM (1.2), Return Degrade (0.3),
+  Return Law (0), Glue Ratio (1.1), Glue Release (0.7), Bus Mix (1.4).
+  Gate Sync and Division need a tempo to score; Snare Size moves only
+  the reverb, which the voice sweep leaves out.
+
+*Proposed exposed set* (threshold 1.5 dB, and only what isn't a kit's
+voicing):
+
+- Per voice: Kit, Level, Pan, Tune, Decay, Send, Accent, Drive, Tilt,
+  Transient, Variation, Note, Choke, Mute, Solo, and its macros.
+- Globals: Master, Kit, Reverb Mode, Reverb Density, Gate Hold, Gate
+  Sync, Gate Division, Gate Release, Return Level, Return High-pass,
+  Clip Drive, Glue Threshold, Glue Makeup, and the kit-wide macros.
+- To the kits: every layer control, the DAC (Clock, Bits, Pitch, the
+  layers' switches, Law, Reconstruction, Envelope, Input Filter, the
+  return's DAC), Velocity → PCM, Pre-gate Compression, Reverb
+  Envelope, Accent to Hold, Return Low-pass and Width, Glue Ratio,
+  Attack and Release, Bus Mix. Snare Weight, Crack and Size become the
+  snare's per-voice macros (0038).
+
+That's 15 a voice before macros: 210, and about 13 globals: under 230
+with the macros, from 578.
 
 ## Consequences
 
-- The parameter table shrinks from 578 to well under 200; a host's list
+- The parameter table shrinks from 578 to about 230; a host's list
   becomes readable and automation means something.
 - A kit's voicing lives in code. Revoicing a kit changes every preset
   that uses it; before 1.0 that's accepted.

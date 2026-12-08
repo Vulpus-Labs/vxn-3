@@ -1,0 +1,17 @@
+[package]
+name = "audibility-measure"
+description = "Scratch harness for ticket 0035: which controls are heard. Not shipped."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+silkscreen-bridge.workspace = true
+vxn3-dsp.workspace = true
+vxn3-engine.workspace = true
+vxn3-params.workspace = true
+
+[lints]
+workspace = true

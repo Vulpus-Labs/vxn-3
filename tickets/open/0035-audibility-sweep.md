@@ -18,6 +18,7 @@ is chosen by measurement, not by guess.
 
 - Each voice alone, a hit at velocity 1 (and 0.5 for velocity-shaped
   controls), the first 500 ms at 48 kHz, bus and reverb out.
+- Both channels scored, the worse kept (so Pan is heard).
 - The score: the largest difference, over 20 ms frames, of the
   third-octave band levels (dB, bands under −60 dB of the frame's peak
   floored), each band weighted by how loud it is; with the level change
@@ -28,7 +29,8 @@ is chosen by measurement, not by guess.
 
 ## Acceptance criteria
 
-- [ ] The harness, with its `RESULTS.md`: every parameter's score on
+- [x] The harness, with its `RESULTS.md`: every parameter's score on
       every voice.
 - [ ] A threshold, checked by ear on a handful of scores near it.
-- [ ] The exposed set proposed in ADR 0002 §3 from the figures.
+- [x] The exposed set proposed in ADR 0002 §5 from the figures.
+- [ ] The user has confirmed the set.
