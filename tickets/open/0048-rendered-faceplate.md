@@ -85,3 +85,9 @@ each page as the whole faceplate, and each of the 16 pages carries the
 rendered plate at three scales (2.66 MB a page at 2×). silkscreen 0033
 crops pages to their region; with it the plugin should be about 20 MB.
 Record the size and close when it lands.
+
+silkscreen 0033 done (its branch `0033-page-crops`, unreleased).
+Built against it through `[patch]`: the snapshots unchanged, CLAP
+14 MB, VST3 18 MB, validator passing. To close: once silkscreen tags
+it, bump the tag, re-bless if anything moves, record those figures in
+the ADR.
