@@ -59,9 +59,9 @@ opt-level = 3
 # Work on silkscreen and vxn-3 together: uncomment, with silkscreen
 # checked out beside this repository. Comment it out again, and bump the
 # tag above, when silkscreen releases the change.
-# [patch."https://github.com/Vulpus-Labs/silkscreen"]
-# silkscreen = { path = "../silkscreen/crates/silkscreen" }
-# silkscreen-bridge = { path = "../silkscreen/crates/silkscreen-bridge" }
-# silkscreen-build = { path = "../silkscreen/crates/silkscreen-build" }
-# silkscreen-clap = { path = "../silkscreen/crates/silkscreen-clap" }
-# silkscreen-harness = { path = "../silkscreen/crates/silkscreen-harness" }
+[patch."https://github.com/Vulpus-Labs/silkscreen"]
+silkscreen = { path = "../silkscreen/crates/silkscreen" }
+silkscreen-bridge = { path = "../silkscreen/crates/silkscreen-bridge" }
+silkscreen-build = { path = "../silkscreen/crates/silkscreen-build" }
+silkscreen-clap = { path = "../silkscreen/crates/silkscreen-clap" }
+silkscreen-harness = { path = "../silkscreen/crates/silkscreen-harness" }

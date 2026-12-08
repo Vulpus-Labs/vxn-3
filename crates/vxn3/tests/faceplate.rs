@@ -50,3 +50,33 @@ fn previews() {
     }
     println!("wrote {}", root.display());
 }
+
+/// Every host parameter has a control (0039): a voice's on its strip or
+/// in its pop-up, the machine's in the header or the column. The kits'
+/// own controls have none (`layout.rs` refuses them).
+#[test]
+fn every_parameter_is_on_the_faceplate() {
+    use vxn3_params::codegen::camel;
+    use vxn3_params::def;
+    let plate = layout::plate();
+    let bound = |expr: &str| plate.bindings.iter().any(|(_, b)| b.contains(expr));
+    let mut missing = Vec::new();
+    for voice in def::VOICES {
+        for p in def::VOICE.iter().filter(|p| !p.kit) {
+            let expr = format!(
+                "host(Param::Voice(Voice::{}, VoiceParam::{}))",
+                camel(voice.key),
+                camel(p.key)
+            );
+            if !bound(&expr) {
+                missing.push(format!("{} {}", voice.key, p.key));
+            }
+        }
+    }
+    for p in def::GLOBAL.iter().filter(|p| !p.kit) {
+        if !bound(&format!("host(Param::Global(Global::{}))", camel(p.key))) {
+            missing.push(p.key.to_owned());
+        }
+    }
+    assert!(missing.is_empty(), "no control for: {missing:?}");
+}

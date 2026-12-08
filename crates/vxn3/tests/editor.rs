@@ -10,51 +10,67 @@ const LEVEL: vxn3_params::ParamIndex = match Param::Global(Global::Master).index
     None => panic!("Master is a parameter"),
 };
 
-/// Each page's tab, in order: the mixer, then the voices.
-const TABS: [silkscreen::ControlId; 15] = [
-    ids::VIEW_0,
-    ids::VIEW_1,
-    ids::VIEW_2,
-    ids::VIEW_3,
-    ids::VIEW_4,
-    ids::VIEW_5,
-    ids::VIEW_6,
-    ids::VIEW_7,
-    ids::VIEW_8,
-    ids::VIEW_9,
-    ids::VIEW_10,
-    ids::VIEW_11,
-    ids::VIEW_12,
-    ids::VIEW_13,
-    ids::VIEW_14,
+/// Each voice's pop-up tab, on its mixer strip, in voice order.
+const TABS: [silkscreen::ControlId; 14] = [
+    ids::VOICE_1,
+    ids::VOICE_2,
+    ids::VOICE_3,
+    ids::VOICE_4,
+    ids::VOICE_5,
+    ids::VOICE_6,
+    ids::VOICE_7,
+    ids::VOICE_8,
+    ids::VOICE_9,
+    ids::VOICE_10,
+    ids::VOICE_11,
+    ids::VOICE_12,
+    ids::VOICE_13,
+    ids::VOICE_14,
 ];
 
 #[test]
-fn every_page_draws_when_its_tab_is_pressed() {
+fn each_strips_tab_opens_its_voices_popup() {
     // Silent meters still settle for a while; let them rest first.
     let mut h = Harness::new(vxn3::editor, 1.0);
     h.advance(5000.0);
     assert_snapshot!(h, "page_00_1x");
-    for (n, &tab) in TABS.iter().enumerate().skip(1) {
+    for (n, &tab) in TABS.iter().enumerate() {
         h.click(tab).advance(16.0);
-        assert_snapshot!(h, &format!("page_{n:02}_1x"));
+        assert_eq!(
+            h.editor().state().shown_pages(),
+            &[u16::try_from(n + 1).unwrap()]
+        );
+        assert_snapshot!(h, &format!("page_{:02}_1x", n + 1));
     }
-    // The tabs are pads: the last one played lights its meter.
-    h.click(TABS[0]).advance(5000.0);
+    // Its own tab again closes it, and the mixer is as it was.
+    h.click(TABS[13]).advance(16.0);
+    assert_eq!(h.editor().state().shown_pages(), &[0]);
+    h.move_to(silkscreen::core::Point::new(0.0, 0.0))
+        .advance(5000.0);
     assert_snapshot!(h, "page_00_1x");
 }
 
 #[test]
-fn a_voices_tab_plays_it_and_shift_accents_it() {
+fn a_press_outside_the_popup_closes_it_and_does_nothing_else() {
+    let mut h = Harness::new(vxn3::editor, 1.0);
+    let master = h.model().get(LEVEL);
+    h.click(TABS[1]).advance(16.0);
+    h.drag(ids::MASTER, -40.0);
+    assert_eq!(h.editor().state().shown_pages(), &[0]);
+    assert_eq!(h.model().get(LEVEL).to_bits(), master.to_bits());
+}
+
+#[test]
+fn a_pad_plays_its_voice_and_shift_accents_it() {
     use silkscreen::bridge::EngineEvent;
     use silkscreen::core::Modifiers;
     use vxn3_params::actions::audition;
 
     let mut h = Harness::new(vxn3::editor, 1.0);
     let _ = h.engine_events();
-    h.click(ids::VIEW_2).advance(16.0);
+    h.click(ids::PAD_SNARE).advance(16.0);
     h.click_with(
-        ids::VIEW_2,
+        ids::PAD_SNARE,
         Modifiers {
             shift: true,
             ..Modifiers::default()
@@ -81,12 +97,10 @@ fn a_voices_tab_plays_it_and_shift_accents_it() {
         ]
     );
     assert!(!h.model().can_undo(), "auditioning is not an edit");
-    // The mixer's tab plays nothing.
-    h.click(TABS[0]).advance(16.0);
-    assert!(
-        !h.engine_events()
-            .iter()
-            .any(|e| matches!(e, EngineEvent::Action { .. }))
+    assert_eq!(
+        h.editor().state().shown_pages(),
+        &[0],
+        "a pad opens nothing"
     );
 }
 
@@ -119,7 +133,7 @@ fn the_mixers_mute_and_solo_buttons_latch() {
 }
 
 #[test]
-fn a_hit_flashes_its_voices_tab_lamp() {
+fn a_hit_flashes_its_pads_lamp() {
     let slot = vxn3_params::hits_value(vxn3::Voice::Snare);
     let mut h = Harness::new(vxn3::editor, 2.0);
     h.engine_value(slot, 0.0).advance(16.0);
@@ -190,7 +204,7 @@ fn a_voices_learn_button_arms_its_note() {
     let note = Param::Voice(vxn3::Voice::Kick, vxn3::VoiceParam::Note)
         .index()
         .unwrap();
-    h.click(TABS[1]).advance(16.0);
+    h.click(TABS[0]).advance(16.0);
     h.click(ids::KICK_LEARN).advance(16.0);
     let learning = h.model().learning().expect("the button arms learn");
     assert_eq!(learning.param, note);

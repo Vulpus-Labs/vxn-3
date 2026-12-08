@@ -151,15 +151,15 @@ with the macros, from 578.
   that uses it; before 1.0 that's accepted.
 - The engine keeps its generality: the kits drive the same layers, DAC
   and chain. What changes is who sets them.
-- The voice pages (0027) are redrawn for the smaller set (0039).
+- The voice pages (0027) are redrawn for the smaller set (0039): a
+  pop-up from the voice's mixer strip (ADR 0001 §9, "As built
+  (0039)").
 - 0028's kit list (808-ish, 909-ish, …) gives way to the years; its
   by-ear criteria stand, against the kits.
 
 ## Open questions
 
 - Which macros exactly, kit-wide and per voice (§4, 0038).
-- A voice's controls as a pop-up from its mixer strip rather than a
-  page of its own (the user, 2026-12-08; 0039).
 - The kits' years and count (§1).
 - Whether a voice's Kit should also choose its PCM hit, or the hit stay
   the voice's.

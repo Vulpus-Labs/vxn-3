@@ -17,5 +17,7 @@ kit plays as voiced.
 ## Acceptance criteria
 
 - [ ] The user has chosen the macros; ADR 0002 §4 updated.
+- [ ] On the faceplate: kit-wide ones in the header or column, a
+      voice's in its pop-up (0039), beside its chain.
 - [ ] Each measured with 0035's score: every macro audible over its
       range on every kit.

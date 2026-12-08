@@ -1,13 +1,12 @@
-//! The voice tabs as audition pads (ADR 0001 §9): a press shows the
-//! voice's page, as any tab, and plays the voice through the engine
-//! (`UiRequest::Action`, `vxn3_params::actions`). Shift plays it
+//! The audition pads (ADR 0001 §9): a press plays the voice through the
+//! engine (`UiRequest::Action`, `vxn3_params::actions`). Shift plays it
 //! accented. Its lamp flashes on every hit the engine plays
 //! ([`PadLamp`]).
 
 use silkscreen::core::tiny_skia::{Color, PixmapMut, Transform};
-use silkscreen::core::{ControlEvent, ControlSpec, Layout, Rect, Tab, Widget, WidgetState};
+use silkscreen::core::{ControlEvent, Rect, Tab, Widget, WidgetState};
 use silkscreen::model::{Edit, Model, UiRequest};
-use silkscreen::{Binding, EditorState, EditorWidget, ParamIndex, ParamSpec, TabButton};
+use silkscreen::{Binding, EditorState, EditorWidget, ParamIndex};
 use vxn3_params::{Voice, actions, def};
 
 /// A pad's velocity: below full, so accent (Shift) is heard.
@@ -15,26 +14,21 @@ pub const VELOCITY: f32 = 0.7;
 /// A Shift-press's velocity: full, so the voice plays as set.
 pub const ACCENTED: f32 = 1.0;
 
-/// A voice's tab that auditions it.
+/// A pad that auditions a voice.
 pub struct Pad {
-    tab: TabButton,
     voice: Voice,
 }
 
 impl Pad {
-    /// The pad for `voice`, bound to its tab.
+    /// The pad for `voice`.
     #[must_use]
     pub fn new(voice: Voice) -> Self {
-        Self {
-            tab: TabButton::new(),
-            voice,
-        }
+        Self { voice }
     }
 }
 
 impl Binding for Pad {
     fn on_event(&mut self, event: &ControlEvent, edit: &mut Edit<'_>) {
-        self.tab.on_event(event, edit);
         if let ControlEvent::Press { mods, .. } = event {
             let value = if mods.shift { ACCENTED } else { VELOCITY };
             edit.request(UiRequest::Action {
@@ -44,30 +38,21 @@ impl Binding for Pad {
         }
     }
 
-    fn display(&self, model: &Model) -> WidgetState {
-        self.tab.display(model)
+    fn display(&self, _: &Model) -> WidgetState {
+        WidgetState::default()
     }
 
     fn params(&self) -> &[ParamIndex] {
-        self.tab.params()
+        &[]
     }
 
     fn describe(&self, _: &Model) -> Option<String> {
         let name = def::VOICES[self.voice.position()].name;
         Some(format!("{name}: click to play, Shift-click accented"))
     }
-
-    fn attach(
-        &mut self,
-        control: &ControlSpec,
-        specs: &[ParamSpec],
-        layout: &Layout,
-    ) -> Result<(), String> {
-        self.tab.attach(control, specs, layout)
-    }
 }
 
-/// How long a hit lights its tab's lamp, in ms.
+/// How long a hit lights its pad's lamp, in ms.
 pub const FLASH_MS: f64 = 120.0;
 
 // Every voice's hit count fits in silkscreen's engine values.
@@ -80,7 +65,7 @@ const _: () = assert!(
 /// lit (1).
 pub const UNHEARD_FLASH: f32 = 0.35;
 
-/// A voice tab's widget: silkscreen's tab, its lamp lit for
+/// A pad's widget, drawn as silkscreen's tab: its lamp lit for
 /// [`FLASH_MS`] after each hit the engine reports (`hits_value`), from
 /// a note, the pad or the host alike; duller while mute or solo keep
 /// the voice from being heard.
@@ -98,7 +83,7 @@ pub struct PadLamp {
 }
 
 impl PadLamp {
-    /// The lamp for `voice`'s tab.
+    /// The lamp for `voice`'s pad.
     #[must_use]
     pub fn new(voice: Voice) -> Self {
         let tab = Tab::default();
