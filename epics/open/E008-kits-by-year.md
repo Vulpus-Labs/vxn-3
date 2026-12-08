@@ -25,3 +25,6 @@ Decisions: ADR 0002.
 | 0041 | The selected voice's controls at the top of the right column |
 | 0042 | The machine's Kit sets every voice's |
 | 0045 | The ROM's velocity layers and round-robin heard; Accent becomes Sensitivity |
+| 0054 | Six bits |
+| 0055 | A 1983 kit: analogue drums, 6-bit ROM cymbals |
+| 0056 | An early-90s kit: 16-bit ROM |
