@@ -1,5 +1,6 @@
-//! Variation (0030): at 0 every hit is bit-identical; above, hits differ,
-//! and a render from transport start is the same every time.
+//! Variation (0030): at 0 every hit is bit-identical, unless the kit
+//! round-robins its PCM layer (0045); above, hits differ, and a render
+//! from transport start is the same every time.
 
 use silkscreen_bridge::{Engine, NoteEvent, Transport};
 use vxn3_engine::Drums;
@@ -67,6 +68,26 @@ fn at_zero_every_hit_is_bit_identical() {
             assert_eq!(bits(hit), bits(&h[0]), "{v:?}: hit {i}");
         }
     }
+}
+
+#[test]
+fn a_round_robin_kit_steps_the_pcm_layer_through_its_variants() {
+    // The snare's PCM layer alone, Variation 0, round-robin on: four
+    // hits differ, and the fifth is the first again.
+    let mut e = engine(0.0);
+    for (p, x) in [
+        (VoiceParam::BodyLevel, -60.0),
+        (VoiceParam::NoiseLevel, -60.0),
+        (VoiceParam::PcmLevel, 0.0),
+        (VoiceParam::PcmRoundRobin, 1.0),
+    ] {
+        e.set(Param::Voice(Voice::Snare, p), x);
+    }
+    let h = hits(&mut e, 38, 5);
+    for i in 1..4 {
+        assert_ne!(bits(&h[i]), bits(&h[i - 1]), "hit {i}");
+    }
+    assert_eq!(bits(&h[4]), bits(&h[0]), "round again");
 }
 
 #[test]

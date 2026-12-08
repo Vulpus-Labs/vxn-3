@@ -737,7 +737,7 @@ fn mixer(p: &mut Plate) {
             .push((name, format!("Box::new(PadLamp::new(Voice::{voice_name}))")));
         let items = [
             v(voice, "mix_", "tune", "TUNE"),
-            v(voice, "mix_", "accent", "ACCENT"),
+            v(voice, "mix_", "accent", "SENS"),
             v(voice, "mix_", "variation", "VARY"),
             v(voice, "mix_", "send", "REVERB"),
             v(voice, "mix_", "echo_send", "ECHO"),

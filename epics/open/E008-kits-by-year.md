@@ -24,3 +24,4 @@ Decisions: ADR 0002.
 | 0040 | The kits voiced by ear |
 | 0041 | The selected voice's controls at the top of the right column |
 | 0042 | The machine's Kit sets every voice's |
+| 0045 | The ROM's velocity layers and round-robin heard; Accent becomes Sensitivity |

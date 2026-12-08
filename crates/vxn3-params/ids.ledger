@@ -108,6 +108,7 @@
 1076 kick.decay
 1077 kick.character
 1078 kick.echo_send
+1079 kick.pcm_round_robin
 1100 snare.level
 1101 snare.pan
 1102 snare.tune
@@ -173,6 +174,7 @@
 1176 snare.decay
 1177 snare.character
 1178 snare.echo_send
+1179 snare.pcm_round_robin
 1200 rim.level
 1201 rim.pan
 1202 rim.tune
@@ -238,6 +240,7 @@
 1276 rim.decay
 1277 rim.character
 1278 rim.echo_send
+1279 rim.pcm_round_robin
 1300 clap.level
 1301 clap.pan
 1302 clap.tune
@@ -303,6 +306,7 @@
 1376 clap.decay
 1377 clap.character
 1378 clap.echo_send
+1379 clap.pcm_round_robin
 1400 low_tom.level
 1401 low_tom.pan
 1402 low_tom.tune
@@ -368,6 +372,7 @@
 1476 low_tom.decay
 1477 low_tom.character
 1478 low_tom.echo_send
+1479 low_tom.pcm_round_robin
 1500 mid_tom.level
 1501 mid_tom.pan
 1502 mid_tom.tune
@@ -433,6 +438,7 @@
 1576 mid_tom.decay
 1577 mid_tom.character
 1578 mid_tom.echo_send
+1579 mid_tom.pcm_round_robin
 1600 high_tom.level
 1601 high_tom.pan
 1602 high_tom.tune
@@ -498,6 +504,7 @@
 1676 high_tom.decay
 1677 high_tom.character
 1678 high_tom.echo_send
+1679 high_tom.pcm_round_robin
 1700 closed_hat.level
 1701 closed_hat.pan
 1702 closed_hat.tune
@@ -563,6 +570,7 @@
 1776 closed_hat.decay
 1777 closed_hat.character
 1778 closed_hat.echo_send
+1779 closed_hat.pcm_round_robin
 1800 open_hat.level
 1801 open_hat.pan
 1802 open_hat.tune
@@ -628,6 +636,7 @@
 1876 open_hat.decay
 1877 open_hat.character
 1878 open_hat.echo_send
+1879 open_hat.pcm_round_robin
 1900 crash.level
 1901 crash.pan
 1902 crash.tune
@@ -693,6 +702,7 @@
 1976 crash.decay
 1977 crash.character
 1978 crash.echo_send
+1979 crash.pcm_round_robin
 2000 ride.level
 2001 ride.pan
 2002 ride.tune
@@ -758,6 +768,7 @@
 2076 ride.decay
 2077 ride.character
 2078 ride.echo_send
+2079 ride.pcm_round_robin
 2100 cowbell.level
 2101 cowbell.pan
 2102 cowbell.tune
@@ -823,6 +834,7 @@
 2176 cowbell.decay
 2177 cowbell.character
 2178 cowbell.echo_send
+2179 cowbell.pcm_round_robin
 2200 claves.level
 2201 claves.pan
 2202 claves.tune
@@ -888,6 +900,7 @@
 2276 claves.decay
 2277 claves.character
 2278 claves.echo_send
+2279 claves.pcm_round_robin
 2300 tambourine.level
 2301 tambourine.pan
 2302 tambourine.tune
@@ -953,3 +966,4 @@
 2376 tambourine.decay
 2377 tambourine.character
 2378 tambourine.echo_send
+2379 tambourine.pcm_round_robin

@@ -48,7 +48,7 @@
   <circle cx="44" cy="133" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="44" y="161" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
   <circle cx="44" cy="181" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="44" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ACCENT</text>
+  <text x="44" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
   <circle cx="44" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="44" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
   <circle cx="44" cy="277" r="17" fill="#17181b" stroke="#3b3e45"/>
@@ -70,7 +70,7 @@
   <circle cx="100" cy="133" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="100" y="161" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
   <circle cx="100" cy="181" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="100" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ACCENT</text>
+  <text x="100" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
   <circle cx="100" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="100" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
   <circle cx="100" cy="277" r="17" fill="#17181b" stroke="#3b3e45"/>
@@ -92,7 +92,7 @@
   <circle cx="156" cy="133" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="156" y="161" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
   <circle cx="156" cy="181" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="156" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ACCENT</text>
+  <text x="156" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
   <circle cx="156" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="156" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
   <circle cx="156" cy="277" r="17" fill="#17181b" stroke="#3b3e45"/>
@@ -114,7 +114,7 @@
   <circle cx="212" cy="133" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="212" y="161" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
   <circle cx="212" cy="181" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="212" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ACCENT</text>
+  <text x="212" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
   <circle cx="212" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="212" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
   <circle cx="212" cy="277" r="17" fill="#17181b" stroke="#3b3e45"/>
@@ -136,7 +136,7 @@
   <circle cx="268" cy="133" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="268" y="161" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
   <circle cx="268" cy="181" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="268" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ACCENT</text>
+  <text x="268" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
   <circle cx="268" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="268" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
   <circle cx="268" cy="277" r="17" fill="#17181b" stroke="#3b3e45"/>
@@ -158,7 +158,7 @@
   <circle cx="324" cy="133" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="324" y="161" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
   <circle cx="324" cy="181" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="324" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ACCENT</text>
+  <text x="324" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
   <circle cx="324" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="324" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
   <circle cx="324" cy="277" r="17" fill="#17181b" stroke="#3b3e45"/>
@@ -180,7 +180,7 @@
   <circle cx="380" cy="133" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="380" y="161" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
   <circle cx="380" cy="181" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="380" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ACCENT</text>
+  <text x="380" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
   <circle cx="380" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="380" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
   <circle cx="380" cy="277" r="17" fill="#17181b" stroke="#3b3e45"/>
@@ -202,7 +202,7 @@
   <circle cx="436" cy="133" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="436" y="161" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
   <circle cx="436" cy="181" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="436" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ACCENT</text>
+  <text x="436" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
   <circle cx="436" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="436" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
   <circle cx="436" cy="277" r="17" fill="#17181b" stroke="#3b3e45"/>
@@ -224,7 +224,7 @@
   <circle cx="492" cy="133" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="492" y="161" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
   <circle cx="492" cy="181" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="492" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ACCENT</text>
+  <text x="492" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
   <circle cx="492" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="492" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
   <circle cx="492" cy="277" r="17" fill="#17181b" stroke="#3b3e45"/>
@@ -246,7 +246,7 @@
   <circle cx="548" cy="133" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="548" y="161" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
   <circle cx="548" cy="181" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="548" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ACCENT</text>
+  <text x="548" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
   <circle cx="548" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="548" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
   <circle cx="548" cy="277" r="17" fill="#17181b" stroke="#3b3e45"/>
@@ -268,7 +268,7 @@
   <circle cx="604" cy="133" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="604" y="161" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
   <circle cx="604" cy="181" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="604" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ACCENT</text>
+  <text x="604" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
   <circle cx="604" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="604" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
   <circle cx="604" cy="277" r="17" fill="#17181b" stroke="#3b3e45"/>
@@ -290,7 +290,7 @@
   <circle cx="660" cy="133" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="660" y="161" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
   <circle cx="660" cy="181" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="660" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ACCENT</text>
+  <text x="660" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
   <circle cx="660" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="660" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
   <circle cx="660" cy="277" r="17" fill="#17181b" stroke="#3b3e45"/>
@@ -312,7 +312,7 @@
   <circle cx="716" cy="133" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="716" y="161" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
   <circle cx="716" cy="181" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="716" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ACCENT</text>
+  <text x="716" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
   <circle cx="716" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="716" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
   <circle cx="716" cy="277" r="17" fill="#17181b" stroke="#3b3e45"/>
@@ -334,7 +334,7 @@
   <circle cx="772" cy="133" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="772" y="161" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
   <circle cx="772" cy="181" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="772" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ACCENT</text>
+  <text x="772" y="209" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
   <circle cx="772" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
   <text x="772" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
   <circle cx="772" cy="277" r="17" fill="#17181b" stroke="#3b3e45"/>

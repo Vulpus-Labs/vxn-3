@@ -53,18 +53,23 @@ impl PcmCtl {
     };
 }
 
-/// Velocity → PCM's choice at `velocity` and `amount` (both `0..=1`):
-/// the lower of the two layers to read and how much of the upper. At
-/// amount 0 the middle layer alone.
+/// The velocity layers for a hit at `velocity`, Velocity → PCM `amount`
+/// and Sensitivity `sens` (all `0..=1`): the lower of the two layers to
+/// read and how much of the upper. A softer hit's strike is softer, a
+/// whole layer down at velocity 0; the kit's Velocity → PCM spreads
+/// velocity over the layers about the middle; Sensitivity scales both
+/// (ADR 0001 §8). At Sensitivity 0 the middle layer alone, whatever the
+/// velocity.
 #[must_use]
 #[allow(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
     clippy::cast_precision_loss
 )]
-pub fn velocity_layers(velocity: f32, amount: f32) -> (usize, f32) {
+pub fn velocity_layers(velocity: f32, amount: f32, sens: f32) -> (usize, f32) {
     let top = (VELOCITY_LAYERS - 1) as f32;
-    let pos = (0.5 * top + amount * (velocity - 0.5) * top).clamp(0.0, top);
+    let spread = amount * (velocity - 0.5) * top - 0.5 * top * (1.0 - velocity);
+    let pos = (0.5 * top + sens * spread).clamp(0.0, top);
     let lower = (pos.floor() as usize).min(VELOCITY_LAYERS - 2);
     (lower, pos - lower as f32)
 }
@@ -281,11 +286,17 @@ mod tests {
 
     #[test]
     fn velocity_layers_cover_the_range() {
-        assert_eq!(velocity_layers(0.0, 0.0), (1, 0.0));
-        assert_eq!(velocity_layers(1.0, 0.0), (1, 0.0));
-        assert_eq!(velocity_layers(0.0, 1.0), (0, 0.0));
-        assert_eq!(velocity_layers(0.5, 1.0), (1, 0.0));
-        assert_eq!(velocity_layers(1.0, 1.0), (1, 1.0));
-        assert_eq!(velocity_layers(0.25, 1.0), (0, 0.5));
+        // Sensitivity 0: the middle layer, whatever the velocity.
+        assert_eq!(velocity_layers(0.0, 0.0, 0.0), (1, 0.0));
+        assert_eq!(velocity_layers(0.0, 1.0, 0.0), (1, 0.0));
+        // Full velocity plays as set without the kit's spread…
+        assert_eq!(velocity_layers(1.0, 0.0, 1.0), (1, 0.0));
+        // …a softer hit a softer strike, a layer down at velocity 0…
+        assert_eq!(velocity_layers(0.0, 0.0, 1.0), (0, 0.0));
+        assert_eq!(velocity_layers(0.5, 0.0, 0.5), (0, 0.75));
+        // …and with it, the soft layer to the hard.
+        assert_eq!(velocity_layers(0.0, 1.0, 1.0), (0, 0.0));
+        assert_eq!(velocity_layers(0.5, 1.0, 1.0), (0, 0.5));
+        assert_eq!(velocity_layers(1.0, 1.0, 1.0), (1, 1.0));
     }
 }

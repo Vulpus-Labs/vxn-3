@@ -1,5 +1,5 @@
 //! The PCM layer (0010): Velocity → PCM picks and crossfades the
-//! velocity layers with no step; Tune and PCM Tune set the rate; the
+//! velocity layers with no step, at full Sensitivity (0045); Tune and PCM Tune set the rate; the
 //! variants follow Variation.
 
 #![allow(
@@ -15,8 +15,8 @@ use vxn3_params::{Global, Param, Voice, VoiceParam};
 
 const SR: f32 = 48_000.0;
 
-/// The snare with only its PCM layer, undegraded, its Accent depth 0 (so
-/// velocity reaches it only through Velocity → PCM), at `settings`.
+/// The snare with only its PCM layer, undegraded, its Sensitivity 0
+/// (so velocity doesn't reach it), at `settings`.
 fn pcm_only(settings: &[(VoiceParam, f32)]) -> Drums {
     let mut e = Drums::loaded(SR);
     e.set(Param::Global(Global::BusMix), 0.0);
@@ -71,23 +71,40 @@ fn at_zero_velocity_doesnt_reach_the_pcm_layer() {
 
 #[test]
 fn at_full_velocity_crossfades_the_layers_with_no_step() {
-    let render = |v| play(&mut pcm_only(&[(VoiceParam::VelocityPcm, 100.0)]), v, 9_600);
-    let soft = render(0.0);
-    let hard = render(1.0);
-    let apart = diff_db(&hard, &soft);
-    // Adjacent MIDI velocities: none moves the sound much more than the
-    // others.
-    let renders: Vec<Vec<f32>> = (0..=127).map(|k| render(k as f32 / 127.0)).collect();
-    let steps: Vec<f32> = renders.windows(2).map(|w| diff_db(&w[1], &w[0])).collect();
-    let worst = steps.iter().copied().fold(f32::NEG_INFINITY, f32::max);
-    // Either side of the middle layer, where the pair of layers changes.
-    let seam = diff_db(&render(0.5 + 1e-4), &render(0.5 - 1e-4));
+    // At full Sensitivity, which also scales the level and the
+    // transient: each render to the same RMS, and each step against
+    // Sensitivity's own without the layers (Velocity → PCM 0).
+    let render = |amount: f32, v: f32| {
+        let set = [(VoiceParam::VelocityPcm, amount), (VoiceParam::Accent, 1.0)];
+        let x = play(&mut pcm_only(&set), v, 9_600);
+        let g = 0.1 / rms(&x);
+        x.iter().map(|s| s * g).collect::<Vec<f32>>()
+    };
+    let apart = diff_db(&render(100.0, 1.0), &render(100.0, 0.0));
+    // Adjacent MIDI velocities: the layers make no step of their own.
+    let worst = |amount: f32| {
+        let renders: Vec<Vec<f32>> = (0..=127)
+            .map(|k| render(amount, k as f32 / 127.0))
+            .collect();
+        renders
+            .windows(2)
+            .map(|w| diff_db(&w[1], &w[0]))
+            .fold(f32::NEG_INFINITY, f32::max)
+    };
+    let (layered, own) = (worst(100.0), worst(0.0));
+    // Either side of the middle layer, where the pair of layers changes
+    // (velocity ⅔ at full Sensitivity, Velocity → PCM 100 %).
+    let seam = diff_db(
+        &render(100.0, 2.0 / 3.0 + 1e-4),
+        &render(100.0, 2.0 / 3.0 - 1e-4),
+    );
     println!(
-        "soft against hard: {apart:.1} dB; worst adjacent velocity step {worst:.1} dB; across the middle layer {seam:.1} dB"
+        "soft against hard: {apart:.1} dB; worst adjacent velocity step {layered:.1} dB, \
+         {own:.1} without the layers; across the middle layer {seam:.1} dB"
     );
     assert!(apart > -20.0, "the layers barely differ: {apart}");
-    assert!(worst < apart - 30.0, "{worst}");
-    assert!(seam < -60.0, "{seam}");
+    assert!(layered < own + 1.0, "{layered} against {own}");
+    assert!(seam < -45.0, "{seam}");
 }
 
 #[test]

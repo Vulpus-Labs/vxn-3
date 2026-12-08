@@ -305,6 +305,8 @@ pub struct VoiceState {
     velocity_pcm: f32,
     /// The variant the last hit played.
     variant: usize,
+    /// The kit steps the PCM layer through its variants at Variation 0.
+    round_robin: bool,
     pctl: PcmCtl,
     /// The ROM, once its thread has generated it (`Rom::load`); until
     /// then the PCM layer is silent.
@@ -428,6 +430,7 @@ impl VoiceState {
             pcm_hit: get(VoiceParam::PcmHit),
             velocity_pcm: get(VoiceParam::VelocityPcm) / 100.0,
             variant: 0,
+            round_robin: get(VoiceParam::PcmRoundRobin) >= 0.5,
             pctl: PcmCtl::ZERO,
             rom: Rom::ready(),
             variation: get(VoiceParam::Variation) / 100.0,
@@ -585,6 +588,7 @@ impl VoiceState {
             }
             VoiceParam::PcmHit => self.pcm_hit = value,
             VoiceParam::VelocityPcm => self.velocity_pcm = value / 100.0,
+            VoiceParam::PcmRoundRobin => self.round_robin = value >= 0.5,
             VoiceParam::Drive => {
                 self.drive = value;
                 self.rechain();
@@ -782,11 +786,14 @@ impl VoiceState {
             }
             (1.0, 1.0, seed(self.voice))
         };
-        // The PCM variant: the first at Variation 0; above, another than
-        // the last, from the PRNG.
+        // The PCM variant: above Variation 0, another than the last, from
+        // the PRNG; at 0 the next in turn if the kit round-robins, else
+        // the first.
         #[allow(clippy::cast_possible_truncation)]
         let variant = if self.variation > 0.0 {
             (self.variant + 1 + self.next_random() as usize % (VARIANTS - 1)) % VARIANTS
+        } else if self.round_robin {
+            (self.variant + 1) % VARIANTS
         } else {
             0
         };
@@ -811,7 +818,7 @@ impl VoiceState {
             },
             pcm: match self.rom {
                 Some(rom) if self.pcm_gain.target() > 0.0 => {
-                    let layers = pcm::velocity_layers(velocity, self.velocity_pcm);
+                    let layers = pcm::velocity_layers(velocity, self.velocity_pcm, self.accent);
                     PcmHit::strike(rom, self.pcm_hit, layers, variant)
                 }
                 _ => PcmHit::IDLE,

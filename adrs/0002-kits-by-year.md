@@ -67,6 +67,17 @@ against 1984, voice by voice): every cell is at least 3.9 dB (1988's
 ride); most are over 10, and 1982's kick is 34.8. By ear is the user's
 call (0040).
 
+*The ROM's velocity layers and variants (0045).* Built in 0010 and
+0030, then unheard: Velocity → PCM went to the kits (§5) and no kit set
+it, and the variants played only above Variation 0. The user
+(2026-12-08) took them back: the ROM kits set Velocity → PCM (1982 and
+1987 100 %, 1988 60 %) and PCM Round Robin on, so repeated hits on
+their ROM layer step through its variants; 1980 has no ROM layer and
+1984 stays a fixed-velocity ROM machine. Sensitivity (the voice's
+Accent, ADR 0001 §8) scales the spread, and itself moves a softer hit's
+strike. Balance's tilt was measured again (§4): the ROM kits' snare,
+crash and ride moved by up to 1.5 dB.
+
 ### 2. Kits mix, voice by voice
 
 Each voice has a **Kit**: the year its sound comes from, its DAC with

@@ -570,6 +570,8 @@ mod tests {
             e.set(p(VoiceParam::PcmLevel), -12.0);
             e.set(p(VoiceParam::PcmHit), 2.0);
             e.set(p(VoiceParam::PcmDecay), decay);
+            // The middle layer whatever the note's velocity.
+            e.set(p(VoiceParam::Accent), 0.0);
             e.note(on(75));
             let n = lifetime(&mut e, Voice::Claves);
             assert!((n as f32 - want).abs() < 2.0, "{n} against {want}");

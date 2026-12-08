@@ -1,7 +1,7 @@
 //! Accent from velocity (ADR 0001 §8, ticket 0022): a full-velocity hit
 //! plays as set; a softer one is quieter, less snappy and less driven,
 //! by the voice's Accent depth, and holds the gate for less, by Accent
-//! to Hold. Velocity → PCM stays separate.
+//! to Hold, and its PCM layer's strike is softer.
 
 #![allow(
     clippy::cast_precision_loss,
@@ -127,25 +127,48 @@ fn a_softer_hit_has_less_transient_and_less_drive() {
     assert!(full > soft + 3.0);
 }
 
-#[test]
-fn with_velocity_to_pcm_at_zero_accent_scales_but_keeps_the_layer() {
-    // The PCM layer alone: after the attack, a soft hit is the full one,
-    // scaled; another velocity layer would differ throughout.
+/// The PCM layer alone, Velocity → PCM 0, at `velocity` and Accent
+/// depth `accent`.
+fn pcm_alone(velocity: f32, accent: f32) -> Vec<f32> {
     let set = [
         (VoiceParam::BodyLevel, -60.0),
         (VoiceParam::NoiseLevel, -60.0),
+        (VoiceParam::VelocityPcm, 0.0),
+        (VoiceParam::Accent, accent),
     ];
-    let n = 9_600;
-    let (full, soft) = (
-        play(Voice::Snare, 1.0, &set, n),
-        play(Voice::Snare, 0.5, &set, n),
+    play(Voice::Snare, velocity, &set, 9_600)
+}
+
+/// The share of `x`'s energy above about 4 kHz, dB: a one-sample
+/// difference's against the signal's.
+fn brightness(x: &[f32]) -> f32 {
+    let diff: Vec<f32> = x.windows(2).map(|w| w[1] - w[0]).collect();
+    db(rms(&diff) / rms(x))
+}
+
+#[test]
+fn accent_moves_the_pcm_layer_toward_its_soft_strike() {
+    // At Accent 0 velocity doesn't reach the PCM layer: bit-identical.
+    let (full, soft) = (pcm_alone(1.0, 0.0), pcm_alone(0.3, 0.0));
+    assert!(
+        full.iter()
+            .zip(&soft)
+            .all(|(a, b)| a.to_bits() == b.to_bits())
     );
-    let g = 10f32.powf(-9.0 / 20.0);
-    let (full, soft) = (after_attack(&full), after_attack(&soft));
-    let d: Vec<f32> = soft.iter().zip(full).map(|(s, f)| s - f * g).collect();
-    let residue = db(rms(&d) / rms(soft));
-    println!("PCM: soft against full × −9 dB: {residue:.1} dB");
-    assert!(residue < -80.0, "{residue}");
+    // At full velocity Accent changes nothing.
+    let accented = pcm_alone(1.0, 1.0);
+    assert!(
+        full.iter()
+            .zip(&accented)
+            .all(|(a, b)| a.to_bits() == b.to_bits())
+    );
+    // A soft hit at full Accent is quieter and darker: a softer strike,
+    // not the same one scaled.
+    let soft = pcm_alone(0.0, 1.0);
+    let (bf, bs) = (brightness(&full), brightness(&soft));
+    println!("PCM brightness: full {bf:.1} dB, soft {bs:.1} dB");
+    assert!(rms(&soft) < rms(&full));
+    assert!(bs < bf - 1.0, "{bs} against {bf}");
 }
 
 /// Samples from the gate's opening to its release's half-way point.
