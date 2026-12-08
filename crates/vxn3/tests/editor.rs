@@ -124,9 +124,20 @@ fn a_hit_flashes_its_voices_tab_lamp() {
     h.engine_value(slot, 1.0).advance(16.0);
     assert_snapshot!(h, "pad_flash_2x");
     assert_ne!(h.snapshot().data(), &dark[..], "lit");
+    let bright = h.snapshot().data().to_vec();
     // And goes out after the flash.
     h.advance(vxn3::pad::FLASH_MS + 50.0);
     assert_eq!(h.snapshot().data(), &dark[..], "out again");
+    // Muted, the snare still flashes, duller.
+    h.click(ids::MIX_SNARE_MUTE)
+        .move_to(silkscreen::core::Point::new(0.0, 0.0));
+    h.advance(vxn3::pad::FLASH_MS + 50.0);
+    let muted_dark = h.snapshot().data().to_vec();
+    h.engine_value(slot, 2.0).advance(16.0);
+    assert_snapshot!(h, "pad_flash_muted_2x");
+    let dull = h.snapshot().data().to_vec();
+    assert_ne!(dull, muted_dark, "lit");
+    assert_ne!(dull, bright, "but not as brightly");
 }
 
 #[test]

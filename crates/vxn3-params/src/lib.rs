@@ -30,6 +30,17 @@ pub const fn hits_value(voice: Voice) -> usize {
     LAST_NOTE_VALUE + 1 + voice.position()
 }
 
+/// Which voices mute and solo let be heard (ADR 0001 §9), given each
+/// plain value by index: a voice is heard unless muted, and while any
+/// voice is soloed only the soloed ones are. The engine's rule, and the
+/// editor's for its lamps.
+#[must_use]
+pub fn heard(value: impl Fn(ParamIndex) -> f32) -> [bool; Voice::ALL.len()] {
+    let on = |v: Voice, p: VoiceParam| value(Param::Voice(v, p).index()) >= 0.5;
+    let soloing = Voice::ALL.iter().any(|&v| on(v, VoiceParam::Solo));
+    Voice::ALL.map(|v| !on(v, VoiceParam::Mute) && (!soloing || on(v, VoiceParam::Solo)))
+}
+
 /// Where a hit count wraps.
 pub const HITS_WRAP: u32 = 1 << 24;
 

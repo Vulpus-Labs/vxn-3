@@ -4,7 +4,7 @@
 //! accented. Its lamp flashes on every hit the engine plays
 //! ([`PadLamp`]).
 
-use silkscreen::core::tiny_skia::{PixmapMut, Transform};
+use silkscreen::core::tiny_skia::{Color, PixmapMut, Transform};
 use silkscreen::core::{ControlEvent, ControlSpec, Layout, Rect, Tab, Widget, WidgetState};
 use silkscreen::model::{Edit, Model, UiRequest};
 use silkscreen::{Binding, EditorState, EditorWidget, ParamIndex, ParamSpec, TabButton};
@@ -76,12 +76,20 @@ const _: () = assert!(
         < silkscreen::bridge::telemetry::ENGINE_VALUES
 );
 
+/// How bright a muted voice's flash is, between the lamp off (0) and
+/// lit (1).
+pub const UNHEARD_FLASH: f32 = 0.35;
+
 /// A voice tab's widget: silkscreen's tab, its lamp lit for
 /// [`FLASH_MS`] after each hit the engine reports (`hits_value`), from
-/// a note, the pad or the host alike.
+/// a note, the pad or the host alike; duller while mute or solo keep
+/// the voice from being heard.
 pub struct PadLamp {
     voice: Voice,
     tab: Tab,
+    /// The tab, its lamp the dull flash.
+    dull: Tab,
+    heard: bool,
     /// The hit count last seen; none before the first look.
     seen: Option<f32>,
     /// Until when the lamp is lit (the view's clock, ms).
@@ -93,9 +101,24 @@ impl PadLamp {
     /// The lamp for `voice`'s tab.
     #[must_use]
     pub fn new(voice: Voice) -> Self {
+        let tab = Tab::default();
+        let mix = |off: f32, on: f32| off + (on - off) * UNHEARD_FLASH;
+        let (off, on) = (tab.lamp_off, tab.lamp_on);
+        let dull_on = Color::from_rgba(
+            mix(off.red(), on.red()),
+            mix(off.green(), on.green()),
+            mix(off.blue(), on.blue()),
+            1.0,
+        )
+        .unwrap_or(off);
         Self {
             voice,
-            tab: Tab::default(),
+            dull: Tab {
+                lamp_on: dull_on,
+                ..tab.clone()
+            },
+            tab,
+            heard: true,
             seen: None,
             lit_until: f64::NEG_INFINITY,
             lit: false,
@@ -117,7 +140,11 @@ impl EditorWidget for PadLamp {
         }
         self.seen = Some(hits);
         let lit = now < self.lit_until;
-        std::mem::replace(&mut self.lit, lit) != lit
+        let model = state.model();
+        let heard = vxn3_params::heard(|p| model.get(p))[self.voice.position()];
+        let changed = (self.lit, self.heard) != (lit, heard);
+        (self.lit, self.heard) = (lit, heard);
+        changed
     }
 
     fn draw(
@@ -129,6 +156,7 @@ impl EditorWidget for PadLamp {
     ) {
         let mut state = *state;
         state.value = if self.lit { 1.0 } else { 0.0 };
-        self.tab.draw(canvas, rect, transform, &state);
+        let tab = if self.heard { &self.tab } else { &self.dull };
+        tab.draw(canvas, rect, transform, &state);
     }
 }

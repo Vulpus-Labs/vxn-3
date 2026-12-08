@@ -121,11 +121,7 @@ impl Drums {
     /// Which voices mute and solo let through: a voice is heard unless
     /// muted, and while any voice is soloed only the soloed ones are.
     fn hear(&mut self) {
-        let on =
-            |v: Voice, p: VoiceParam| self.values[Param::Voice(v, p).index().0 as usize] >= 0.5;
-        let soloing = Voice::ALL.iter().any(|&v| on(v, VoiceParam::Solo));
-        let heard =
-            Voice::ALL.map(|v| !on(v, VoiceParam::Mute) && (!soloing || on(v, VoiceParam::Solo)));
+        let heard = vxn3_params::heard(|p| self.values[p.index()]);
         for (voice, heard) in self.voices.iter_mut().zip(heard) {
             voice.set_heard(heard);
         }
