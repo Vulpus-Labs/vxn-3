@@ -748,10 +748,12 @@ fn mixer(p: &mut Plate) {
             v(voice, "mix_", "echo_send", "ECHO"),
             v(voice, "mix_", "pan", "PAN"),
         ];
-        let row = 48.0;
-        p.grid(&items, x, PY + 42.0, 1, SW, row, 26.0);
+        // Rows with room between a legend and the knob under it; the
+        // fader short, so they have it.
+        let (top, row) = (PY + 46.0, 58.0);
+        p.grid(&items, x, top, 1, SW, row, 26.0);
         // Mute and solo, side by side over the fader: lit buttons.
-        let (bw, bh, by) = (18.0, 12.0, PY + 42.0 + 6.0 * row + 6.0);
+        let (bw, bh, by) = (18.0, 12.0, top + 6.0 * row + 8.0);
         for (n, (key, legend)) in [("mute", "M"), ("solo", "S")].into_iter().enumerate() {
             let bx = cx - bw - 3.0 + n as f32 * (bw + 6.0);
             p.well(bx, by, bw, bh);
@@ -774,7 +776,7 @@ fn mixer(p: &mut Plate) {
             );
         }
         // The level fader.
-        let (fw, fh) = (20.0, 164.0);
+        let (fw, fh) = (20.0, 96.0);
         let fy = PY + PH - fh - 30.0;
         let fx = cx - 18.0;
         p.well(fx, fy, fw, fh);

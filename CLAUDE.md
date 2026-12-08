@@ -54,6 +54,10 @@ else.
 - `crates/vxn3`: the `ParamSpec` table, `vxn3.svg` and the editor.
 - `crates/vxn3-plugin`: the CLAP plugin; VST3 through silkscreen's
   wrapper.
+- `blender/faceplate.py`: the faceplate as hardware, built from
+  `vxn3.svg`. `/Applications/Blender.app/Contents/MacOS/Blender -b -P
+  blender/faceplate.py -- --view top|hero|pads` renders to
+  `target/blender/`; it prints any legend that overlaps a control.
 - `scratch/`: measuring harnesses, not shipped (`scratch/degradation`:
   0004's, with its `RESULTS.md`). Workspace members, so they keep
   building; run them with `--release`.

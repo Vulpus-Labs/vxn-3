@@ -21,3 +21,4 @@ Decisions: ADR 0001 §9.
 | 0028 | A factory kit, and the first listening review |
 | 0044 | The pads in the strips, with a selected lamp and a hit lamp |
 | 0046 | The header in one row, the machine in the bus, and MODERN |
+| 0047 | The faceplate in Blender, and room in the strips |

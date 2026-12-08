@@ -47,310 +47,310 @@
   <rect x="16" y="48" width="784" height="576" rx="5" fill="#1c1d21" stroke="#3b3e45"/>
   <text x="44" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KICK</text>
   <rect x="20" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="44" cy="109" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="44" y="137" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="44" cy="157" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="44" y="185" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="44" cy="205" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="44" y="233" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="44" cy="253" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="44" y="281" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="44" cy="301" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="44" y="329" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="44" cy="349" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="44" y="377" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="21" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="32" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="45" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="56" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="24" y="428" width="24" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="50" y="428" width="14" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="44" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="44" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
+  <circle cx="44" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="44" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
+  <circle cx="44" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="44" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
+  <circle cx="44" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="44" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
+  <circle cx="44" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="44" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
+  <circle cx="44" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="44" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
+  <rect x="21" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="32" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
+  <rect x="45" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="56" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
+  <rect x="24" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="50" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
   <text x="44" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
   <rect x="72" y="56" width="1" height="560" fill="#3b3e45"/>
   <text x="100" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SNARE</text>
   <rect x="76" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="100" cy="109" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="100" y="137" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="100" cy="157" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="100" y="185" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="100" cy="205" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="100" y="233" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="100" cy="253" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="100" y="281" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="100" cy="301" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="100" y="329" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="100" cy="349" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="100" y="377" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="77" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="88" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="101" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="112" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="80" y="428" width="24" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="106" y="428" width="14" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="100" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="100" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
+  <circle cx="100" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="100" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
+  <circle cx="100" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="100" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
+  <circle cx="100" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="100" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
+  <circle cx="100" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="100" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
+  <circle cx="100" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="100" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
+  <rect x="77" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="88" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
+  <rect x="101" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="112" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
+  <rect x="80" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="106" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
   <text x="100" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
   <rect x="128" y="56" width="1" height="560" fill="#3b3e45"/>
   <text x="156" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">RIM</text>
   <rect x="132" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="156" cy="109" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="156" y="137" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="156" cy="157" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="156" y="185" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="156" cy="205" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="156" y="233" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="156" cy="253" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="156" y="281" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="156" cy="301" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="156" y="329" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="156" cy="349" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="156" y="377" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="133" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="144" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="157" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="168" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="136" y="428" width="24" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="162" y="428" width="14" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="156" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="156" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
+  <circle cx="156" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="156" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
+  <circle cx="156" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="156" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
+  <circle cx="156" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="156" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
+  <circle cx="156" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="156" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
+  <circle cx="156" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="156" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
+  <rect x="133" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="144" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
+  <rect x="157" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="168" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
+  <rect x="136" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="162" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
   <text x="156" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
   <rect x="184" y="56" width="1" height="560" fill="#3b3e45"/>
   <text x="212" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CLAP</text>
   <rect x="188" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="212" cy="109" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="212" y="137" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="212" cy="157" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="212" y="185" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="212" cy="205" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="212" y="233" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="212" cy="253" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="212" y="281" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="212" cy="301" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="212" y="329" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="212" cy="349" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="212" y="377" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="189" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="200" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="213" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="224" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="192" y="428" width="24" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="218" y="428" width="14" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="212" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="212" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
+  <circle cx="212" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="212" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
+  <circle cx="212" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="212" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
+  <circle cx="212" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="212" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
+  <circle cx="212" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="212" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
+  <circle cx="212" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="212" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
+  <rect x="189" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="200" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
+  <rect x="213" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="224" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
+  <rect x="192" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="218" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
   <text x="212" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
   <rect x="240" y="56" width="1" height="560" fill="#3b3e45"/>
   <text x="268" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LO TOM</text>
   <rect x="244" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="268" cy="109" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="268" y="137" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="268" cy="157" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="268" y="185" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="268" cy="205" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="268" y="233" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="268" cy="253" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="268" y="281" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="268" cy="301" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="268" y="329" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="268" cy="349" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="268" y="377" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="245" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="256" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="269" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="280" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="248" y="428" width="24" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="274" y="428" width="14" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="268" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="268" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
+  <circle cx="268" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="268" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
+  <circle cx="268" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="268" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
+  <circle cx="268" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="268" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
+  <circle cx="268" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="268" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
+  <circle cx="268" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="268" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
+  <rect x="245" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="256" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
+  <rect x="269" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="280" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
+  <rect x="248" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="274" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
   <text x="268" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
   <rect x="296" y="56" width="1" height="560" fill="#3b3e45"/>
   <text x="324" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">MID TOM</text>
   <rect x="300" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="324" cy="109" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="324" y="137" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="324" cy="157" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="324" y="185" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="324" cy="205" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="324" y="233" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="324" cy="253" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="324" y="281" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="324" cy="301" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="324" y="329" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="324" cy="349" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="324" y="377" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="301" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="312" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="325" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="336" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="304" y="428" width="24" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="330" y="428" width="14" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="324" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="324" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
+  <circle cx="324" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="324" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
+  <circle cx="324" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="324" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
+  <circle cx="324" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="324" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
+  <circle cx="324" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="324" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
+  <circle cx="324" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="324" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
+  <rect x="301" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="312" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
+  <rect x="325" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="336" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
+  <rect x="304" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="330" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
   <text x="324" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
   <rect x="352" y="56" width="1" height="560" fill="#3b3e45"/>
   <text x="380" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">HI TOM</text>
   <rect x="356" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="380" cy="109" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="380" y="137" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="380" cy="157" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="380" y="185" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="380" cy="205" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="380" y="233" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="380" cy="253" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="380" y="281" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="380" cy="301" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="380" y="329" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="380" cy="349" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="380" y="377" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="357" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="368" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="381" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="392" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="360" y="428" width="24" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="386" y="428" width="14" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="380" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="380" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
+  <circle cx="380" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="380" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
+  <circle cx="380" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="380" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
+  <circle cx="380" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="380" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
+  <circle cx="380" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="380" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
+  <circle cx="380" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="380" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
+  <rect x="357" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="368" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
+  <rect x="381" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="392" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
+  <rect x="360" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="386" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
   <text x="380" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
   <rect x="408" y="56" width="1" height="560" fill="#3b3e45"/>
   <text x="436" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CL HAT</text>
   <rect x="412" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="436" cy="109" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="436" y="137" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="436" cy="157" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="436" y="185" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="436" cy="205" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="436" y="233" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="436" cy="253" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="436" y="281" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="436" cy="301" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="436" y="329" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="436" cy="349" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="436" y="377" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="413" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="424" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="437" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="448" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="416" y="428" width="24" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="442" y="428" width="14" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="436" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="436" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
+  <circle cx="436" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="436" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
+  <circle cx="436" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="436" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
+  <circle cx="436" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="436" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
+  <circle cx="436" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="436" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
+  <circle cx="436" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="436" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
+  <rect x="413" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="424" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
+  <rect x="437" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="448" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
+  <rect x="416" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="442" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
   <text x="436" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
   <rect x="464" y="56" width="1" height="560" fill="#3b3e45"/>
   <text x="492" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">OP HAT</text>
   <rect x="468" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="492" cy="109" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="492" y="137" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="492" cy="157" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="492" y="185" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="492" cy="205" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="492" y="233" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="492" cy="253" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="492" y="281" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="492" cy="301" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="492" y="329" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="492" cy="349" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="492" y="377" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="469" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="480" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="493" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="504" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="472" y="428" width="24" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="498" y="428" width="14" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="492" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="492" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
+  <circle cx="492" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="492" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
+  <circle cx="492" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="492" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
+  <circle cx="492" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="492" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
+  <circle cx="492" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="492" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
+  <circle cx="492" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="492" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
+  <rect x="469" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="480" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
+  <rect x="493" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="504" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
+  <rect x="472" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="498" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
   <text x="492" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
   <rect x="520" y="56" width="1" height="560" fill="#3b3e45"/>
   <text x="548" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CRASH</text>
   <rect x="524" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="548" cy="109" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="548" y="137" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="548" cy="157" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="548" y="185" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="548" cy="205" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="548" y="233" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="548" cy="253" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="548" y="281" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="548" cy="301" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="548" y="329" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="548" cy="349" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="548" y="377" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="525" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="536" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="549" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="560" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="528" y="428" width="24" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="554" y="428" width="14" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="548" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="548" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
+  <circle cx="548" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="548" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
+  <circle cx="548" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="548" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
+  <circle cx="548" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="548" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
+  <circle cx="548" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="548" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
+  <circle cx="548" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="548" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
+  <rect x="525" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="536" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
+  <rect x="549" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="560" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
+  <rect x="528" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="554" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
   <text x="548" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
   <rect x="576" y="56" width="1" height="560" fill="#3b3e45"/>
   <text x="604" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">RIDE</text>
   <rect x="580" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="604" cy="109" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="604" y="137" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="604" cy="157" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="604" y="185" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="604" cy="205" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="604" y="233" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="604" cy="253" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="604" y="281" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="604" cy="301" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="604" y="329" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="604" cy="349" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="604" y="377" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="581" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="592" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="605" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="616" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="584" y="428" width="24" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="610" y="428" width="14" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="604" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="604" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
+  <circle cx="604" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="604" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
+  <circle cx="604" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="604" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
+  <circle cx="604" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="604" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
+  <circle cx="604" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="604" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
+  <circle cx="604" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="604" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
+  <rect x="581" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="592" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
+  <rect x="605" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="616" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
+  <rect x="584" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="610" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
   <text x="604" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
   <rect x="632" y="56" width="1" height="560" fill="#3b3e45"/>
   <text x="660" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">C.BELL</text>
   <rect x="636" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="660" cy="109" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="660" y="137" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="660" cy="157" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="660" y="185" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="660" cy="205" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="660" y="233" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="660" cy="253" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="660" y="281" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="660" cy="301" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="660" y="329" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="660" cy="349" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="660" y="377" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="637" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="648" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="661" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="672" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="640" y="428" width="24" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="666" y="428" width="14" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="660" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="660" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
+  <circle cx="660" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="660" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
+  <circle cx="660" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="660" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
+  <circle cx="660" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="660" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
+  <circle cx="660" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="660" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
+  <circle cx="660" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="660" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
+  <rect x="637" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="648" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
+  <rect x="661" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="672" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
+  <rect x="640" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="666" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
   <text x="660" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
   <rect x="688" y="56" width="1" height="560" fill="#3b3e45"/>
   <text x="716" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CLAVES</text>
   <rect x="692" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="716" cy="109" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="716" y="137" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="716" cy="157" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="716" y="185" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="716" cy="205" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="716" y="233" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="716" cy="253" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="716" y="281" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="716" cy="301" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="716" y="329" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="716" cy="349" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="716" y="377" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="693" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="704" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="717" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="728" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="696" y="428" width="24" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="722" y="428" width="14" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="716" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="716" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
+  <circle cx="716" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="716" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
+  <circle cx="716" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="716" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
+  <circle cx="716" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="716" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
+  <circle cx="716" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="716" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
+  <circle cx="716" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="716" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
+  <rect x="693" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="704" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
+  <rect x="717" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="728" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
+  <rect x="696" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="722" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
   <text x="716" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
   <rect x="744" y="56" width="1" height="560" fill="#3b3e45"/>
   <text x="772" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TAMB</text>
   <rect x="748" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="772" cy="109" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="772" y="137" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="772" cy="157" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="772" y="185" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="772" cy="205" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="772" y="233" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="772" cy="253" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="772" y="281" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="772" cy="301" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="772" y="329" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="772" cy="349" r="17" fill="#17181b" stroke="#3b3e45"/>
-  <text x="772" y="377" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="749" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="760" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="773" y="382" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="784" y="407" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="752" y="428" width="24" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="778" y="428" width="14" height="168" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="772" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="772" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
+  <circle cx="772" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="772" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
+  <circle cx="772" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="772" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
+  <circle cx="772" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="772" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
+  <circle cx="772" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="772" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
+  <circle cx="772" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <text x="772" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
+  <rect x="749" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="760" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
+  <rect x="773" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="784" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
+  <rect x="752" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="778" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
   <text x="772" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
 <g id="page.fx.0">
   <rect x="818" y="319" width="284" height="149" fill="#26282d"/>
@@ -737,159 +737,159 @@
     <rect id="meter.bus_gr" x="1050" y="512" width="12" height="88" fill="#ff00ff"/>
     <rect id="meter.bus_out" x="1076" y="512" width="12" height="88" fill="#ff00ff"/>
     <rect id="tab.voice.0" x="22" y="72" width="44" height="16" fill="#ff00ff"/>
-    <circle id="knob.mix_kick_tune" cx="44" cy="109" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_kick_accent" cx="44" cy="157" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_kick_variation" cx="44" cy="205" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_kick_send" cx="44" cy="253" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_kick_echo_send" cx="44" cy="301" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_kick_pan" cx="44" cy="349" r="13" fill="#ff00ff"/>
-    <rect id="button.mix_kick_mute" x="23" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="button.mix_kick_solo" x="47" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="fader.mix_kick_level" x="26" y="430" width="20" height="164" fill="#ff00ff"/>
-    <rect id="meter.mix_kick_out" x="52" y="430" width="10" height="164" fill="#ff00ff"/>
+    <circle id="knob.mix_kick_tune" cx="44" cy="113" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_kick_accent" cx="44" cy="171" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_kick_variation" cx="44" cy="229" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_kick_send" cx="44" cy="287" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_kick_echo_send" cx="44" cy="345" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_kick_pan" cx="44" cy="403" r="13" fill="#ff00ff"/>
+    <rect id="button.mix_kick_mute" x="23" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="button.mix_kick_solo" x="47" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="fader.mix_kick_level" x="26" y="498" width="20" height="96" fill="#ff00ff"/>
+    <rect id="meter.mix_kick_out" x="52" y="498" width="10" height="96" fill="#ff00ff"/>
     <rect id="tab.voice.1" x="78" y="72" width="44" height="16" fill="#ff00ff"/>
-    <circle id="knob.mix_snare_tune" cx="100" cy="109" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_snare_accent" cx="100" cy="157" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_snare_variation" cx="100" cy="205" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_snare_send" cx="100" cy="253" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_snare_echo_send" cx="100" cy="301" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_snare_pan" cx="100" cy="349" r="13" fill="#ff00ff"/>
-    <rect id="button.mix_snare_mute" x="79" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="button.mix_snare_solo" x="103" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="fader.mix_snare_level" x="82" y="430" width="20" height="164" fill="#ff00ff"/>
-    <rect id="meter.mix_snare_out" x="108" y="430" width="10" height="164" fill="#ff00ff"/>
+    <circle id="knob.mix_snare_tune" cx="100" cy="113" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_snare_accent" cx="100" cy="171" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_snare_variation" cx="100" cy="229" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_snare_send" cx="100" cy="287" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_snare_echo_send" cx="100" cy="345" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_snare_pan" cx="100" cy="403" r="13" fill="#ff00ff"/>
+    <rect id="button.mix_snare_mute" x="79" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="button.mix_snare_solo" x="103" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="fader.mix_snare_level" x="82" y="498" width="20" height="96" fill="#ff00ff"/>
+    <rect id="meter.mix_snare_out" x="108" y="498" width="10" height="96" fill="#ff00ff"/>
     <rect id="tab.voice.2" x="134" y="72" width="44" height="16" fill="#ff00ff"/>
-    <circle id="knob.mix_rim_tune" cx="156" cy="109" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_rim_accent" cx="156" cy="157" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_rim_variation" cx="156" cy="205" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_rim_send" cx="156" cy="253" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_rim_echo_send" cx="156" cy="301" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_rim_pan" cx="156" cy="349" r="13" fill="#ff00ff"/>
-    <rect id="button.mix_rim_mute" x="135" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="button.mix_rim_solo" x="159" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="fader.mix_rim_level" x="138" y="430" width="20" height="164" fill="#ff00ff"/>
-    <rect id="meter.mix_rim_out" x="164" y="430" width="10" height="164" fill="#ff00ff"/>
+    <circle id="knob.mix_rim_tune" cx="156" cy="113" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_rim_accent" cx="156" cy="171" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_rim_variation" cx="156" cy="229" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_rim_send" cx="156" cy="287" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_rim_echo_send" cx="156" cy="345" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_rim_pan" cx="156" cy="403" r="13" fill="#ff00ff"/>
+    <rect id="button.mix_rim_mute" x="135" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="button.mix_rim_solo" x="159" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="fader.mix_rim_level" x="138" y="498" width="20" height="96" fill="#ff00ff"/>
+    <rect id="meter.mix_rim_out" x="164" y="498" width="10" height="96" fill="#ff00ff"/>
     <rect id="tab.voice.3" x="190" y="72" width="44" height="16" fill="#ff00ff"/>
-    <circle id="knob.mix_clap_tune" cx="212" cy="109" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_clap_accent" cx="212" cy="157" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_clap_variation" cx="212" cy="205" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_clap_send" cx="212" cy="253" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_clap_echo_send" cx="212" cy="301" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_clap_pan" cx="212" cy="349" r="13" fill="#ff00ff"/>
-    <rect id="button.mix_clap_mute" x="191" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="button.mix_clap_solo" x="215" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="fader.mix_clap_level" x="194" y="430" width="20" height="164" fill="#ff00ff"/>
-    <rect id="meter.mix_clap_out" x="220" y="430" width="10" height="164" fill="#ff00ff"/>
+    <circle id="knob.mix_clap_tune" cx="212" cy="113" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_clap_accent" cx="212" cy="171" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_clap_variation" cx="212" cy="229" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_clap_send" cx="212" cy="287" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_clap_echo_send" cx="212" cy="345" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_clap_pan" cx="212" cy="403" r="13" fill="#ff00ff"/>
+    <rect id="button.mix_clap_mute" x="191" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="button.mix_clap_solo" x="215" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="fader.mix_clap_level" x="194" y="498" width="20" height="96" fill="#ff00ff"/>
+    <rect id="meter.mix_clap_out" x="220" y="498" width="10" height="96" fill="#ff00ff"/>
     <rect id="tab.voice.4" x="246" y="72" width="44" height="16" fill="#ff00ff"/>
-    <circle id="knob.mix_low_tom_tune" cx="268" cy="109" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_low_tom_accent" cx="268" cy="157" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_low_tom_variation" cx="268" cy="205" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_low_tom_send" cx="268" cy="253" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_low_tom_echo_send" cx="268" cy="301" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_low_tom_pan" cx="268" cy="349" r="13" fill="#ff00ff"/>
-    <rect id="button.mix_low_tom_mute" x="247" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="button.mix_low_tom_solo" x="271" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="fader.mix_low_tom_level" x="250" y="430" width="20" height="164" fill="#ff00ff"/>
-    <rect id="meter.mix_low_tom_out" x="276" y="430" width="10" height="164" fill="#ff00ff"/>
+    <circle id="knob.mix_low_tom_tune" cx="268" cy="113" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_low_tom_accent" cx="268" cy="171" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_low_tom_variation" cx="268" cy="229" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_low_tom_send" cx="268" cy="287" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_low_tom_echo_send" cx="268" cy="345" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_low_tom_pan" cx="268" cy="403" r="13" fill="#ff00ff"/>
+    <rect id="button.mix_low_tom_mute" x="247" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="button.mix_low_tom_solo" x="271" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="fader.mix_low_tom_level" x="250" y="498" width="20" height="96" fill="#ff00ff"/>
+    <rect id="meter.mix_low_tom_out" x="276" y="498" width="10" height="96" fill="#ff00ff"/>
     <rect id="tab.voice.5" x="302" y="72" width="44" height="16" fill="#ff00ff"/>
-    <circle id="knob.mix_mid_tom_tune" cx="324" cy="109" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_mid_tom_accent" cx="324" cy="157" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_mid_tom_variation" cx="324" cy="205" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_mid_tom_send" cx="324" cy="253" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_mid_tom_echo_send" cx="324" cy="301" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_mid_tom_pan" cx="324" cy="349" r="13" fill="#ff00ff"/>
-    <rect id="button.mix_mid_tom_mute" x="303" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="button.mix_mid_tom_solo" x="327" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="fader.mix_mid_tom_level" x="306" y="430" width="20" height="164" fill="#ff00ff"/>
-    <rect id="meter.mix_mid_tom_out" x="332" y="430" width="10" height="164" fill="#ff00ff"/>
+    <circle id="knob.mix_mid_tom_tune" cx="324" cy="113" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_mid_tom_accent" cx="324" cy="171" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_mid_tom_variation" cx="324" cy="229" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_mid_tom_send" cx="324" cy="287" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_mid_tom_echo_send" cx="324" cy="345" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_mid_tom_pan" cx="324" cy="403" r="13" fill="#ff00ff"/>
+    <rect id="button.mix_mid_tom_mute" x="303" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="button.mix_mid_tom_solo" x="327" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="fader.mix_mid_tom_level" x="306" y="498" width="20" height="96" fill="#ff00ff"/>
+    <rect id="meter.mix_mid_tom_out" x="332" y="498" width="10" height="96" fill="#ff00ff"/>
     <rect id="tab.voice.6" x="358" y="72" width="44" height="16" fill="#ff00ff"/>
-    <circle id="knob.mix_high_tom_tune" cx="380" cy="109" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_high_tom_accent" cx="380" cy="157" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_high_tom_variation" cx="380" cy="205" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_high_tom_send" cx="380" cy="253" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_high_tom_echo_send" cx="380" cy="301" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_high_tom_pan" cx="380" cy="349" r="13" fill="#ff00ff"/>
-    <rect id="button.mix_high_tom_mute" x="359" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="button.mix_high_tom_solo" x="383" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="fader.mix_high_tom_level" x="362" y="430" width="20" height="164" fill="#ff00ff"/>
-    <rect id="meter.mix_high_tom_out" x="388" y="430" width="10" height="164" fill="#ff00ff"/>
+    <circle id="knob.mix_high_tom_tune" cx="380" cy="113" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_high_tom_accent" cx="380" cy="171" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_high_tom_variation" cx="380" cy="229" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_high_tom_send" cx="380" cy="287" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_high_tom_echo_send" cx="380" cy="345" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_high_tom_pan" cx="380" cy="403" r="13" fill="#ff00ff"/>
+    <rect id="button.mix_high_tom_mute" x="359" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="button.mix_high_tom_solo" x="383" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="fader.mix_high_tom_level" x="362" y="498" width="20" height="96" fill="#ff00ff"/>
+    <rect id="meter.mix_high_tom_out" x="388" y="498" width="10" height="96" fill="#ff00ff"/>
     <rect id="tab.voice.7" x="414" y="72" width="44" height="16" fill="#ff00ff"/>
-    <circle id="knob.mix_closed_hat_tune" cx="436" cy="109" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_closed_hat_accent" cx="436" cy="157" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_closed_hat_variation" cx="436" cy="205" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_closed_hat_send" cx="436" cy="253" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_closed_hat_echo_send" cx="436" cy="301" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_closed_hat_pan" cx="436" cy="349" r="13" fill="#ff00ff"/>
-    <rect id="button.mix_closed_hat_mute" x="415" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="button.mix_closed_hat_solo" x="439" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="fader.mix_closed_hat_level" x="418" y="430" width="20" height="164" fill="#ff00ff"/>
-    <rect id="meter.mix_closed_hat_out" x="444" y="430" width="10" height="164" fill="#ff00ff"/>
+    <circle id="knob.mix_closed_hat_tune" cx="436" cy="113" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_closed_hat_accent" cx="436" cy="171" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_closed_hat_variation" cx="436" cy="229" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_closed_hat_send" cx="436" cy="287" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_closed_hat_echo_send" cx="436" cy="345" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_closed_hat_pan" cx="436" cy="403" r="13" fill="#ff00ff"/>
+    <rect id="button.mix_closed_hat_mute" x="415" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="button.mix_closed_hat_solo" x="439" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="fader.mix_closed_hat_level" x="418" y="498" width="20" height="96" fill="#ff00ff"/>
+    <rect id="meter.mix_closed_hat_out" x="444" y="498" width="10" height="96" fill="#ff00ff"/>
     <rect id="tab.voice.8" x="470" y="72" width="44" height="16" fill="#ff00ff"/>
-    <circle id="knob.mix_open_hat_tune" cx="492" cy="109" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_open_hat_accent" cx="492" cy="157" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_open_hat_variation" cx="492" cy="205" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_open_hat_send" cx="492" cy="253" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_open_hat_echo_send" cx="492" cy="301" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_open_hat_pan" cx="492" cy="349" r="13" fill="#ff00ff"/>
-    <rect id="button.mix_open_hat_mute" x="471" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="button.mix_open_hat_solo" x="495" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="fader.mix_open_hat_level" x="474" y="430" width="20" height="164" fill="#ff00ff"/>
-    <rect id="meter.mix_open_hat_out" x="500" y="430" width="10" height="164" fill="#ff00ff"/>
+    <circle id="knob.mix_open_hat_tune" cx="492" cy="113" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_open_hat_accent" cx="492" cy="171" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_open_hat_variation" cx="492" cy="229" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_open_hat_send" cx="492" cy="287" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_open_hat_echo_send" cx="492" cy="345" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_open_hat_pan" cx="492" cy="403" r="13" fill="#ff00ff"/>
+    <rect id="button.mix_open_hat_mute" x="471" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="button.mix_open_hat_solo" x="495" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="fader.mix_open_hat_level" x="474" y="498" width="20" height="96" fill="#ff00ff"/>
+    <rect id="meter.mix_open_hat_out" x="500" y="498" width="10" height="96" fill="#ff00ff"/>
     <rect id="tab.voice.9" x="526" y="72" width="44" height="16" fill="#ff00ff"/>
-    <circle id="knob.mix_crash_tune" cx="548" cy="109" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_crash_accent" cx="548" cy="157" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_crash_variation" cx="548" cy="205" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_crash_send" cx="548" cy="253" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_crash_echo_send" cx="548" cy="301" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_crash_pan" cx="548" cy="349" r="13" fill="#ff00ff"/>
-    <rect id="button.mix_crash_mute" x="527" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="button.mix_crash_solo" x="551" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="fader.mix_crash_level" x="530" y="430" width="20" height="164" fill="#ff00ff"/>
-    <rect id="meter.mix_crash_out" x="556" y="430" width="10" height="164" fill="#ff00ff"/>
+    <circle id="knob.mix_crash_tune" cx="548" cy="113" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_crash_accent" cx="548" cy="171" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_crash_variation" cx="548" cy="229" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_crash_send" cx="548" cy="287" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_crash_echo_send" cx="548" cy="345" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_crash_pan" cx="548" cy="403" r="13" fill="#ff00ff"/>
+    <rect id="button.mix_crash_mute" x="527" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="button.mix_crash_solo" x="551" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="fader.mix_crash_level" x="530" y="498" width="20" height="96" fill="#ff00ff"/>
+    <rect id="meter.mix_crash_out" x="556" y="498" width="10" height="96" fill="#ff00ff"/>
     <rect id="tab.voice.10" x="582" y="72" width="44" height="16" fill="#ff00ff"/>
-    <circle id="knob.mix_ride_tune" cx="604" cy="109" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_ride_accent" cx="604" cy="157" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_ride_variation" cx="604" cy="205" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_ride_send" cx="604" cy="253" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_ride_echo_send" cx="604" cy="301" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_ride_pan" cx="604" cy="349" r="13" fill="#ff00ff"/>
-    <rect id="button.mix_ride_mute" x="583" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="button.mix_ride_solo" x="607" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="fader.mix_ride_level" x="586" y="430" width="20" height="164" fill="#ff00ff"/>
-    <rect id="meter.mix_ride_out" x="612" y="430" width="10" height="164" fill="#ff00ff"/>
+    <circle id="knob.mix_ride_tune" cx="604" cy="113" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_ride_accent" cx="604" cy="171" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_ride_variation" cx="604" cy="229" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_ride_send" cx="604" cy="287" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_ride_echo_send" cx="604" cy="345" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_ride_pan" cx="604" cy="403" r="13" fill="#ff00ff"/>
+    <rect id="button.mix_ride_mute" x="583" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="button.mix_ride_solo" x="607" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="fader.mix_ride_level" x="586" y="498" width="20" height="96" fill="#ff00ff"/>
+    <rect id="meter.mix_ride_out" x="612" y="498" width="10" height="96" fill="#ff00ff"/>
     <rect id="tab.voice.11" x="638" y="72" width="44" height="16" fill="#ff00ff"/>
-    <circle id="knob.mix_cowbell_tune" cx="660" cy="109" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_cowbell_accent" cx="660" cy="157" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_cowbell_variation" cx="660" cy="205" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_cowbell_send" cx="660" cy="253" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_cowbell_echo_send" cx="660" cy="301" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_cowbell_pan" cx="660" cy="349" r="13" fill="#ff00ff"/>
-    <rect id="button.mix_cowbell_mute" x="639" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="button.mix_cowbell_solo" x="663" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="fader.mix_cowbell_level" x="642" y="430" width="20" height="164" fill="#ff00ff"/>
-    <rect id="meter.mix_cowbell_out" x="668" y="430" width="10" height="164" fill="#ff00ff"/>
+    <circle id="knob.mix_cowbell_tune" cx="660" cy="113" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_cowbell_accent" cx="660" cy="171" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_cowbell_variation" cx="660" cy="229" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_cowbell_send" cx="660" cy="287" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_cowbell_echo_send" cx="660" cy="345" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_cowbell_pan" cx="660" cy="403" r="13" fill="#ff00ff"/>
+    <rect id="button.mix_cowbell_mute" x="639" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="button.mix_cowbell_solo" x="663" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="fader.mix_cowbell_level" x="642" y="498" width="20" height="96" fill="#ff00ff"/>
+    <rect id="meter.mix_cowbell_out" x="668" y="498" width="10" height="96" fill="#ff00ff"/>
     <rect id="tab.voice.12" x="694" y="72" width="44" height="16" fill="#ff00ff"/>
-    <circle id="knob.mix_claves_tune" cx="716" cy="109" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_claves_accent" cx="716" cy="157" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_claves_variation" cx="716" cy="205" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_claves_send" cx="716" cy="253" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_claves_echo_send" cx="716" cy="301" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_claves_pan" cx="716" cy="349" r="13" fill="#ff00ff"/>
-    <rect id="button.mix_claves_mute" x="695" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="button.mix_claves_solo" x="719" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="fader.mix_claves_level" x="698" y="430" width="20" height="164" fill="#ff00ff"/>
-    <rect id="meter.mix_claves_out" x="724" y="430" width="10" height="164" fill="#ff00ff"/>
+    <circle id="knob.mix_claves_tune" cx="716" cy="113" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_claves_accent" cx="716" cy="171" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_claves_variation" cx="716" cy="229" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_claves_send" cx="716" cy="287" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_claves_echo_send" cx="716" cy="345" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_claves_pan" cx="716" cy="403" r="13" fill="#ff00ff"/>
+    <rect id="button.mix_claves_mute" x="695" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="button.mix_claves_solo" x="719" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="fader.mix_claves_level" x="698" y="498" width="20" height="96" fill="#ff00ff"/>
+    <rect id="meter.mix_claves_out" x="724" y="498" width="10" height="96" fill="#ff00ff"/>
     <rect id="tab.voice.13" x="750" y="72" width="44" height="16" fill="#ff00ff"/>
-    <circle id="knob.mix_tambourine_tune" cx="772" cy="109" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_tambourine_accent" cx="772" cy="157" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_tambourine_variation" cx="772" cy="205" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_tambourine_send" cx="772" cy="253" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_tambourine_echo_send" cx="772" cy="301" r="13" fill="#ff00ff"/>
-    <circle id="knob.mix_tambourine_pan" cx="772" cy="349" r="13" fill="#ff00ff"/>
-    <rect id="button.mix_tambourine_mute" x="751" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="button.mix_tambourine_solo" x="775" y="384" width="18" height="12" fill="#ff00ff"/>
-    <rect id="fader.mix_tambourine_level" x="754" y="430" width="20" height="164" fill="#ff00ff"/>
-    <rect id="meter.mix_tambourine_out" x="780" y="430" width="10" height="164" fill="#ff00ff"/>
+    <circle id="knob.mix_tambourine_tune" cx="772" cy="113" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_tambourine_accent" cx="772" cy="171" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_tambourine_variation" cx="772" cy="229" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_tambourine_send" cx="772" cy="287" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_tambourine_echo_send" cx="772" cy="345" r="13" fill="#ff00ff"/>
+    <circle id="knob.mix_tambourine_pan" cx="772" cy="403" r="13" fill="#ff00ff"/>
+    <rect id="button.mix_tambourine_mute" x="751" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="button.mix_tambourine_solo" x="775" y="450" width="18" height="12" fill="#ff00ff"/>
+    <rect id="fader.mix_tambourine_level" x="754" y="498" width="20" height="96" fill="#ff00ff"/>
+    <rect id="meter.mix_tambourine_out" x="780" y="498" width="10" height="96" fill="#ff00ff"/>
   <g data-page="fx.0">
     <rect id="selector.reverb_mode" x="827" y="338" width="35.6" height="12" fill="#ff00ff"/>
     <circle id="knob.gate_hold" cx="902.39996" cy="342" r="16" fill="#ff00ff"/>
