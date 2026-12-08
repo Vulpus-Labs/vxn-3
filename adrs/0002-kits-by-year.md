@@ -30,7 +30,7 @@ voice by voice.
 A kit is a complete voicing: every voice's layers, chain and DAC, the
 DAC's design, the reverb and gate, the bus. It's labelled by a year
 alone, as the faceplate names no product (ADR 0001 §9). The year stands
-for a technology, chosen whole. A first set, to be voiced by ear (0040):
+for a technology, chosen whole. The set, voiced and played by ear (0040):
 
 | Kit | The machine it stands for |
 |---|---|
@@ -277,6 +277,5 @@ with the macros, from 578.
 ## Open questions
 
 - Which macros exactly, kit-wide and per voice (§4, 0038).
-- The kits' years and count (§1).
 - Whether a voice's Kit should also choose its PCM hit, or the hit stay
   the voice's.
