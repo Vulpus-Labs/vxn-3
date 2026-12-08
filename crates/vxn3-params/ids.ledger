@@ -35,6 +35,7 @@
 402 dac_envelope
 403 dac_input
 500 kit
+501 modern
 600 echo_time
 601 echo_sync
 602 echo_division

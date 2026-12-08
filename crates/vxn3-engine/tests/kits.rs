@@ -220,3 +220,47 @@ fn every_voices_character_is_heard_at_both_ends() {
     }
     assert!(quiet.is_empty(), "{quiet:?}");
 }
+
+/// Snare, hats and ride hit together, the reverb on, `set` applied.
+fn kit_render(set: &dyn Fn(&mut Drums)) -> Vec<f32> {
+    let mut e = Drums::loaded(SR);
+    e.set(Param::Global(Global::BusMix), 0.0);
+    set(&mut e);
+    for v in [Voice::Snare, Voice::ClosedHat, Voice::Ride] {
+        e.hit(v, 0.9);
+    }
+    let (mut l, mut r) = (vec![0.0f32; 24_000], vec![0.0f32; 24_000]);
+    for (a, b) in l.chunks_mut(64).zip(r.chunks_mut(64)) {
+        e.process(&mut [a, b]);
+    }
+    l
+}
+
+/// Modern (0046): every layer and the return past their DACs, as with
+/// every DAC switch off; off, the kit's DAC again.
+#[test]
+fn modern_takes_every_layer_and_the_return_past_the_dac() {
+    let bits = |x: &[f32]| x.iter().map(|s| s.to_bits()).collect::<Vec<_>>();
+    let modern = |e: &mut Drums| e.set(Param::Global(Global::Modern), 1.0);
+    let switches_off = |e: &mut Drums| {
+        for v in Voice::ALL {
+            for q in [
+                VoiceParam::BodyDegrade,
+                VoiceParam::NoiseDegrade,
+                VoiceParam::PcmDegrade,
+            ] {
+                e.set(Param::Voice(v, q), 0.0);
+            }
+        }
+        e.set(Param::Global(Global::ReturnDegrade), 0.0);
+    };
+    let kit = kit_render(&|_| {});
+    let clean = kit_render(&modern);
+    assert_eq!(bits(&clean), bits(&kit_render(&switches_off)));
+    assert_ne!(bits(&clean), bits(&kit));
+    let back = kit_render(&|e: &mut Drums| {
+        modern(e);
+        e.set(Param::Global(Global::Modern), 0.0);
+    });
+    assert_eq!(bits(&back), bits(&kit));
+}

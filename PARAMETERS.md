@@ -30,6 +30,7 @@ Generated from `crates/vxn3-params/src/def.rs` by its tests (`VXN3_BLESS=1 cargo
 | 605 | Echo Wow | 0 .. 1 | 0.3 |
 | 606 | Echo Drive | 0 dB .. 24 dB | 6 dB |
 | 607 | Echo Level | -60 dB .. 6 dB | 0 dB |
+| 501 | Modern | Off / On | Off |
 
 ## Every voice's
 

@@ -434,6 +434,8 @@ pub const GLOBAL: &[Param] = &[
     Param::new("echo_wobble", "Echo Wow", 605, lin(0.0, 1.0, 0.3)),
     Param::new("echo_drive", "Echo Drive", 606, lin(0.0, 24.0, 6.0)).unit("dB", 1),
     Param::new("echo_level", "Echo Level", 607, LEVEL).unit("dB", 1),
+    // every layer and the return past their DACs, whatever the kit
+    Param::new("modern", "Modern", 501, toggle(false)),
 ];
 
 /// A voice's body model (ADR 0001 §3).

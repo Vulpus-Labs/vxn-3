@@ -18,6 +18,13 @@ const Q: f32 = std::f32::consts::FRAC_1_SQRT_2;
 /// How fast width glides.
 const SMOOTH_MS: f32 = 5.0;
 
+/// Whether the return goes through its DAC: Return Degrade, unless
+/// Modern.
+fn degrades(values: &[f32]) -> bool {
+    let get = |g: Global| values[Param::Global(g).slot()];
+    get(Global::ReturnDegrade) >= 0.5 && get(Global::Modern) < 0.5
+}
+
 /// The return.
 #[derive(Clone, Debug)]
 pub struct Return {
@@ -40,7 +47,7 @@ impl Return {
         let clock = get(Global::ReturnClock);
         let mut r = Self {
             sample_rate,
-            degrade: get(Global::ReturnDegrade) >= 0.5,
+            degrade: degrades(values),
             clock,
             hold: Hold::new(clock, sample_rate),
             quantiser: dac::quantiser(get(Global::ReturnDacBits), get(Global::ReturnLaw)),
@@ -82,7 +89,7 @@ impl Return {
                 }
             }
             Global::ReturnWidth => self.width.set(value),
-            Global::ReturnDegrade => self.degrade = value >= 0.5,
+            Global::ReturnDegrade | Global::Modern => self.degrade = degrades(values),
             Global::ReturnClock => {
                 self.clock = value;
                 self.retune();

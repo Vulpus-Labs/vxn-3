@@ -241,13 +241,20 @@ impl Slot {
 
 /// One voice: its slots, its DAC, level and pan.
 #[derive(Clone, Copy, Debug)]
+// Its switches (Modern, round-robin, heard, noise high…) are
+// independent: no state machine hides among them.
+#[allow(clippy::struct_excessive_bools)]
 pub struct VoiceState {
     voice: Voice,
     slots: [Slot; SLOTS],
     hits: u32,
     hold: Hold<LAYERS>,
-    /// Each layer's hold bypassed (its Degrade off).
+    /// Each layer's hold bypassed: its Degrade off, or Modern on.
     bypass: [bool; LAYERS],
+    /// Each layer's Degrade switch, as the kit sets it.
+    degrade: [bool; LAYERS],
+    /// Modern: every layer past the DAC, whatever its switch.
+    modern: bool,
     dac: DacSettings,
     /// The body's parameters, gliding.
     tune: Smoothed,
@@ -352,6 +359,7 @@ impl VoiceState {
     #[allow(clippy::too_many_lines)]
     pub fn new(voice: Voice, values: &[f32], sample_rate: f32) -> Self {
         let get = |p| values[at(voice, p)];
+        let modern = values[Param::Global(vxn3_params::Global::Modern).slot()] >= 0.5;
         let level = level_gain(get(VoiceParam::Level));
         let pan = get(VoiceParam::Pan);
         let dac = DacSettings {
@@ -443,7 +451,9 @@ impl VoiceState {
             slots: [Slot::IDLE; SLOTS],
             hits: 0,
             hold: Hold::new(dac.clock, sample_rate),
-            bypass: DEGRADE.map(|p| get(p) < 0.5),
+            bypass: DEGRADE.map(|p| get(p) < 0.5 || modern),
+            degrade: DEGRADE.map(|p| get(p) >= 0.5),
+            modern,
             dac,
             prefilters: [OnePole::new(1_000.0, sample_rate); LAYERS],
             quantisers: [Quantiser::OFF; LAYERS],
@@ -646,6 +656,15 @@ impl VoiceState {
         self.apply_character();
     }
 
+    /// Modern changed: every layer past the DAC while on, else as its
+    /// Degrade switch says.
+    pub fn set_modern(&mut self, modern: bool) {
+        self.modern = modern;
+        for (b, &d) in self.bypass.iter_mut().zip(&self.degrade) {
+            *b = !d || modern;
+        }
+    }
+
     /// The chain's drive and transient: as set, less the last hit's
     /// softness.
     fn rechain(&mut self) {
@@ -720,7 +739,8 @@ impl VoiceState {
             }
             p => {
                 if let Some(l) = DEGRADE.iter().position(|&q| q == p) {
-                    self.bypass[l] = value < 0.5;
+                    self.degrade[l] = value >= 0.5;
+                    self.bypass[l] = !self.degrade[l] || self.modern;
                 }
             }
         }

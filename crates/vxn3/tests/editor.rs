@@ -321,3 +321,15 @@ fn the_machines_kit_sets_every_voices_as_one_step() {
     assert!(h.editor_mut().undo());
     assert_eq!(kits(&h), before);
 }
+
+/// MODERN (0046) latches the machine's Modern.
+#[test]
+fn the_modern_button_latches_modern() {
+    let modern = Param::Global(Global::Modern).index().unwrap();
+    let mut h = Harness::new(vxn3::editor, 1.0);
+    assert!(h.model().get(modern) < 0.5);
+    h.click(ids::MODERN).advance(16.0);
+    assert!(h.model().get(modern) >= 0.5);
+    h.click(ids::MODERN).advance(16.0);
+    assert!(h.model().get(modern) < 0.5);
+}

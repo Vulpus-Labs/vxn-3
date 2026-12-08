@@ -27,9 +27,9 @@ const W: f32 = 1120.0;
 const H: f32 = 640.0;
 /// The mixer.
 const PX: f32 = 16.0;
-const PY: f32 = 72.0;
+const PY: f32 = 48.0;
 const PW: f32 = 784.0;
-const PH: f32 = 552.0;
+const PH: f32 = H - PY - 16.0;
 /// The fixed column at the right.
 const RX: f32 = 816.0;
 const RW: f32 = 288.0;
@@ -486,15 +486,16 @@ fn header(p: &mut Plate) {
         W - 8.0,
         H - 8.0
     );
-    p.text(24.0, 40.0, 24.0, INK, "start", 6.0, "VXN-3");
-    p.text(24.0, 56.0, 8.0, LABEL, "start", 2.5, "DRUM MACHINE");
+    // The name, and what it is beside it.
+    p.text(24.0, 35.0, 24.0, INK, "start", 6.0, "VXN-3");
+    p.text(140.0, 35.0, 8.0, LABEL, "start", 2.5, "DRUM MACHINE");
 
-    // Presets, mid-header: the name (‹ › step, a click browses), then
-    // save, save as and init.
-    let (px, pw) = (464.0, 176.0);
-    p.well(px, 12.0, pw, 18.0);
+    // Presets, one row mid-header: the name (‹ › step, a click
+    // browses), then save, save as and init.
+    let (px, pw) = (380.0, 200.0);
+    p.well(px, 16.0, pw, 18.0);
     p.marker(&format!(
-        "<rect id=\"preset.program\" x=\"{px}\" y=\"12\" width=\"{pw}\" height=\"18\" fill=\"#ff00ff\"/>"
+        "<rect id=\"preset.program\" x=\"{px}\" y=\"16\" width=\"{pw}\" height=\"18\" fill=\"#ff00ff\"/>"
     ));
     p.bind("program", "Box::new(PresetButton::new())".to_owned());
     let actions = [
@@ -502,37 +503,16 @@ fn header(p: &mut Plate) {
         ("save_as", "SAVE AS", "PresetCommand::save_as()"),
         ("init", "INIT", "PresetCommand::init()"),
     ];
-    let aw = (pw - 8.0 * (actions.len() - 1) as f32) / actions.len() as f32;
+    let aw = 52.0;
     for (n, (name, legend, binding)) in actions.into_iter().enumerate() {
-        let ax = px + n as f32 * (aw + 8.0);
-        p.well(ax, 38.0, aw, 14.0);
-        p.text(ax + aw / 2.0, 48.0, 7.0, LABEL, "middle", 1.0, legend);
+        let ax = px + pw + 12.0 + n as f32 * (aw + 8.0);
+        p.well(ax, 18.0, aw, 14.0);
+        p.text(ax + aw / 2.0, 28.0, 7.0, LABEL, "middle", 1.0, legend);
         p.marker(&format!(
-            "<rect id=\"action.{name}\" x=\"{ax}\" y=\"38\" width=\"{aw}\" height=\"14\" fill=\"#ff00ff\"/>"
+            "<rect id=\"action.{name}\" x=\"{ax}\" y=\"18\" width=\"{aw}\" height=\"14\" fill=\"#ff00ff\"/>"
         ));
         p.bind(name, format!("Box::new({binding})"));
     }
-
-    // The machine's kit and master, at the header's right.
-    p.grid(
-        &[
-            // Choosing a year sets every voice's Kit too (src/kit.rs).
-            Item {
-                custom: Some(format!(
-                    "Box::new(MachineKit::new({}))",
-                    global_index("kit")
-                )),
-                ..g("kit", "KIT").dropdown().wide(56.0)
-            },
-            g("master", "MASTER"),
-        ],
-        RX + RW - 130.0,
-        8.0,
-        2,
-        65.0,
-        60.0,
-        28.0,
-    );
 }
 
 /// The fixed column: the effects (the gated reverb and its return, or
@@ -650,6 +630,7 @@ fn column(p: &mut Plate) {
     p.end_page();
     y += h + 8.0;
     p.section(RX, y, RW, PY + PH - y, "BUS", BUS);
+    let row = 56.0;
     p.grid(
         &[
             g("clip_drive", "CLIP"),
@@ -657,12 +638,36 @@ fn column(p: &mut Plate) {
             g("glue_makeup", "MAKEUP"),
         ],
         RX,
-        y + 28.0,
+        y + 26.0,
         4,
         50.0,
-        ch,
-        k,
+        row,
+        28.0,
     );
+    // Under it, the machine: its kit (choosing a year sets every
+    // voice's Kit too, src/kit.rs), Modern (every DAC bypassed) and
+    // master.
+    let my_row = y + 26.0 + row;
+    p.control(
+        &Item {
+            custom: Some(format!(
+                "Box::new(MachineKit::new({}))",
+                global_index("kit")
+            )),
+            ..g("kit", "KIT").dropdown().wide(56.0)
+        },
+        RX + 36.0,
+        my_row,
+        28.0,
+    );
+    p.button(
+        "modern",
+        format!("Box::new(ParamToggle::new({}))", global_index("modern")),
+        RX + 104.0,
+        my_row + 16.0,
+        "MODERN",
+    );
+    p.control(&g("master", "MASTER"), RX + 165.0, my_row, 28.0);
     // In, gain reduction (clip and glue), out.
     let (my, mh) = (y + 34.0, PY + PH - y - 58.0);
     let mx = RX + 208.0;
@@ -769,7 +774,7 @@ fn mixer(p: &mut Plate) {
             );
         }
         // The level fader.
-        let (fw, fh) = (20.0, 140.0);
+        let (fw, fh) = (20.0, 164.0);
         let fy = PY + PH - fh - 30.0;
         let fx = cx - 18.0;
         p.well(fx, fy, fw, fh);

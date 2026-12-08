@@ -178,6 +178,12 @@ impl Drums {
         match p {
             Param::Global(Global::Master) => self.master.set(master_gain(value)),
             Param::Global(Global::Kit) => self.kit_wide(value),
+            Param::Global(Global::Modern) => {
+                for v in &mut self.voices {
+                    v.set_modern(value >= 0.5);
+                }
+                self.reverb.set(Global::Modern, value, &self.values);
+            }
             Param::Voice(v, VoiceParam::Kit) => {
                 self.kit(v, value);
                 self.voices[v.position()].set_kit(value);
