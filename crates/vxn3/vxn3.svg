@@ -404,29 +404,31 @@
   <rect x="30" y="110" width="28" height="3" fill="#e9e6df"/>
   <text x="38" y="136" font-size="13" fill="#e9e6df" text-anchor="start" letter-spacing="3" font-family="'Jost*'" font-weight="500">KICK</text>
   <text x="774" y="134" font-size="7" fill="#a9a69e" text-anchor="end" letter-spacing="1.5" font-family="'Jost*'" font-weight="500">ESC OR CLICK OUTSIDE TO CLOSE</text>
-  <rect x="34" y="148" width="160" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="34" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
   <rect x="44" y="167" width="18" height="2" fill="#9bc27a"/>
   <text x="68" y="169" font-size="10" fill="#9bc27a" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">KIT</text>
-  <rect x="41" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="74" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="154" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="154" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <rect x="202" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="212" y="167" width="18" height="2" fill="#cfc9bd"/>
-  <text x="236" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
-  <circle cx="237" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="237" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="307" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="307" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="377" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="377" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="420" y="148" width="120" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="430" y="167" width="18" height="2" fill="#e9e6df"/>
-  <text x="454" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="450" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="450" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <rect x="491" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="510" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
+  <rect x="36" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="69" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
+  <circle cx="139" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="139" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
+  <circle cx="209" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="209" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">BODY·NOISE</text>
+  <rect x="252" y="148" width="200" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="262" y="167" width="18" height="2" fill="#cfc9bd"/>
+  <text x="286" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
+  <circle cx="285.33334" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="285.33334" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
+  <circle cx="352" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="352" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
+  <circle cx="418.66666" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="418.66666" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
+  <rect x="460" y="148" width="110" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="470" y="167" width="18" height="2" fill="#e9e6df"/>
+  <text x="494" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <circle cx="487.5" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="487.5" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <rect x="523.5" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="542.5" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
 </g>
 <g id="popup.voice.2">
   <rect x="24" y="110" width="768" height="151" fill="#1c1d21"/>
@@ -435,38 +437,40 @@
   <rect x="86" y="110" width="28" height="3" fill="#e9e6df"/>
   <text x="38" y="136" font-size="13" fill="#e9e6df" text-anchor="start" letter-spacing="3" font-family="'Jost*'" font-weight="500">SNARE</text>
   <text x="774" y="134" font-size="7" fill="#a9a69e" text-anchor="end" letter-spacing="1.5" font-family="'Jost*'" font-weight="500">ESC OR CLICK OUTSIDE TO CLOSE</text>
-  <rect x="34" y="148" width="160" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="34" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
   <rect x="44" y="167" width="18" height="2" fill="#9bc27a"/>
   <text x="68" y="169" font-size="10" fill="#9bc27a" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">KIT</text>
-  <rect x="41" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="74" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="154" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="154" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <rect x="202" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="212" y="167" width="18" height="2" fill="#cfc9bd"/>
-  <text x="236" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
-  <circle cx="237" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="237" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="307" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="307" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="377" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="377" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="420" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="430" y="167" width="18" height="2" fill="#e0a24a"/>
-  <text x="454" y="169" font-size="10" fill="#e0a24a" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">MACROS</text>
-  <circle cx="455" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="455" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">WEIGHT</text>
-  <circle cx="525" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="525" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CRACK</text>
-  <circle cx="595" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="595" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SIZE</text>
-  <rect x="638" y="148" width="120" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="648" y="167" width="18" height="2" fill="#e9e6df"/>
-  <text x="672" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="668" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="668" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <rect x="709" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="728" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
+  <rect x="36" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="69" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
+  <circle cx="139" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="139" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
+  <circle cx="209" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="209" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">BODY·NOISE</text>
+  <rect x="252" y="148" width="200" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="262" y="167" width="18" height="2" fill="#cfc9bd"/>
+  <text x="286" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
+  <circle cx="285.33334" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="285.33334" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
+  <circle cx="352" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="352" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
+  <circle cx="418.66666" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="418.66666" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
+  <rect x="460" y="148" width="200" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="470" y="167" width="18" height="2" fill="#e0a24a"/>
+  <text x="494" y="169" font-size="10" fill="#e0a24a" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">MACROS</text>
+  <circle cx="493.33334" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="493.33334" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">WEIGHT</text>
+  <circle cx="560" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="560" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CRACK</text>
+  <circle cx="626.6666" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="626.6666" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SIZE</text>
+  <rect x="668" y="148" width="110" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="678" y="167" width="18" height="2" fill="#e9e6df"/>
+  <text x="702" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <circle cx="695.5" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="695.5" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <rect x="731.5" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="750.5" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
 </g>
 <g id="popup.voice.3">
   <rect x="24" y="110" width="768" height="151" fill="#1c1d21"/>
@@ -475,29 +479,31 @@
   <rect x="142" y="110" width="28" height="3" fill="#e9e6df"/>
   <text x="38" y="136" font-size="13" fill="#e9e6df" text-anchor="start" letter-spacing="3" font-family="'Jost*'" font-weight="500">RIM</text>
   <text x="774" y="134" font-size="7" fill="#a9a69e" text-anchor="end" letter-spacing="1.5" font-family="'Jost*'" font-weight="500">ESC OR CLICK OUTSIDE TO CLOSE</text>
-  <rect x="34" y="148" width="160" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="34" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
   <rect x="44" y="167" width="18" height="2" fill="#9bc27a"/>
   <text x="68" y="169" font-size="10" fill="#9bc27a" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">KIT</text>
-  <rect x="41" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="74" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="154" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="154" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <rect x="202" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="212" y="167" width="18" height="2" fill="#cfc9bd"/>
-  <text x="236" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
-  <circle cx="237" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="237" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="307" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="307" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="377" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="377" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="420" y="148" width="120" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="430" y="167" width="18" height="2" fill="#e9e6df"/>
-  <text x="454" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="450" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="450" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <rect x="491" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="510" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
+  <rect x="36" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="69" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
+  <circle cx="139" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="139" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
+  <circle cx="209" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="209" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">BODY·NOISE</text>
+  <rect x="252" y="148" width="200" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="262" y="167" width="18" height="2" fill="#cfc9bd"/>
+  <text x="286" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
+  <circle cx="285.33334" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="285.33334" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
+  <circle cx="352" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="352" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
+  <circle cx="418.66666" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="418.66666" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
+  <rect x="460" y="148" width="110" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="470" y="167" width="18" height="2" fill="#e9e6df"/>
+  <text x="494" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <circle cx="487.5" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="487.5" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <rect x="523.5" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="542.5" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
 </g>
 <g id="popup.voice.4">
   <rect x="24" y="110" width="768" height="151" fill="#1c1d21"/>
@@ -506,29 +512,31 @@
   <rect x="198" y="110" width="28" height="3" fill="#e9e6df"/>
   <text x="38" y="136" font-size="13" fill="#e9e6df" text-anchor="start" letter-spacing="3" font-family="'Jost*'" font-weight="500">CLAP</text>
   <text x="774" y="134" font-size="7" fill="#a9a69e" text-anchor="end" letter-spacing="1.5" font-family="'Jost*'" font-weight="500">ESC OR CLICK OUTSIDE TO CLOSE</text>
-  <rect x="34" y="148" width="160" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="34" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
   <rect x="44" y="167" width="18" height="2" fill="#9bc27a"/>
   <text x="68" y="169" font-size="10" fill="#9bc27a" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">KIT</text>
-  <rect x="41" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="74" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="154" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="154" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <rect x="202" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="212" y="167" width="18" height="2" fill="#cfc9bd"/>
-  <text x="236" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
-  <circle cx="237" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="237" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="307" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="307" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="377" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="377" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="420" y="148" width="120" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="430" y="167" width="18" height="2" fill="#e9e6df"/>
-  <text x="454" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="450" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="450" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <rect x="491" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="510" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
+  <rect x="36" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="69" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
+  <circle cx="139" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="139" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
+  <circle cx="209" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="209" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">BODY·NOISE</text>
+  <rect x="252" y="148" width="200" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="262" y="167" width="18" height="2" fill="#cfc9bd"/>
+  <text x="286" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
+  <circle cx="285.33334" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="285.33334" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
+  <circle cx="352" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="352" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
+  <circle cx="418.66666" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="418.66666" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
+  <rect x="460" y="148" width="110" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="470" y="167" width="18" height="2" fill="#e9e6df"/>
+  <text x="494" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <circle cx="487.5" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="487.5" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <rect x="523.5" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="542.5" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
 </g>
 <g id="popup.voice.5">
   <rect x="24" y="110" width="768" height="151" fill="#1c1d21"/>
@@ -537,29 +545,31 @@
   <rect x="254" y="110" width="28" height="3" fill="#e9e6df"/>
   <text x="38" y="136" font-size="13" fill="#e9e6df" text-anchor="start" letter-spacing="3" font-family="'Jost*'" font-weight="500">LOW TOM</text>
   <text x="774" y="134" font-size="7" fill="#a9a69e" text-anchor="end" letter-spacing="1.5" font-family="'Jost*'" font-weight="500">ESC OR CLICK OUTSIDE TO CLOSE</text>
-  <rect x="34" y="148" width="160" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="34" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
   <rect x="44" y="167" width="18" height="2" fill="#9bc27a"/>
   <text x="68" y="169" font-size="10" fill="#9bc27a" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">KIT</text>
-  <rect x="41" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="74" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="154" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="154" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <rect x="202" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="212" y="167" width="18" height="2" fill="#cfc9bd"/>
-  <text x="236" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
-  <circle cx="237" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="237" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="307" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="307" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="377" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="377" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="420" y="148" width="120" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="430" y="167" width="18" height="2" fill="#e9e6df"/>
-  <text x="454" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="450" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="450" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <rect x="491" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="510" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
+  <rect x="36" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="69" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
+  <circle cx="139" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="139" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
+  <circle cx="209" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="209" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">BODY·NOISE</text>
+  <rect x="252" y="148" width="200" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="262" y="167" width="18" height="2" fill="#cfc9bd"/>
+  <text x="286" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
+  <circle cx="285.33334" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="285.33334" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
+  <circle cx="352" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="352" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
+  <circle cx="418.66666" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="418.66666" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
+  <rect x="460" y="148" width="110" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="470" y="167" width="18" height="2" fill="#e9e6df"/>
+  <text x="494" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <circle cx="487.5" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="487.5" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <rect x="523.5" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="542.5" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
 </g>
 <g id="popup.voice.6">
   <rect x="24" y="110" width="768" height="151" fill="#1c1d21"/>
@@ -568,29 +578,31 @@
   <rect x="310" y="110" width="28" height="3" fill="#e9e6df"/>
   <text x="38" y="136" font-size="13" fill="#e9e6df" text-anchor="start" letter-spacing="3" font-family="'Jost*'" font-weight="500">MID TOM</text>
   <text x="774" y="134" font-size="7" fill="#a9a69e" text-anchor="end" letter-spacing="1.5" font-family="'Jost*'" font-weight="500">ESC OR CLICK OUTSIDE TO CLOSE</text>
-  <rect x="34" y="148" width="160" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="34" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
   <rect x="44" y="167" width="18" height="2" fill="#9bc27a"/>
   <text x="68" y="169" font-size="10" fill="#9bc27a" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">KIT</text>
-  <rect x="41" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="74" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="154" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="154" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <rect x="202" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="212" y="167" width="18" height="2" fill="#cfc9bd"/>
-  <text x="236" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
-  <circle cx="237" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="237" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="307" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="307" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="377" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="377" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="420" y="148" width="120" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="430" y="167" width="18" height="2" fill="#e9e6df"/>
-  <text x="454" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="450" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="450" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <rect x="491" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="510" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
+  <rect x="36" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="69" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
+  <circle cx="139" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="139" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
+  <circle cx="209" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="209" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">BODY·NOISE</text>
+  <rect x="252" y="148" width="200" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="262" y="167" width="18" height="2" fill="#cfc9bd"/>
+  <text x="286" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
+  <circle cx="285.33334" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="285.33334" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
+  <circle cx="352" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="352" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
+  <circle cx="418.66666" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="418.66666" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
+  <rect x="460" y="148" width="110" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="470" y="167" width="18" height="2" fill="#e9e6df"/>
+  <text x="494" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <circle cx="487.5" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="487.5" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <rect x="523.5" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="542.5" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
 </g>
 <g id="popup.voice.7">
   <rect x="24" y="110" width="768" height="151" fill="#1c1d21"/>
@@ -599,29 +611,31 @@
   <rect x="366" y="110" width="28" height="3" fill="#e9e6df"/>
   <text x="38" y="136" font-size="13" fill="#e9e6df" text-anchor="start" letter-spacing="3" font-family="'Jost*'" font-weight="500">HIGH TOM</text>
   <text x="774" y="134" font-size="7" fill="#a9a69e" text-anchor="end" letter-spacing="1.5" font-family="'Jost*'" font-weight="500">ESC OR CLICK OUTSIDE TO CLOSE</text>
-  <rect x="34" y="148" width="160" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="34" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
   <rect x="44" y="167" width="18" height="2" fill="#9bc27a"/>
   <text x="68" y="169" font-size="10" fill="#9bc27a" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">KIT</text>
-  <rect x="41" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="74" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="154" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="154" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <rect x="202" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="212" y="167" width="18" height="2" fill="#cfc9bd"/>
-  <text x="236" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
-  <circle cx="237" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="237" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="307" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="307" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="377" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="377" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="420" y="148" width="120" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="430" y="167" width="18" height="2" fill="#e9e6df"/>
-  <text x="454" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="450" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="450" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <rect x="491" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="510" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
+  <rect x="36" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="69" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
+  <circle cx="139" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="139" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
+  <circle cx="209" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="209" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">BODY·NOISE</text>
+  <rect x="252" y="148" width="200" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="262" y="167" width="18" height="2" fill="#cfc9bd"/>
+  <text x="286" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
+  <circle cx="285.33334" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="285.33334" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
+  <circle cx="352" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="352" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
+  <circle cx="418.66666" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="418.66666" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
+  <rect x="460" y="148" width="110" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="470" y="167" width="18" height="2" fill="#e9e6df"/>
+  <text x="494" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <circle cx="487.5" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="487.5" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <rect x="523.5" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="542.5" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
 </g>
 <g id="popup.voice.8">
   <rect x="24" y="110" width="768" height="151" fill="#1c1d21"/>
@@ -630,29 +644,31 @@
   <rect x="422" y="110" width="28" height="3" fill="#e9e6df"/>
   <text x="38" y="136" font-size="13" fill="#e9e6df" text-anchor="start" letter-spacing="3" font-family="'Jost*'" font-weight="500">CLOSED HAT</text>
   <text x="774" y="134" font-size="7" fill="#a9a69e" text-anchor="end" letter-spacing="1.5" font-family="'Jost*'" font-weight="500">ESC OR CLICK OUTSIDE TO CLOSE</text>
-  <rect x="34" y="148" width="160" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="34" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
   <rect x="44" y="167" width="18" height="2" fill="#9bc27a"/>
   <text x="68" y="169" font-size="10" fill="#9bc27a" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">KIT</text>
-  <rect x="41" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="74" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="154" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="154" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <rect x="202" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="212" y="167" width="18" height="2" fill="#cfc9bd"/>
-  <text x="236" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
-  <circle cx="237" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="237" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="307" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="307" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="377" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="377" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="420" y="148" width="120" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="430" y="167" width="18" height="2" fill="#e9e6df"/>
-  <text x="454" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="450" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="450" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <rect x="491" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="510" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
+  <rect x="36" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="69" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
+  <circle cx="139" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="139" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
+  <circle cx="209" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="209" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">BODY·NOISE</text>
+  <rect x="252" y="148" width="200" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="262" y="167" width="18" height="2" fill="#cfc9bd"/>
+  <text x="286" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
+  <circle cx="285.33334" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="285.33334" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
+  <circle cx="352" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="352" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
+  <circle cx="418.66666" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="418.66666" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
+  <rect x="460" y="148" width="110" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="470" y="167" width="18" height="2" fill="#e9e6df"/>
+  <text x="494" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <circle cx="487.5" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="487.5" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <rect x="523.5" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="542.5" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
 </g>
 <g id="popup.voice.9">
   <rect x="24" y="110" width="768" height="151" fill="#1c1d21"/>
@@ -661,29 +677,31 @@
   <rect x="478" y="110" width="28" height="3" fill="#e9e6df"/>
   <text x="38" y="136" font-size="13" fill="#e9e6df" text-anchor="start" letter-spacing="3" font-family="'Jost*'" font-weight="500">OPEN HAT</text>
   <text x="774" y="134" font-size="7" fill="#a9a69e" text-anchor="end" letter-spacing="1.5" font-family="'Jost*'" font-weight="500">ESC OR CLICK OUTSIDE TO CLOSE</text>
-  <rect x="34" y="148" width="160" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="34" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
   <rect x="44" y="167" width="18" height="2" fill="#9bc27a"/>
   <text x="68" y="169" font-size="10" fill="#9bc27a" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">KIT</text>
-  <rect x="41" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="74" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="154" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="154" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <rect x="202" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="212" y="167" width="18" height="2" fill="#cfc9bd"/>
-  <text x="236" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
-  <circle cx="237" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="237" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="307" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="307" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="377" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="377" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="420" y="148" width="120" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="430" y="167" width="18" height="2" fill="#e9e6df"/>
-  <text x="454" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="450" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="450" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <rect x="491" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="510" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
+  <rect x="36" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="69" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
+  <circle cx="139" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="139" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
+  <circle cx="209" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="209" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">BODY·NOISE</text>
+  <rect x="252" y="148" width="200" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="262" y="167" width="18" height="2" fill="#cfc9bd"/>
+  <text x="286" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
+  <circle cx="285.33334" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="285.33334" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
+  <circle cx="352" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="352" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
+  <circle cx="418.66666" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="418.66666" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
+  <rect x="460" y="148" width="110" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="470" y="167" width="18" height="2" fill="#e9e6df"/>
+  <text x="494" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <circle cx="487.5" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="487.5" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <rect x="523.5" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="542.5" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
 </g>
 <g id="popup.voice.10">
   <rect x="24" y="110" width="768" height="151" fill="#1c1d21"/>
@@ -692,29 +710,31 @@
   <rect x="534" y="110" width="28" height="3" fill="#e9e6df"/>
   <text x="38" y="136" font-size="13" fill="#e9e6df" text-anchor="start" letter-spacing="3" font-family="'Jost*'" font-weight="500">CRASH</text>
   <text x="774" y="134" font-size="7" fill="#a9a69e" text-anchor="end" letter-spacing="1.5" font-family="'Jost*'" font-weight="500">ESC OR CLICK OUTSIDE TO CLOSE</text>
-  <rect x="34" y="148" width="160" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="34" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
   <rect x="44" y="167" width="18" height="2" fill="#9bc27a"/>
   <text x="68" y="169" font-size="10" fill="#9bc27a" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">KIT</text>
-  <rect x="41" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="74" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="154" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="154" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <rect x="202" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="212" y="167" width="18" height="2" fill="#cfc9bd"/>
-  <text x="236" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
-  <circle cx="237" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="237" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="307" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="307" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="377" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="377" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="420" y="148" width="120" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="430" y="167" width="18" height="2" fill="#e9e6df"/>
-  <text x="454" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="450" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="450" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <rect x="491" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="510" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
+  <rect x="36" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="69" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
+  <circle cx="139" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="139" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
+  <circle cx="209" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="209" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">BODY·NOISE</text>
+  <rect x="252" y="148" width="200" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="262" y="167" width="18" height="2" fill="#cfc9bd"/>
+  <text x="286" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
+  <circle cx="285.33334" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="285.33334" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
+  <circle cx="352" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="352" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
+  <circle cx="418.66666" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="418.66666" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
+  <rect x="460" y="148" width="110" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="470" y="167" width="18" height="2" fill="#e9e6df"/>
+  <text x="494" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <circle cx="487.5" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="487.5" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <rect x="523.5" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="542.5" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
 </g>
 <g id="popup.voice.11">
   <rect x="24" y="110" width="768" height="151" fill="#1c1d21"/>
@@ -723,29 +743,31 @@
   <rect x="590" y="110" width="28" height="3" fill="#e9e6df"/>
   <text x="38" y="136" font-size="13" fill="#e9e6df" text-anchor="start" letter-spacing="3" font-family="'Jost*'" font-weight="500">RIDE</text>
   <text x="774" y="134" font-size="7" fill="#a9a69e" text-anchor="end" letter-spacing="1.5" font-family="'Jost*'" font-weight="500">ESC OR CLICK OUTSIDE TO CLOSE</text>
-  <rect x="34" y="148" width="160" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="34" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
   <rect x="44" y="167" width="18" height="2" fill="#9bc27a"/>
   <text x="68" y="169" font-size="10" fill="#9bc27a" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">KIT</text>
-  <rect x="41" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="74" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="154" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="154" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <rect x="202" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="212" y="167" width="18" height="2" fill="#cfc9bd"/>
-  <text x="236" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
-  <circle cx="237" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="237" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="307" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="307" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="377" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="377" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="420" y="148" width="120" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="430" y="167" width="18" height="2" fill="#e9e6df"/>
-  <text x="454" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="450" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="450" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <rect x="491" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="510" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
+  <rect x="36" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="69" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
+  <circle cx="139" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="139" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
+  <circle cx="209" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="209" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">BODY·NOISE</text>
+  <rect x="252" y="148" width="200" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="262" y="167" width="18" height="2" fill="#cfc9bd"/>
+  <text x="286" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
+  <circle cx="285.33334" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="285.33334" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
+  <circle cx="352" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="352" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
+  <circle cx="418.66666" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="418.66666" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
+  <rect x="460" y="148" width="110" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="470" y="167" width="18" height="2" fill="#e9e6df"/>
+  <text x="494" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <circle cx="487.5" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="487.5" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <rect x="523.5" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="542.5" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
 </g>
 <g id="popup.voice.12">
   <rect x="24" y="110" width="768" height="151" fill="#1c1d21"/>
@@ -754,29 +776,31 @@
   <rect x="646" y="110" width="28" height="3" fill="#e9e6df"/>
   <text x="38" y="136" font-size="13" fill="#e9e6df" text-anchor="start" letter-spacing="3" font-family="'Jost*'" font-weight="500">COWBELL</text>
   <text x="774" y="134" font-size="7" fill="#a9a69e" text-anchor="end" letter-spacing="1.5" font-family="'Jost*'" font-weight="500">ESC OR CLICK OUTSIDE TO CLOSE</text>
-  <rect x="34" y="148" width="160" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="34" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
   <rect x="44" y="167" width="18" height="2" fill="#9bc27a"/>
   <text x="68" y="169" font-size="10" fill="#9bc27a" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">KIT</text>
-  <rect x="41" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="74" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="154" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="154" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <rect x="202" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="212" y="167" width="18" height="2" fill="#cfc9bd"/>
-  <text x="236" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
-  <circle cx="237" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="237" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="307" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="307" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="377" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="377" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="420" y="148" width="120" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="430" y="167" width="18" height="2" fill="#e9e6df"/>
-  <text x="454" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="450" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="450" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <rect x="491" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="510" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
+  <rect x="36" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="69" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
+  <circle cx="139" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="139" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
+  <circle cx="209" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="209" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">BODY·NOISE</text>
+  <rect x="252" y="148" width="200" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="262" y="167" width="18" height="2" fill="#cfc9bd"/>
+  <text x="286" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
+  <circle cx="285.33334" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="285.33334" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
+  <circle cx="352" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="352" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
+  <circle cx="418.66666" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="418.66666" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
+  <rect x="460" y="148" width="110" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="470" y="167" width="18" height="2" fill="#e9e6df"/>
+  <text x="494" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <circle cx="487.5" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="487.5" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <rect x="523.5" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="542.5" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
 </g>
 <g id="popup.voice.13">
   <rect x="24" y="110" width="768" height="151" fill="#1c1d21"/>
@@ -785,29 +809,31 @@
   <rect x="702" y="110" width="28" height="3" fill="#e9e6df"/>
   <text x="38" y="136" font-size="13" fill="#e9e6df" text-anchor="start" letter-spacing="3" font-family="'Jost*'" font-weight="500">CLAVES</text>
   <text x="774" y="134" font-size="7" fill="#a9a69e" text-anchor="end" letter-spacing="1.5" font-family="'Jost*'" font-weight="500">ESC OR CLICK OUTSIDE TO CLOSE</text>
-  <rect x="34" y="148" width="160" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="34" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
   <rect x="44" y="167" width="18" height="2" fill="#9bc27a"/>
   <text x="68" y="169" font-size="10" fill="#9bc27a" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">KIT</text>
-  <rect x="41" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="74" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="154" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="154" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <rect x="202" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="212" y="167" width="18" height="2" fill="#cfc9bd"/>
-  <text x="236" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
-  <circle cx="237" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="237" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="307" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="307" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="377" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="377" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="420" y="148" width="120" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="430" y="167" width="18" height="2" fill="#e9e6df"/>
-  <text x="454" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="450" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="450" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <rect x="491" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="510" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
+  <rect x="36" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="69" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
+  <circle cx="139" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="139" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
+  <circle cx="209" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="209" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">BODY·NOISE</text>
+  <rect x="252" y="148" width="200" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="262" y="167" width="18" height="2" fill="#cfc9bd"/>
+  <text x="286" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
+  <circle cx="285.33334" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="285.33334" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
+  <circle cx="352" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="352" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
+  <circle cx="418.66666" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="418.66666" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
+  <rect x="460" y="148" width="110" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="470" y="167" width="18" height="2" fill="#e9e6df"/>
+  <text x="494" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <circle cx="487.5" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="487.5" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <rect x="523.5" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="542.5" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
 </g>
 <g id="popup.voice.14">
   <rect x="24" y="110" width="768" height="151" fill="#1c1d21"/>
@@ -816,29 +842,31 @@
   <rect x="758" y="110" width="28" height="3" fill="#e9e6df"/>
   <text x="38" y="136" font-size="13" fill="#e9e6df" text-anchor="start" letter-spacing="3" font-family="'Jost*'" font-weight="500">TAMBOURINE</text>
   <text x="774" y="134" font-size="7" fill="#a9a69e" text-anchor="end" letter-spacing="1.5" font-family="'Jost*'" font-weight="500">ESC OR CLICK OUTSIDE TO CLOSE</text>
-  <rect x="34" y="148" width="160" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="34" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
   <rect x="44" y="167" width="18" height="2" fill="#9bc27a"/>
   <text x="68" y="169" font-size="10" fill="#9bc27a" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">KIT</text>
-  <rect x="41" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="74" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="154" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="154" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <rect x="202" y="148" width="210" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="212" y="167" width="18" height="2" fill="#cfc9bd"/>
-  <text x="236" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
-  <circle cx="237" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="237" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="307" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="307" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="377" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="377" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="420" y="148" width="120" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="430" y="167" width="18" height="2" fill="#e9e6df"/>
-  <text x="454" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="450" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
-  <text x="450" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <rect x="491" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="510" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
+  <rect x="36" y="187" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="69" y="220" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
+  <circle cx="139" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="139" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
+  <circle cx="209" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="209" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">BODY·NOISE</text>
+  <rect x="252" y="148" width="200" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="262" y="167" width="18" height="2" fill="#cfc9bd"/>
+  <text x="286" y="169" font-size="10" fill="#cfc9bd" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CHAIN</text>
+  <circle cx="285.33334" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="285.33334" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
+  <circle cx="352" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="352" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
+  <circle cx="418.66666" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="418.66666" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
+  <rect x="460" y="148" width="110" height="103" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="470" y="167" width="18" height="2" fill="#e9e6df"/>
+  <text x="494" y="169" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <circle cx="487.5" cy="197" r="21" fill="#17181b" stroke="#3b3e45"/>
+  <text x="487.5" y="229" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
+  <rect x="523.5" y="194" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <text x="542.5" y="223" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
 </g>
 <g id="controls">
     <rect id="button.pad_kick" x="172" y="32" width="34" height="20" fill="#ff00ff"/>
@@ -1030,133 +1058,147 @@
     <rect id="fader.mix_tambourine_level" x="754" y="454" width="20" height="140" fill="#ff00ff"/>
     <rect id="meter.mix_tambourine_out" x="780" y="454" width="10" height="140" fill="#ff00ff"/>
   <g data-page="voice.1">
-    <rect id="dropdown.kick_kit" x="43" y="189" width="62" height="16" fill="#ff00ff"/>
-    <circle id="knob.kick_decay" cx="154" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.kick_drive" cx="237" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.kick_tilt" cx="307" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.kick_transient" cx="377" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.kick_note" cx="450" cy="197" r="17" fill="#ff00ff"/>
-    <rect id="button.kick_learn" x="493" y="196" width="34" height="14" fill="#ff00ff"/>
+    <rect id="dropdown.kick_kit" x="38" y="189" width="62" height="16" fill="#ff00ff"/>
+    <circle id="knob.kick_decay" cx="139" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.kick_balance" cx="209" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.kick_drive" cx="285.33334" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.kick_tilt" cx="352" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.kick_transient" cx="418.66666" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.kick_note" cx="487.5" cy="197" r="17" fill="#ff00ff"/>
+    <rect id="button.kick_learn" x="525.5" y="196" width="34" height="14" fill="#ff00ff"/>
   </g>
   <g data-page="voice.2">
-    <rect id="dropdown.snare_kit" x="43" y="189" width="62" height="16" fill="#ff00ff"/>
-    <circle id="knob.snare_decay" cx="154" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.snare_drive" cx="237" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.snare_tilt" cx="307" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.snare_transient" cx="377" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.weight" cx="455" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.crack" cx="525" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.size" cx="595" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.snare_note" cx="668" cy="197" r="17" fill="#ff00ff"/>
-    <rect id="button.snare_learn" x="711" y="196" width="34" height="14" fill="#ff00ff"/>
+    <rect id="dropdown.snare_kit" x="38" y="189" width="62" height="16" fill="#ff00ff"/>
+    <circle id="knob.snare_decay" cx="139" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.snare_balance" cx="209" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.snare_drive" cx="285.33334" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.snare_tilt" cx="352" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.snare_transient" cx="418.66666" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.weight" cx="493.33334" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.crack" cx="560" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.size" cx="626.6666" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.snare_note" cx="695.5" cy="197" r="17" fill="#ff00ff"/>
+    <rect id="button.snare_learn" x="733.5" y="196" width="34" height="14" fill="#ff00ff"/>
   </g>
   <g data-page="voice.3">
-    <rect id="dropdown.rim_kit" x="43" y="189" width="62" height="16" fill="#ff00ff"/>
-    <circle id="knob.rim_decay" cx="154" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.rim_drive" cx="237" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.rim_tilt" cx="307" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.rim_transient" cx="377" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.rim_note" cx="450" cy="197" r="17" fill="#ff00ff"/>
-    <rect id="button.rim_learn" x="493" y="196" width="34" height="14" fill="#ff00ff"/>
+    <rect id="dropdown.rim_kit" x="38" y="189" width="62" height="16" fill="#ff00ff"/>
+    <circle id="knob.rim_decay" cx="139" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.rim_balance" cx="209" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.rim_drive" cx="285.33334" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.rim_tilt" cx="352" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.rim_transient" cx="418.66666" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.rim_note" cx="487.5" cy="197" r="17" fill="#ff00ff"/>
+    <rect id="button.rim_learn" x="525.5" y="196" width="34" height="14" fill="#ff00ff"/>
   </g>
   <g data-page="voice.4">
-    <rect id="dropdown.clap_kit" x="43" y="189" width="62" height="16" fill="#ff00ff"/>
-    <circle id="knob.clap_decay" cx="154" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.clap_drive" cx="237" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.clap_tilt" cx="307" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.clap_transient" cx="377" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.clap_note" cx="450" cy="197" r="17" fill="#ff00ff"/>
-    <rect id="button.clap_learn" x="493" y="196" width="34" height="14" fill="#ff00ff"/>
+    <rect id="dropdown.clap_kit" x="38" y="189" width="62" height="16" fill="#ff00ff"/>
+    <circle id="knob.clap_decay" cx="139" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.clap_balance" cx="209" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.clap_drive" cx="285.33334" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.clap_tilt" cx="352" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.clap_transient" cx="418.66666" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.clap_note" cx="487.5" cy="197" r="17" fill="#ff00ff"/>
+    <rect id="button.clap_learn" x="525.5" y="196" width="34" height="14" fill="#ff00ff"/>
   </g>
   <g data-page="voice.5">
-    <rect id="dropdown.low_tom_kit" x="43" y="189" width="62" height="16" fill="#ff00ff"/>
-    <circle id="knob.low_tom_decay" cx="154" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.low_tom_drive" cx="237" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.low_tom_tilt" cx="307" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.low_tom_transient" cx="377" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.low_tom_note" cx="450" cy="197" r="17" fill="#ff00ff"/>
-    <rect id="button.low_tom_learn" x="493" y="196" width="34" height="14" fill="#ff00ff"/>
+    <rect id="dropdown.low_tom_kit" x="38" y="189" width="62" height="16" fill="#ff00ff"/>
+    <circle id="knob.low_tom_decay" cx="139" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.low_tom_balance" cx="209" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.low_tom_drive" cx="285.33334" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.low_tom_tilt" cx="352" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.low_tom_transient" cx="418.66666" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.low_tom_note" cx="487.5" cy="197" r="17" fill="#ff00ff"/>
+    <rect id="button.low_tom_learn" x="525.5" y="196" width="34" height="14" fill="#ff00ff"/>
   </g>
   <g data-page="voice.6">
-    <rect id="dropdown.mid_tom_kit" x="43" y="189" width="62" height="16" fill="#ff00ff"/>
-    <circle id="knob.mid_tom_decay" cx="154" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.mid_tom_drive" cx="237" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.mid_tom_tilt" cx="307" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.mid_tom_transient" cx="377" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.mid_tom_note" cx="450" cy="197" r="17" fill="#ff00ff"/>
-    <rect id="button.mid_tom_learn" x="493" y="196" width="34" height="14" fill="#ff00ff"/>
+    <rect id="dropdown.mid_tom_kit" x="38" y="189" width="62" height="16" fill="#ff00ff"/>
+    <circle id="knob.mid_tom_decay" cx="139" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.mid_tom_balance" cx="209" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.mid_tom_drive" cx="285.33334" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.mid_tom_tilt" cx="352" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.mid_tom_transient" cx="418.66666" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.mid_tom_note" cx="487.5" cy="197" r="17" fill="#ff00ff"/>
+    <rect id="button.mid_tom_learn" x="525.5" y="196" width="34" height="14" fill="#ff00ff"/>
   </g>
   <g data-page="voice.7">
-    <rect id="dropdown.high_tom_kit" x="43" y="189" width="62" height="16" fill="#ff00ff"/>
-    <circle id="knob.high_tom_decay" cx="154" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.high_tom_drive" cx="237" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.high_tom_tilt" cx="307" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.high_tom_transient" cx="377" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.high_tom_note" cx="450" cy="197" r="17" fill="#ff00ff"/>
-    <rect id="button.high_tom_learn" x="493" y="196" width="34" height="14" fill="#ff00ff"/>
+    <rect id="dropdown.high_tom_kit" x="38" y="189" width="62" height="16" fill="#ff00ff"/>
+    <circle id="knob.high_tom_decay" cx="139" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.high_tom_balance" cx="209" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.high_tom_drive" cx="285.33334" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.high_tom_tilt" cx="352" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.high_tom_transient" cx="418.66666" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.high_tom_note" cx="487.5" cy="197" r="17" fill="#ff00ff"/>
+    <rect id="button.high_tom_learn" x="525.5" y="196" width="34" height="14" fill="#ff00ff"/>
   </g>
   <g data-page="voice.8">
-    <rect id="dropdown.closed_hat_kit" x="43" y="189" width="62" height="16" fill="#ff00ff"/>
-    <circle id="knob.closed_hat_decay" cx="154" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.closed_hat_drive" cx="237" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.closed_hat_tilt" cx="307" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.closed_hat_transient" cx="377" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.closed_hat_note" cx="450" cy="197" r="17" fill="#ff00ff"/>
-    <rect id="button.closed_hat_learn" x="493" y="196" width="34" height="14" fill="#ff00ff"/>
+    <rect id="dropdown.closed_hat_kit" x="38" y="189" width="62" height="16" fill="#ff00ff"/>
+    <circle id="knob.closed_hat_decay" cx="139" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.closed_hat_balance" cx="209" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.closed_hat_drive" cx="285.33334" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.closed_hat_tilt" cx="352" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.closed_hat_transient" cx="418.66666" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.closed_hat_note" cx="487.5" cy="197" r="17" fill="#ff00ff"/>
+    <rect id="button.closed_hat_learn" x="525.5" y="196" width="34" height="14" fill="#ff00ff"/>
   </g>
   <g data-page="voice.9">
-    <rect id="dropdown.open_hat_kit" x="43" y="189" width="62" height="16" fill="#ff00ff"/>
-    <circle id="knob.open_hat_decay" cx="154" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.open_hat_drive" cx="237" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.open_hat_tilt" cx="307" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.open_hat_transient" cx="377" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.open_hat_note" cx="450" cy="197" r="17" fill="#ff00ff"/>
-    <rect id="button.open_hat_learn" x="493" y="196" width="34" height="14" fill="#ff00ff"/>
+    <rect id="dropdown.open_hat_kit" x="38" y="189" width="62" height="16" fill="#ff00ff"/>
+    <circle id="knob.open_hat_decay" cx="139" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.open_hat_balance" cx="209" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.open_hat_drive" cx="285.33334" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.open_hat_tilt" cx="352" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.open_hat_transient" cx="418.66666" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.open_hat_note" cx="487.5" cy="197" r="17" fill="#ff00ff"/>
+    <rect id="button.open_hat_learn" x="525.5" y="196" width="34" height="14" fill="#ff00ff"/>
   </g>
   <g data-page="voice.10">
-    <rect id="dropdown.crash_kit" x="43" y="189" width="62" height="16" fill="#ff00ff"/>
-    <circle id="knob.crash_decay" cx="154" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.crash_drive" cx="237" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.crash_tilt" cx="307" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.crash_transient" cx="377" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.crash_note" cx="450" cy="197" r="17" fill="#ff00ff"/>
-    <rect id="button.crash_learn" x="493" y="196" width="34" height="14" fill="#ff00ff"/>
+    <rect id="dropdown.crash_kit" x="38" y="189" width="62" height="16" fill="#ff00ff"/>
+    <circle id="knob.crash_decay" cx="139" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.crash_balance" cx="209" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.crash_drive" cx="285.33334" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.crash_tilt" cx="352" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.crash_transient" cx="418.66666" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.crash_note" cx="487.5" cy="197" r="17" fill="#ff00ff"/>
+    <rect id="button.crash_learn" x="525.5" y="196" width="34" height="14" fill="#ff00ff"/>
   </g>
   <g data-page="voice.11">
-    <rect id="dropdown.ride_kit" x="43" y="189" width="62" height="16" fill="#ff00ff"/>
-    <circle id="knob.ride_decay" cx="154" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.ride_drive" cx="237" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.ride_tilt" cx="307" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.ride_transient" cx="377" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.ride_note" cx="450" cy="197" r="17" fill="#ff00ff"/>
-    <rect id="button.ride_learn" x="493" y="196" width="34" height="14" fill="#ff00ff"/>
+    <rect id="dropdown.ride_kit" x="38" y="189" width="62" height="16" fill="#ff00ff"/>
+    <circle id="knob.ride_decay" cx="139" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.ride_balance" cx="209" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.ride_drive" cx="285.33334" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.ride_tilt" cx="352" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.ride_transient" cx="418.66666" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.ride_note" cx="487.5" cy="197" r="17" fill="#ff00ff"/>
+    <rect id="button.ride_learn" x="525.5" y="196" width="34" height="14" fill="#ff00ff"/>
   </g>
   <g data-page="voice.12">
-    <rect id="dropdown.cowbell_kit" x="43" y="189" width="62" height="16" fill="#ff00ff"/>
-    <circle id="knob.cowbell_decay" cx="154" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.cowbell_drive" cx="237" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.cowbell_tilt" cx="307" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.cowbell_transient" cx="377" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.cowbell_note" cx="450" cy="197" r="17" fill="#ff00ff"/>
-    <rect id="button.cowbell_learn" x="493" y="196" width="34" height="14" fill="#ff00ff"/>
+    <rect id="dropdown.cowbell_kit" x="38" y="189" width="62" height="16" fill="#ff00ff"/>
+    <circle id="knob.cowbell_decay" cx="139" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.cowbell_balance" cx="209" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.cowbell_drive" cx="285.33334" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.cowbell_tilt" cx="352" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.cowbell_transient" cx="418.66666" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.cowbell_note" cx="487.5" cy="197" r="17" fill="#ff00ff"/>
+    <rect id="button.cowbell_learn" x="525.5" y="196" width="34" height="14" fill="#ff00ff"/>
   </g>
   <g data-page="voice.13">
-    <rect id="dropdown.claves_kit" x="43" y="189" width="62" height="16" fill="#ff00ff"/>
-    <circle id="knob.claves_decay" cx="154" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.claves_drive" cx="237" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.claves_tilt" cx="307" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.claves_transient" cx="377" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.claves_note" cx="450" cy="197" r="17" fill="#ff00ff"/>
-    <rect id="button.claves_learn" x="493" y="196" width="34" height="14" fill="#ff00ff"/>
+    <rect id="dropdown.claves_kit" x="38" y="189" width="62" height="16" fill="#ff00ff"/>
+    <circle id="knob.claves_decay" cx="139" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.claves_balance" cx="209" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.claves_drive" cx="285.33334" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.claves_tilt" cx="352" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.claves_transient" cx="418.66666" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.claves_note" cx="487.5" cy="197" r="17" fill="#ff00ff"/>
+    <rect id="button.claves_learn" x="525.5" y="196" width="34" height="14" fill="#ff00ff"/>
   </g>
   <g data-page="voice.14">
-    <rect id="dropdown.tambourine_kit" x="43" y="189" width="62" height="16" fill="#ff00ff"/>
-    <circle id="knob.tambourine_decay" cx="154" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.tambourine_drive" cx="237" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.tambourine_tilt" cx="307" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.tambourine_transient" cx="377" cy="197" r="17" fill="#ff00ff"/>
-    <circle id="knob.tambourine_note" cx="450" cy="197" r="17" fill="#ff00ff"/>
-    <rect id="button.tambourine_learn" x="493" y="196" width="34" height="14" fill="#ff00ff"/>
+    <rect id="dropdown.tambourine_kit" x="38" y="189" width="62" height="16" fill="#ff00ff"/>
+    <circle id="knob.tambourine_decay" cx="139" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.tambourine_balance" cx="209" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.tambourine_drive" cx="285.33334" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.tambourine_tilt" cx="352" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.tambourine_transient" cx="418.66666" cy="197" r="17" fill="#ff00ff"/>
+    <circle id="knob.tambourine_note" cx="487.5" cy="197" r="17" fill="#ff00ff"/>
+    <rect id="button.tambourine_learn" x="525.5" y="196" width="34" height="14" fill="#ff00ff"/>
   </g>
 </g>
 </svg>

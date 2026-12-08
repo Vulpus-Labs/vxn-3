@@ -61,6 +61,7 @@ A voice's parameter's id is the voice's base plus the offset; its name is the vo
 | 66 | Solo | Off / On | Off |
 | 75 | Kit | 1980 / 1982 / 1984 / 1987 / 1988 | 1984 |
 | 76 | Decay | -2 oct .. 2 oct, bipolar | 0 oct |
+| 77 | Balance | -1 .. 1, bipolar | 0 |
 
 ## Set by the kits
 

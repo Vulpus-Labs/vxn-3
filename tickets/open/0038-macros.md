@@ -21,3 +21,8 @@ kit plays as voiced.
       voice's in its pop-up (0039), beside its chain.
 - [ ] Each measured with 0035's score: every macro audible over its
       range on every kit.
+
+## Progress (2026-12-08)
+
+- Balance, a voice's body against its noise, added first at the user's
+  word (ADR 0002 §4): parameter 77 per voice, in the voice's controls.

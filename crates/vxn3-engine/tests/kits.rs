@@ -138,3 +138,34 @@ fn decay_scales_every_layers_decay_together() {
     let ratio = longer / as_set;
     assert!((1.6..2.4).contains(&ratio), "{ratio}");
 }
+
+/// The closed hat, its first 6000 samples, with `set` applied.
+fn hat(set: &[(VoiceParam, f32)]) -> Vec<f32> {
+    let mut e = Drums::loaded(SR);
+    e.set(Param::Global(Global::BusMix), 0.0);
+    for &(p, v) in set {
+        e.set(Param::Voice(Voice::ClosedHat, p), v);
+    }
+    e.hit(Voice::ClosedHat, 1.0);
+    let (mut l, mut r) = (vec![0.0f32; 6_000], vec![0.0f32; 6_000]);
+    for (a, b) in l.chunks_mut(64).zip(r.chunks_mut(64)) {
+        e.process(&mut [a, b]);
+    }
+    l
+}
+
+/// Balance (ADR 0002 §4): at +1 the hat is its noise alone, as with its
+/// metal body silenced; at -1 its body alone; at 0 as the kit voices it.
+#[test]
+fn balance_takes_a_hat_to_its_noise_or_its_metal_alone() {
+    let same = |a: &[f32], b: &[f32]| a.iter().zip(b).all(|(x, y)| x.to_bits() == y.to_bits());
+    let kit = hat(&[]);
+    let noise = hat(&[(VoiceParam::Balance, 1.0)]);
+    let metal = hat(&[(VoiceParam::Balance, -1.0)]);
+    assert!(same(&noise, &hat(&[(VoiceParam::BodyLevel, -60.0)])));
+    assert!(same(&metal, &hat(&[(VoiceParam::NoiseLevel, -60.0)])));
+    assert!(same(&kit, &hat(&[(VoiceParam::Balance, 0.0)])));
+    let energy = |x: &[f32]| x.iter().map(|s| s * s).sum::<f32>();
+    assert!(energy(&noise) > 0.0 && energy(&metal) > 0.0);
+    assert!(!same(&noise, &kit) && !same(&metal, &kit));
+}

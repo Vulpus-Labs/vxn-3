@@ -307,6 +307,10 @@ pub const VOICE: &[Param] = &[
     // octaves of time
     Param::new("kit", "Kit", 75, steps(YEARS, DEFAULT_KIT)),
     Param::new("decay", "Decay", 76, bip(2.0)).unit("oct", 2),
+    // the body against the noise: -1 the body alone, +1 the noise alone,
+    // 0 as the kit voices them (ADR 0002 §4; the user, 2026-12-08: a hat
+    // without its metal)
+    Param::new("balance", "Balance", 77, bip(1.0)),
 ];
 
 /// Divisions for a tempo-synced gate hold.

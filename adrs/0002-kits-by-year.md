@@ -91,6 +91,14 @@ The user (2026-12-08): both kinds, few of each. The starting point:
 A macro offsets the kit's values, as 0024's do; at 0 the kit plays as
 voiced.
 
+*Balance (0038, the user, 2026-12-08: "no option will take the metallic
+ringing out of the hats, leaving just the softer noise").* The layers'
+levels are the kit's, so nothing reached the hats' metal body. Each
+voice has Balance, bipolar: below 0 it turns the noise down, to
+silence at −1; above 0 the body, to silence at +1; at 0 the kit's
+levels stand. The PCM layer is left alone. A hat at +1 renders
+sample for sample as one with its body silenced (`tests/kits.rs`).
+
 ### 5. Heard, measured
 
 A control is exposed only if it's heard. The audibility sweep (0035)

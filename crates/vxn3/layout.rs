@@ -716,7 +716,7 @@ fn mixer(p: &mut Plate) {
     }
 }
 
-/// Pop-up page `n`: voice `n`'s kit, length, chain and note, opened by
+/// Pop-up page `n`: voice `n`'s kit, length, balance, chain and note, opened by
 /// its strip's tab. Its art covers the whole pop-up region, as every
 /// page's must (silkscreen 0032).
 fn voice_popup(p: &mut Plate, n: usize, voice: &Voice) {
@@ -776,17 +776,18 @@ fn voice_popup(p: &mut Plate, n: usize, voice: &Voice) {
     };
     section(
         p,
-        160.0,
+        210.0,
         "KIT",
         DAC,
         &[
             v(voice, "", "kit", "KIT").wide(62.0),
             v(voice, "", "decay", "DECAY"),
+            v(voice, "", "balance", "BODY·NOISE"),
         ],
     );
     section(
         p,
-        210.0,
+        200.0,
         "CHAIN",
         CHAIN,
         &[
@@ -798,7 +799,7 @@ fn voice_popup(p: &mut Plate, n: usize, voice: &Voice) {
     if voice.key == "snare" {
         section(
             p,
-            210.0,
+            200.0,
             "MACROS",
             BODY,
             &[
@@ -809,7 +810,7 @@ fn voice_popup(p: &mut Plate, n: usize, voice: &Voice) {
         );
     }
     // The note, and learn: the next note-on sets it (0025).
-    let nw = 120.0;
+    let nw = 110.0;
     p.section(x, sy, nw, sh, "NOTE", VOICE);
     p.grid(
         &[v(voice, "", "note", "NOTE")],
