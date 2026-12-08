@@ -645,12 +645,11 @@ fn mixer(p: &mut Plate) {
             v(voice, "mix_", "variation", "VARY"),
             v(voice, "mix_", "send", "SEND"),
             v(voice, "mix_", "pan", "PAN"),
-            v(voice, "mix_", "choke", "CHOKE").dropdown().wide(50.0),
         ];
         let row = 52.0;
         p.grid(&items, x, PY + 30.0, 1, SW, row, 28.0);
         // Mute and solo, side by side over the fader: lit buttons.
-        let (bw, bh, by) = (18.0, 12.0, PY + 30.0 + 6.0 * row + 6.0);
+        let (bw, bh, by) = (18.0, 12.0, PY + 30.0 + 5.0 * row + 6.0);
         for (n, (key, legend)) in [("mute", "M"), ("solo", "S")].into_iter().enumerate() {
             let bx = cx - bw - 3.0 + n as f32 * (bw + 6.0);
             p.well(bx, by, bw, bh);
@@ -698,7 +697,8 @@ fn mixer(p: &mut Plate) {
     }
 }
 
-/// Page `n` of group `voice`: voice `n`'s own controls, shown while
+/// Page `n` of group `voice`: voice `n`'s own controls (Kit, Decay,
+/// Character, Note; the chain and LEARN; Choke and its macros), shown while
 /// its pad is the last pressed. Every page draws the whole panel, so the
 /// region is the panel.
 fn voice_panel(p: &mut Plate, n: usize, voice: &Voice) {
@@ -711,7 +711,7 @@ fn voice_panel(p: &mut Plate, n: usize, voice: &Voice) {
         &[
             v(voice, "", "kit", "KIT").wide(62.0),
             v(voice, "", "decay", "DECAY"),
-            v(voice, "", "balance", "BODY·NOISE"),
+            v(voice, "", "character", voice.character.label()),
             v(voice, "", "note", "NOTE"),
         ],
         RX,
@@ -746,22 +746,16 @@ fn voice_panel(p: &mut Plate, n: usize, voice: &Voice) {
         top + ch + 18.0,
         "LEARN",
     );
-    // Its macros (0038): the snare's, for now.
+    // Its choke group, and its macros (0038): the snare's, for now.
+    let mut last = vec![v(voice, "", "choke", "CHOKE").dropdown().wide(50.0)];
     if voice.key == "snare" {
-        p.grid(
-            &[
-                g("weight", "WEIGHT"),
-                g("crack", "CRACK"),
-                g("size", "SIZE"),
-            ],
-            RX,
-            top + 2.0 * ch,
-            4,
-            cw,
-            ch,
-            knob,
-        );
+        last.extend([
+            g("weight", "WEIGHT"),
+            g("crack", "CRACK"),
+            g("size", "SIZE"),
+        ]);
     }
+    p.grid(&last, RX, top + 2.0 * ch, 4, cw, ch, knob);
     p.page = None;
 }
 

@@ -24,5 +24,6 @@ kit plays as voiced.
 
 ## Progress (2026-12-08)
 
-- Balance, a voice's body against its noise, added first at the user's
-  word (ADR 0002 §4): parameter 77 per voice, in the voice's controls.
+- Each voice's Character (ADR 0002 §4), parameter 77: Body/Noise,
+  Body/PCM, Sweep, Snap or Band by voice. It began as Balance, body
+  against noise, which did nothing on single-layer voices.

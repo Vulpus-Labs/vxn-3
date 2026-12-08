@@ -154,18 +154,51 @@ fn hat(set: &[(VoiceParam, f32)]) -> Vec<f32> {
     l
 }
 
-/// Balance (ADR 0002 §4): at +1 the hat is its noise alone, as with its
-/// metal body silenced; at -1 its body alone; at 0 as the kit voices it.
+/// A hat's Character is Body/Noise (ADR 0002 §4): at +1 the hat is its
+/// noise alone, as with its metal body silenced; at -1 its body alone;
+/// at 0 as the kit voices it.
 #[test]
 fn balance_takes_a_hat_to_its_noise_or_its_metal_alone() {
     let same = |a: &[f32], b: &[f32]| a.iter().zip(b).all(|(x, y)| x.to_bits() == y.to_bits());
     let kit = hat(&[]);
-    let noise = hat(&[(VoiceParam::Balance, 1.0)]);
-    let metal = hat(&[(VoiceParam::Balance, -1.0)]);
+    let noise = hat(&[(VoiceParam::Character, 1.0)]);
+    let metal = hat(&[(VoiceParam::Character, -1.0)]);
     assert!(same(&noise, &hat(&[(VoiceParam::BodyLevel, -60.0)])));
     assert!(same(&metal, &hat(&[(VoiceParam::NoiseLevel, -60.0)])));
-    assert!(same(&kit, &hat(&[(VoiceParam::Balance, 0.0)])));
+    assert!(same(&kit, &hat(&[(VoiceParam::Character, 0.0)])));
     let energy = |x: &[f32]| x.iter().map(|s| s * s).sum::<f32>();
     assert!(energy(&noise) > 0.0 && energy(&metal) > 0.0);
     assert!(!same(&noise, &kit) && !same(&metal, &kit));
+}
+
+/// Every voice's Character moves its sound at both ends: the
+/// difference from the kit's render is at least a tenth of the render's
+/// level (-20 dB). 0035's harness scores it (`-- character`).
+#[test]
+fn every_voices_character_is_heard_at_both_ends() {
+    let render = |v: Voice, x: f32| {
+        let mut e = Drums::loaded(SR);
+        e.set(Param::Global(Global::BusMix), 0.0);
+        e.set(Param::Voice(v, VoiceParam::Character), x);
+        e.hit(v, 1.0);
+        let (mut l, mut r) = (vec![0.0f32; 12_000], vec![0.0f32; 12_000]);
+        for (a, b) in l.chunks_mut(64).zip(r.chunks_mut(64)) {
+            e.process(&mut [a, b]);
+        }
+        l
+    };
+    let energy = |x: &[f32]| x.iter().map(|s| f64::from(*s).powi(2)).sum::<f64>();
+    let mut quiet = Vec::new();
+    for v in Voice::ALL {
+        let kit = render(v, 0.0);
+        for x in [-1.0, 1.0] {
+            let moved = render(v, x);
+            let diff: Vec<f32> = kit.iter().zip(&moved).map(|(a, b)| a - b).collect();
+            let db = 10.0 * (energy(&diff) / energy(&kit)).log10();
+            if db < -20.0 {
+                quiet.push(format!("{v:?} at {x}: {db:.1} dB"));
+            }
+        }
+    }
+    assert!(quiet.is_empty(), "{quiet:?}");
 }

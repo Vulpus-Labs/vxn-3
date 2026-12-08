@@ -91,13 +91,30 @@ The user (2026-12-08): both kinds, few of each. The starting point:
 A macro offsets the kit's values, as 0024's do; at 0 the kit plays as
 voiced.
 
-*Balance (0038, the user, 2026-12-08: "no option will take the metallic
-ringing out of the hats, leaving just the softer noise").* The layers'
-levels are the kit's, so nothing reached the hats' metal body. Each
-voice has Balance, bipolar: below 0 it turns the noise down, to
-silence at −1; above 0 the body, to silence at +1; at 0 the kit's
-levels stand. The PCM layer is left alone. A hat at +1 renders
-sample for sample as one with its body silenced (`tests/kits.rs`).
+*Character (0038).* The layers' levels are the kit's, so nothing
+exposed reached the hats' metal (the user, 2026-12-08). A body-against-
+noise Balance fixed the hats but did nothing on voices with one layer:
+kick, toms, rim, cowbell and claves have no noise to speak of, clap and
+tambourine no body (the user, 2026-12-08). So each voice has one
+macro, Character, bipolar, 0 the kit as voiced, whose action is the
+voice's own (`def::Character`), named for it in the host and on the
+faceplate:
+
+- **Body/Noise** (snare, hats, crash): below 0 the noise turns down,
+  to silence at −1; above 0 the body.
+- **Body/PCM** (ride): the same, between body and ROM hit.
+- **Sweep** (kick, toms, rim, claves): the body's pitch envelope ±24
+  semitones; below no fall, a rise, to 12 semitones.
+- **Snap** (clap, tambourine): Snappy ±0.25.
+- **Band** (cowbell): its band-pass ±1.5 octaves.
+
+*Measured* (`scratch/audibility -- character`, 0035's score, dB at −1
+/ +1, as voiced at 1984): kick 11.7 / 12.3, snare 16.7 / 18.1, rim
+10.0 / 18.0, clap 22.7 / 26.8, toms 5.1–5.5 / 11.1–12.5, hats 4.4–4.5 /
+3.3–3.6, crash 17.1 / 0.4, ride 10.9 / 2.8, cowbell 8.4 / 10.5, claves
+11.4 / 19.0, tambourine 22.5 / 24.7. Crash and ride are lopsided: the
+layer Character removes at +1 is the quieter one. A test checks every
+voice moves at both ends (`tests/kits.rs`).
 
 ### 5. Heard, measured
 

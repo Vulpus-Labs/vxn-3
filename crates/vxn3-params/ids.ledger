@@ -98,7 +98,7 @@
 1074 kick.dac_recon_fixed
 1075 kick.kit
 1076 kick.decay
-1077 kick.balance
+1077 kick.character
 1100 snare.level
 1101 snare.pan
 1102 snare.tune
@@ -162,7 +162,7 @@
 1174 snare.dac_recon_fixed
 1175 snare.kit
 1176 snare.decay
-1177 snare.balance
+1177 snare.character
 1200 rim.level
 1201 rim.pan
 1202 rim.tune
@@ -226,7 +226,7 @@
 1274 rim.dac_recon_fixed
 1275 rim.kit
 1276 rim.decay
-1277 rim.balance
+1277 rim.character
 1300 clap.level
 1301 clap.pan
 1302 clap.tune
@@ -290,7 +290,7 @@
 1374 clap.dac_recon_fixed
 1375 clap.kit
 1376 clap.decay
-1377 clap.balance
+1377 clap.character
 1400 low_tom.level
 1401 low_tom.pan
 1402 low_tom.tune
@@ -354,7 +354,7 @@
 1474 low_tom.dac_recon_fixed
 1475 low_tom.kit
 1476 low_tom.decay
-1477 low_tom.balance
+1477 low_tom.character
 1500 mid_tom.level
 1501 mid_tom.pan
 1502 mid_tom.tune
@@ -418,7 +418,7 @@
 1574 mid_tom.dac_recon_fixed
 1575 mid_tom.kit
 1576 mid_tom.decay
-1577 mid_tom.balance
+1577 mid_tom.character
 1600 high_tom.level
 1601 high_tom.pan
 1602 high_tom.tune
@@ -482,7 +482,7 @@
 1674 high_tom.dac_recon_fixed
 1675 high_tom.kit
 1676 high_tom.decay
-1677 high_tom.balance
+1677 high_tom.character
 1700 closed_hat.level
 1701 closed_hat.pan
 1702 closed_hat.tune
@@ -546,7 +546,7 @@
 1774 closed_hat.dac_recon_fixed
 1775 closed_hat.kit
 1776 closed_hat.decay
-1777 closed_hat.balance
+1777 closed_hat.character
 1800 open_hat.level
 1801 open_hat.pan
 1802 open_hat.tune
@@ -610,7 +610,7 @@
 1874 open_hat.dac_recon_fixed
 1875 open_hat.kit
 1876 open_hat.decay
-1877 open_hat.balance
+1877 open_hat.character
 1900 crash.level
 1901 crash.pan
 1902 crash.tune
@@ -674,7 +674,7 @@
 1974 crash.dac_recon_fixed
 1975 crash.kit
 1976 crash.decay
-1977 crash.balance
+1977 crash.character
 2000 ride.level
 2001 ride.pan
 2002 ride.tune
@@ -738,7 +738,7 @@
 2074 ride.dac_recon_fixed
 2075 ride.kit
 2076 ride.decay
-2077 ride.balance
+2077 ride.character
 2100 cowbell.level
 2101 cowbell.pan
 2102 cowbell.tune
@@ -802,7 +802,7 @@
 2174 cowbell.dac_recon_fixed
 2175 cowbell.kit
 2176 cowbell.decay
-2177 cowbell.balance
+2177 cowbell.character
 2200 claves.level
 2201 claves.pan
 2202 claves.tune
@@ -866,7 +866,7 @@
 2274 claves.dac_recon_fixed
 2275 claves.kit
 2276 claves.decay
-2277 claves.balance
+2277 claves.character
 2300 tambourine.level
 2301 tambourine.pan
 2302 tambourine.tune
@@ -930,4 +930,4 @@
 2374 tambourine.dac_recon_fixed
 2375 tambourine.kit
 2376 tambourine.decay
-2377 tambourine.balance
+2377 tambourine.character

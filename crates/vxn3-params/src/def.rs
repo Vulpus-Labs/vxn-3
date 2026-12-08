@@ -307,10 +307,9 @@ pub const VOICE: &[Param] = &[
     // octaves of time
     Param::new("kit", "Kit", 75, steps(YEARS, DEFAULT_KIT)),
     Param::new("decay", "Decay", 76, bip(2.0)).unit("oct", 2),
-    // the body against the noise: -1 the body alone, +1 the noise alone,
-    // 0 as the kit voices them (ADR 0002 §4; the user, 2026-12-08: a hat
-    // without its metal)
-    Param::new("balance", "Balance", 77, bip(1.0)),
+    // the voice's own macro, its `Character` (ADR 0002 §4): 0 as the kit
+    // voices it; hosts name it by what it does
+    Param::new("character", "Character", 77, bip(1.0)),
 ];
 
 /// Divisions for a tempo-synced gate hold.
@@ -440,6 +439,86 @@ pub struct Voice {
     pub body: Body,
     /// Defaults that differ from [`VOICE`]'s, by key.
     pub defaults: &'static [(&'static str, f32)],
+    /// What its Character control does.
+    pub character: Character,
+}
+
+/// A layer of a voice.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Layer {
+    /// The synthesised body.
+    Body,
+    /// The noise.
+    Noise,
+    /// The ROM hit.
+    Pcm,
+}
+
+impl Layer {
+    /// Its position in a voice's layers: body, noise, PCM.
+    #[must_use]
+    pub const fn position(self) -> usize {
+        match self {
+            Self::Body => 0,
+            Self::Noise => 1,
+            Self::Pcm => 2,
+        }
+    }
+}
+
+/// A voice's own macro (ADR 0002 §4): one bipolar control, at 0 the kit
+/// as voiced, chosen per voice for what the voice has to move (0035's
+/// sweep; the user, 2026-12-08).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Character {
+    /// Two layers against each other: below 0 the second turns down, to
+    /// silence at -1; above 0 the first, to silence at +1.
+    Balance(Layer, Layer),
+    /// The body's pitch envelope deeper or shallower, by up to
+    /// [`SWEEP_SEMIS`], and below a fall of 0 a rise, to
+    /// [`SWEEP_FLOOR`]: a voice the kit gives no fall still moves.
+    Sweep,
+    /// Snappy moved by up to [`SNAP_REACH`] either way.
+    Snap,
+    /// A metal body's band-pass moved by up to [`BAND_OCTAVES`].
+    Band,
+}
+
+/// Sweep's reach, in semitones of pitch envelope.
+pub const SWEEP_SEMIS: f32 = 24.0;
+/// The least pitch envelope Sweep reaches: a rise, in semitones.
+pub const SWEEP_FLOOR: f32 = -12.0;
+/// Snap's reach, in Snappy.
+pub const SNAP_REACH: f32 = 0.25;
+/// Band's reach, in octaves.
+pub const BAND_OCTAVES: f32 = 1.5;
+
+impl Character {
+    /// What hosts call it, after the voice's name.
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Balance(Layer::Body, Layer::Noise) => "Body/Noise",
+            Self::Balance(Layer::Body, Layer::Pcm) => "Body/PCM",
+            Self::Balance(_, _) => "Balance",
+            Self::Sweep => "Sweep",
+            Self::Snap => "Snap",
+            Self::Band => "Band",
+        }
+    }
+
+    /// The faceplate's label.
+    #[must_use]
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::Balance(Layer::Body, Layer::Noise) => "BODY·NOISE",
+            Self::Balance(Layer::Body, Layer::Pcm) => "BODY·PCM",
+            Self::Balance(_, _) => "BALANCE",
+            Self::Sweep => "SWEEP",
+            Self::Snap => "SNAP",
+            Self::Band => "BAND",
+        }
+    }
 }
 
 /// The fourteen voices: the 707's and `LinnDrum`'s repertoire (ADR 0001
@@ -459,6 +538,7 @@ pub const VOICES: &[Voice] = &[
             ("pcm_level", -60.0),
             ("pcm_hit", 0.0),
         ],
+        character: Character::Sweep,
     },
     Voice {
         key: "snare",
@@ -472,6 +552,7 @@ pub const VOICES: &[Voice] = &[
             ("pcm_level", -18.0),
             ("send", 0.3),
         ],
+        character: Character::Balance(Layer::Body, Layer::Noise),
     },
     Voice {
         key: "rim",
@@ -487,6 +568,7 @@ pub const VOICES: &[Voice] = &[
             ("pcm_level", -18.0),
             ("pcm_hit", 2.0),
         ],
+        character: Character::Sweep,
     },
     Voice {
         key: "clap",
@@ -502,6 +584,7 @@ pub const VOICES: &[Voice] = &[
             ("pcm_hit", 3.0),
             ("send", 0.2),
         ],
+        character: Character::Snap,
     },
     Voice {
         key: "low_tom",
@@ -515,6 +598,7 @@ pub const VOICES: &[Voice] = &[
             ("pcm_level", -60.0),
             ("pcm_hit", 4.0),
         ],
+        character: Character::Sweep,
     },
     Voice {
         key: "mid_tom",
@@ -528,6 +612,7 @@ pub const VOICES: &[Voice] = &[
             ("pcm_level", -60.0),
             ("pcm_hit", 4.0),
         ],
+        character: Character::Sweep,
     },
     Voice {
         key: "high_tom",
@@ -541,6 +626,7 @@ pub const VOICES: &[Voice] = &[
             ("pcm_level", -60.0),
             ("pcm_hit", 4.0),
         ],
+        character: Character::Sweep,
     },
     Voice {
         key: "closed_hat",
@@ -556,6 +642,7 @@ pub const VOICES: &[Voice] = &[
             ("noise_decay", 50.0),
             ("pcm_level", -60.0),
         ],
+        character: Character::Balance(Layer::Body, Layer::Noise),
     },
     Voice {
         key: "open_hat",
@@ -571,6 +658,7 @@ pub const VOICES: &[Voice] = &[
             ("noise_decay", 450.0),
             ("pcm_level", -60.0),
         ],
+        character: Character::Balance(Layer::Body, Layer::Noise),
     },
     Voice {
         key: "crash",
@@ -587,6 +675,7 @@ pub const VOICES: &[Voice] = &[
             ("pcm_hit", 5.0),
             ("pcm_decay", 2000.0),
         ],
+        character: Character::Balance(Layer::Body, Layer::Noise),
     },
     Voice {
         key: "ride",
@@ -603,6 +692,7 @@ pub const VOICES: &[Voice] = &[
             ("pcm_hit", 6.0),
             ("pcm_decay", 1500.0),
         ],
+        character: Character::Balance(Layer::Body, Layer::Pcm),
     },
     Voice {
         key: "cowbell",
@@ -615,6 +705,7 @@ pub const VOICES: &[Voice] = &[
             ("noise_level", -60.0),
             ("pcm_level", -60.0),
         ],
+        character: Character::Band,
     },
     Voice {
         key: "claves",
@@ -628,6 +719,7 @@ pub const VOICES: &[Voice] = &[
             ("noise_level", -60.0),
             ("pcm_level", -60.0),
         ],
+        character: Character::Sweep,
     },
     Voice {
         key: "tambourine",
@@ -643,6 +735,7 @@ pub const VOICES: &[Voice] = &[
             ("noise_decay", 250.0),
             ("pcm_hit", 7.0),
         ],
+        character: Character::Snap,
     },
 ];
 

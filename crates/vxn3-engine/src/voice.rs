@@ -20,6 +20,7 @@ use crate::rom::{ROM_RATE, Rom, VARIANTS};
 use vxn3_dsp::{
     Hold, MAX_SQUARES, OnePole, Quantiser, Reconstruction, Smoothed, SquareBank, StepTable, Svf,
 };
+use vxn3_params::def::{self, Character};
 use vxn3_params::{Param, Voice, VoiceParam};
 
 /// Slots per voice: two sounding, one for the hit that steals.
@@ -279,11 +280,15 @@ pub struct VoiceState {
     decays: [f32; LAYERS],
     /// Decay as a scale on the layers' decay times.
     length: f32,
-    /// The body's and the noise's gains as the kit sets them, before
-    /// Balance.
-    levels: [f32; 2],
-    /// Balance: -1 the body alone, +1 the noise alone.
-    balance: f32,
+    /// The layers' gains as the kit sets them, before Character.
+    levels: [f32; LAYERS],
+    /// The body's pitch envelope and Snappy as the kit sets them.
+    kit_bend: f32,
+    kit_snappy: f32,
+    /// What Character does on this voice, and where it's set.
+    character: (Character, f32),
+    /// A metal body's band-pass, scaled by Character (Band).
+    band_scale: f32,
     /// Drive, tilt and transient.
     chain: Chain,
     /// Drive and Transient as set: the chain's at full velocity.
@@ -362,17 +367,18 @@ impl VoiceState {
         ];
         let smooth = |v| Smoothed::new(v, SMOOTH_MS, sample_rate);
         let tunes = (get(VoiceParam::Tune), get(VoiceParam::BodyTune));
-        let levels = [VoiceParam::BodyLevel, VoiceParam::NoiseLevel].map(|p| level_gain(get(p)));
-        let (balance, gains) = (
-            get(VoiceParam::Balance),
-            balanced(levels, get(VoiceParam::Balance)),
-        );
+        let levels = [
+            VoiceParam::BodyLevel,
+            VoiceParam::NoiseLevel,
+            VoiceParam::PcmLevel,
+        ]
+        .map(|p| level_gain(get(p)));
         let mut v = Self {
             voice,
             tune: smooth(tunes.0 + tunes.1),
             bend: smooth(get(VoiceParam::BodyBend)),
             wave: smooth(get(VoiceParam::BodyWave)),
-            body_gain: smooth(gains[0]),
+            body_gain: smooth(levels[0]),
             body_decay: smooth(decays[0] * length),
             bend_time: smooth(get(VoiceParam::BodyBendTime)),
             detune: smooth(get(VoiceParam::BodyDetune)),
@@ -380,7 +386,7 @@ impl VoiceState {
             ctl: BodyCtl::ZERO,
             noise_cut: smooth(get(VoiceParam::NoiseTune).log2() + tunes.0 / 12.0),
             noise_tune: get(VoiceParam::NoiseTune),
-            noise_gain: smooth(gains[1]),
+            noise_gain: smooth(levels[1]),
             noise_decay: smooth(decays[1] * length),
             snappy: smooth(get(VoiceParam::Snappy)),
             noise_q: noise::resonance_q(get(VoiceParam::NoiseResonance)),
@@ -392,12 +398,18 @@ impl VoiceState {
             },
             pcm_semis: smooth(tunes.0 + get(VoiceParam::PcmTune)),
             pcm_tune: get(VoiceParam::PcmTune),
-            pcm_gain: smooth(level_gain(get(VoiceParam::PcmLevel))),
+            pcm_gain: smooth(levels[2]),
             pcm_decay: smooth(decays[2] * length),
             decays,
             length,
             levels,
-            balance,
+            kit_bend: get(VoiceParam::BodyBend),
+            kit_snappy: get(VoiceParam::Snappy),
+            character: (
+                def::VOICES[voice.position()].character,
+                get(VoiceParam::Character),
+            ),
+            band_scale: 1.0,
             chain: Chain::new(
                 get(VoiceParam::Drive),
                 get(VoiceParam::Tilt),
@@ -441,6 +453,8 @@ impl VoiceState {
             group: choke_group(get(VoiceParam::Choke)),
             sample_rate,
         };
+        v.apply_character();
+        v.snap();
         v.retune();
         v
     }
@@ -510,15 +524,18 @@ impl VoiceState {
                 self.tunes.1 = value;
                 self.tune.set(self.tunes.0 + self.tunes.1);
             }
-            VoiceParam::BodyBend => self.bend.set(value),
+            VoiceParam::BodyBend => {
+                self.kit_bend = value;
+                self.apply_character();
+            }
             VoiceParam::BodyWave => self.wave.set(value),
             VoiceParam::BodyLevel => {
                 self.levels[0] = level_gain(value);
-                self.rebalance();
+                self.apply_character();
             }
-            VoiceParam::Balance => {
-                self.balance = value;
-                self.rebalance();
+            VoiceParam::Character => {
+                self.character.1 = value;
+                self.apply_character();
             }
             VoiceParam::BodyDecay => {
                 self.decays[0] = value;
@@ -533,13 +550,16 @@ impl VoiceState {
             }
             VoiceParam::NoiseLevel => {
                 self.levels[1] = level_gain(value);
-                self.rebalance();
+                self.apply_character();
             }
             VoiceParam::NoiseDecay => {
                 self.decays[1] = value;
                 self.noise_decay.set(value * self.length);
             }
-            VoiceParam::Snappy => self.snappy.set(value),
+            VoiceParam::Snappy => {
+                self.kit_snappy = value;
+                self.apply_character();
+            }
             VoiceParam::NoiseResonance => self.noise_q = noise::resonance_q(value),
             VoiceParam::NoiseFilter => self.noise_high = value >= 0.5,
             VoiceParam::NoiseBursts => self.bursts.0 = value,
@@ -548,7 +568,10 @@ impl VoiceState {
                 self.pcm_tune = value;
                 self.pcm_semis.set(self.tunes.0 + value);
             }
-            VoiceParam::PcmLevel => self.pcm_gain.set(level_gain(value)),
+            VoiceParam::PcmLevel => {
+                self.levels[2] = level_gain(value);
+                self.apply_character();
+            }
             VoiceParam::PcmDecay => {
                 self.decays[2] = value;
                 self.pcm_decay.set(value * self.length);
@@ -570,12 +593,29 @@ impl VoiceState {
         }
     }
 
-    /// The body's and the noise's gains: the kit's, Balance turning one
-    /// down to silence while the other stays.
-    fn rebalance(&mut self) {
-        let [body, noise] = balanced(self.levels, self.balance);
-        self.body_gain.set(body);
-        self.noise_gain.set(noise);
+    /// The kit's layer gains, pitch envelope, Snappy and band, as this
+    /// voice's Character moves them (ADR 0002 §4).
+    fn apply_character(&mut self) {
+        let (kind, x) = (self.character.0, self.character.1.clamp(-1.0, 1.0));
+        let mut gains = self.levels;
+        let (mut bend, mut snappy, mut band_scale) = (self.kit_bend, self.kit_snappy, 1.0);
+        match kind {
+            Character::Balance(first, second) => {
+                gains[first.position()] *= (1.0 - x).min(1.0);
+                gains[second.position()] *= (1.0 + x).min(1.0);
+            }
+            Character::Sweep => {
+                bend = (bend + def::SWEEP_SEMIS * x).clamp(def::SWEEP_FLOOR, 48.0);
+            }
+            Character::Snap => snappy = (snappy + def::SNAP_REACH * x).clamp(0.0, 1.0),
+            Character::Band => band_scale = (def::BAND_OCTAVES * x).exp2(),
+        }
+        self.body_gain.set(gains[0]);
+        self.noise_gain.set(gains[1]);
+        self.pcm_gain.set(gains[2]);
+        self.bend.set(bend);
+        self.snappy.set(snappy);
+        self.band_scale = band_scale;
     }
 
     /// The chain's drive and transient: as set, less the last hit's
@@ -792,7 +832,7 @@ impl VoiceState {
                     for (d, f) in dt.iter_mut().zip(&m.freqs) {
                         *d = (f * r / sr).min(0.45);
                     }
-                    band.set(m.band * r, m.q, sr);
+                    band.set((m.band * r * self.band_scale).min(0.45 * sr), m.q, sr);
                 }
                 c.metal[i] = band.tick(bank.tick(table, &dt)).band * m.gain;
             }
@@ -1111,16 +1151,6 @@ fn seed(voice: Voice) -> u32 {
 /// Where a voice's parameter sits in the values.
 fn at(voice: Voice, param: VoiceParam) -> usize {
     Param::Voice(voice, param).slot()
-}
-
-/// The body's and the noise's gains from the kit's, `levels`, and
-/// Balance: -1 the body alone, 0 both as set, +1 the noise alone.
-fn balanced(levels: [f32; 2], balance: f32) -> [f32; 2] {
-    let b = balance.clamp(-1.0, 1.0);
-    [
-        levels[0] * (1.0 - b).min(1.0),
-        levels[1] * (1.0 + b).min(1.0),
-    ]
 }
 
 /// A level in dB as a gain; the range's floor, -60 dB, is off.

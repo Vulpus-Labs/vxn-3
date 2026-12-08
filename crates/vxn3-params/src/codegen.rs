@@ -216,7 +216,12 @@ fn voice_rows(v: &Voice) -> Result<Vec<Row>, String> {
             Ok(Row {
                 id: v.base + p.id,
                 key: format!("{}.{}", v.key, p.key),
-                name: format!("{} {}", v.name, p.name),
+                // A voice's Character is named for what it does there.
+                name: if p.key == "character" {
+                    format!("{} {}", v.name, v.character.name())
+                } else {
+                    format!("{} {}", v.name, p.name)
+                },
                 kind,
                 param: *p,
             })
