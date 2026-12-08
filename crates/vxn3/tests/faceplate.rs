@@ -52,7 +52,7 @@ fn previews() {
 }
 
 /// Every host parameter has a control (0039): a voice's on its strip or
-/// in its pop-up, the machine's in the header or the column. The kits'
+/// in its voice panel, the machine's in the header or the column. The kits'
 /// own controls have none (`layout.rs` refuses them).
 #[test]
 fn every_parameter_is_on_the_faceplate() {

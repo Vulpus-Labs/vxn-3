@@ -10,8 +10,9 @@ const LEVEL: vxn3_params::ParamIndex = match Param::Global(Global::Master).index
     None => panic!("Master is a parameter"),
 };
 
-/// Each voice's pop-up tab, on its mixer strip, in voice order.
-const TABS: [silkscreen::ControlId; 14] = [
+/// Each voice's pad, the tab of its page in the voice panel.
+const PADS: [silkscreen::ControlId; 14] = [
+    ids::VOICE_0,
     ids::VOICE_1,
     ids::VOICE_2,
     ids::VOICE_3,
@@ -25,39 +26,22 @@ const TABS: [silkscreen::ControlId; 14] = [
     ids::VOICE_11,
     ids::VOICE_12,
     ids::VOICE_13,
-    ids::VOICE_14,
 ];
 
 #[test]
-fn each_strips_tab_opens_its_voices_popup() {
+fn each_pad_shows_its_voice() {
     // Silent meters still settle for a while; let them rest first.
     let mut h = Harness::new(vxn3::editor, 1.0);
     h.advance(5000.0);
     assert_snapshot!(h, "page_00_1x");
-    for (n, &tab) in TABS.iter().enumerate() {
-        h.click(tab).advance(16.0);
+    for (n, &pad) in PADS.iter().enumerate().skip(1) {
+        h.click(pad).advance(16.0);
         assert_eq!(
             h.editor().state().shown_pages(),
-            &[u16::try_from(n + 1).unwrap()]
+            &[u16::try_from(n).unwrap()]
         );
-        assert_snapshot!(h, &format!("page_{:02}_1x", n + 1));
+        assert_snapshot!(h, &format!("page_{n:02}_1x"));
     }
-    // Its own tab again closes it, and the mixer is as it was.
-    h.click(TABS[13]).advance(16.0);
-    assert_eq!(h.editor().state().shown_pages(), &[0]);
-    h.move_to(silkscreen::core::Point::new(0.0, 0.0))
-        .advance(5000.0);
-    assert_snapshot!(h, "page_00_1x");
-}
-
-#[test]
-fn a_press_outside_the_popup_closes_it_and_does_nothing_else() {
-    let mut h = Harness::new(vxn3::editor, 1.0);
-    let master = h.model().get(LEVEL);
-    h.click(TABS[1]).advance(16.0);
-    h.drag(ids::MASTER, -40.0);
-    assert_eq!(h.editor().state().shown_pages(), &[0]);
-    assert_eq!(h.model().get(LEVEL).to_bits(), master.to_bits());
 }
 
 #[test]
@@ -68,9 +52,9 @@ fn a_pad_plays_its_voice_and_shift_accents_it() {
 
     let mut h = Harness::new(vxn3::editor, 1.0);
     let _ = h.engine_events();
-    h.click(ids::PAD_SNARE).advance(16.0);
+    h.click(ids::VOICE_1).advance(16.0);
     h.click_with(
-        ids::PAD_SNARE,
+        ids::VOICE_1,
         Modifiers {
             shift: true,
             ..Modifiers::default()
@@ -97,11 +81,7 @@ fn a_pad_plays_its_voice_and_shift_accents_it() {
         ]
     );
     assert!(!h.model().can_undo(), "auditioning is not an edit");
-    assert_eq!(
-        h.editor().state().shown_pages(),
-        &[0],
-        "a pad opens nothing"
-    );
+    assert_eq!(h.editor().state().shown_pages(), &[1], "and selects it");
 }
 
 #[test]
@@ -204,7 +184,7 @@ fn a_voices_learn_button_arms_its_note() {
     let note = Param::Voice(vxn3::Voice::Kick, vxn3::VoiceParam::Note)
         .index()
         .unwrap();
-    h.click(TABS[0]).advance(16.0);
+    h.click(PADS[0]).advance(16.0);
     h.click(ids::KICK_LEARN).advance(16.0);
     let learning = h.model().learning().expect("the button arms learn");
     assert_eq!(learning.param, note);

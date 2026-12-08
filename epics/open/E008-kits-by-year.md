@@ -22,3 +22,4 @@ Decisions: ADR 0002.
 | 0038 | Macros |
 | 0039 | The faceplate for kits and the smaller set |
 | 0040 | The kits voiced by ear |
+| 0041 | The selected voice's controls at the top of the right column |

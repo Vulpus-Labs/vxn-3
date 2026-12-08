@@ -160,8 +160,8 @@ with the macros, from 578.
 - The engine keeps its generality: the kits drive the same layers, DAC
   and chain. What changes is who sets them.
 - The voice pages (0027) are redrawn for the smaller set (0039): a
-  pop-up from the voice's mixer strip (ADR 0001 §9, "As built
-  (0039)").
+  panel for the selected voice at the right (ADR 0001 §9, "As built
+  (0039, 0041)").
 - 0028's kit list (808-ish, 909-ish, …) gives way to the years; its
   by-ear criteria stand, against the kits.
 
