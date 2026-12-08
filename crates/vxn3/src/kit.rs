@@ -112,7 +112,14 @@ pub fn kit_list(control: ControlId, param: ParamIndex) -> impl Fn(&EditorState) 
         let h = YEARS.len() as f32 * ROW_H + 6.0;
         let w = field.w.max(64.0);
         let x = field.x.min(window.w - 2.0 - w);
-        let rect = Rect::new(x, field.bottom() + 2.0, w, h);
+        // Under the field if it fits in the window, else above it.
+        let below = field.bottom() + 2.0;
+        let y = if below + h <= window.h - 2.0 {
+            below
+        } else {
+            (field.y - 2.0 - h).max(2.0)
+        };
+        let rect = Rect::new(x, y, w, h);
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let current = state.model().get(param) as usize;
         let items = YEARS.iter().map(|y| (*y).to_owned()).collect();

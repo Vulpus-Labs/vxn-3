@@ -29,3 +29,7 @@ that removes all DAC colour."
 The room the header gave went to the faders (164 px). Modern doesn't
 touch the kit's DAC values, only bypasses them, so turning it off
 restores the kit exactly. ADR 0001 §9.
+
+Then (the user, 2026-12-08): the Kit's list opened under the field, off
+the bottom of the window. It opens above it when there's no room
+below (`kit::kit_list`); a snapshot shows it open.

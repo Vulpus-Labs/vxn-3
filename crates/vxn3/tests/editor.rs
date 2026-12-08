@@ -300,13 +300,19 @@ fn the_machines_kit_sets_every_voices_as_one_step() {
         e.set(p.index().unwrap(), 4.0);
         e.end(p.index().unwrap());
     });
-    // Open the list and choose 1980, its first row.
+    // Open the list, above the field (at the bottom of the window, there
+    // is no room under it), and choose 1980, its first row.
     h.click(ids::KIT).advance(16.0);
+    assert_snapshot!(h, "kit_list_1x");
     let field = vxn3::faceplate::LAYOUT.control(ids::KIT).rect;
     let row = silkscreen::list::ROW_H;
+    #[allow(clippy::cast_precision_loss)]
+    let list_h = vxn3_params::def::YEARS.len() as f32 * row + 6.0;
+    let top = field.y - 2.0 - list_h;
+    assert!(top > 0.0);
     h.click_at(silkscreen::core::Point::new(
         field.x + 10.0,
-        field.bottom() + 2.0 + 3.0 + row / 2.0,
+        top + 3.0 + row / 2.0,
     ))
     .advance(16.0);
     assert!(kits(&h).iter().all(|&k| k == 0.0), "{:?}", kits(&h));
