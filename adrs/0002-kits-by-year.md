@@ -43,6 +43,30 @@ for a technology, chosen whole. A first set, to be voiced by ear (0040):
 The fixed reconstruction filter (0033's loss, 0034's third candidate)
 is a kit's design choice, not a control.
 
+*Voiced apart (0040, a first draft).* As first built (0036), every kit
+shared the voices' defaults and differed only in its DAC, a reverb
+setting or two: the user (2026-12-08) found "Kit" misleading, as it
+"suggests significantly different voicing when actually it's slightly
+changing quantising and resample noise", and chose to make the kits
+differ rather than rename the control. Each year now voices its drums
+too (`def::KITS`, a kit's `voices`); 1984 stays the voices' defaults:
+
+- **1980**: no ROM. Longer, deeper synthesis: kick decay 700 ms and a
+  30-semitone fall, toms falling 8, a snappier snare, longer clap and
+  open hat, cymbals carried by metal and noise.
+- **1982**: the ROM forward (0 dB) and the synthesis back (−12 dB),
+  short samples, noise-led hats, short cowbell and claves.
+- **1987**: ROM and synthesis layered (−3 dB), longer and fatter:
+  snare down 3 semitones, toms falling 6, darker hats, cymbal samples
+  pitched down and long, a longer clap.
+- **1988**: crisper: tuned up 2–3 semitones, a clicking kick, a snappy
+  bright snare, bright noise-led hats, cymbal samples pitched up.
+
+*Measured* (`scratch/audibility -- kits`, 0035's score of each kit
+against 1984, voice by voice): every cell is at least 3.9 dB (1988's
+ride); most are over 10, and 1982's kick is 34.8. By ear is the user's
+call (0040).
+
 ### 2. Kits mix, voice by voice
 
 Each voice has a **Kit**: the year its sound comes from, its DAC with

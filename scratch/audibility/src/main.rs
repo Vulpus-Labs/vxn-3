@@ -184,9 +184,10 @@ fn sweep(base: &[(Param, f32)], param: Param, kind: Kind, hits: &[(usize, Voice)
 const VOICE_GLOBALS: [Global; 3] = [Global::Weight, Global::Crack, Global::Size];
 
 fn main() {
-    if std::env::args().nth(1).as_deref() == Some("character") {
-        balance();
-        return;
+    match std::env::args().nth(1).as_deref() {
+        Some("character") => return balance(),
+        Some("kits") => return kits(),
+        _ => {}
     }
     let voices = Voice::ALL;
     println!("# Ticket 0035: audibility\n");
@@ -306,5 +307,30 @@ fn balance() {
             alone(VoiceParam::NoiseLevel),
             alone(VoiceParam::PcmLevel)
         );
+    }
+}
+
+/// `cargo run --release -p audibility-measure -- kits`: how far each
+/// voice's kit moves it from the default kit (1984), on 0035's score.
+#[allow(dead_code)]
+fn kits() {
+    print!("| Voice |");
+    for y in def::YEARS {
+        print!(" {y} |");
+    }
+    print!("\n|---|");
+    for _ in def::YEARS {
+        print!("---:|");
+    }
+    println!();
+    for v in Voice::ALL {
+        let r = stereo(&render(engine(&[]), &[(0, v)]));
+        print!("| {} |", def::VOICES[v.position()].name);
+        for k in 0..def::YEARS.len() {
+            let setup = [(Param::Voice(v, VoiceParam::Kit), k as f32)];
+            let s = score2(&r, &stereo(&render(engine(&setup), &[(0, v)])));
+            print!(" {s:.1} |");
+        }
+        println!();
     }
 }

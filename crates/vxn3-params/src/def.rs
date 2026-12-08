@@ -760,8 +760,9 @@ const ALL_THROUGH: [(&str, f32); 3] = [
     ("pcm_degrade", 1.0),
 ];
 
-/// The kits, a first voicing from the voices' defaults (ADR 0002 §1;
-/// voiced by ear in 0040). Clock positions: 25, 26.04, 28, 35, 40 kHz;
+/// The kits (ADR 0002 §1): each year's converter, and its drums voiced
+/// apart (0040, a first draft for the user's ears). 1984 is the voices'
+/// own defaults. Clock positions: 25, 26.04, 28, 35, 40 kHz;
 /// Bits: 12, 8, 4.
 pub const KITS: &[Kit] = &[
     // Analogue: synthesised layers only, no DAC.
@@ -773,7 +774,77 @@ pub const KITS: &[Kit] = &[
             ("noise_degrade", 0.0),
             ("pcm_degrade", 0.0),
         ],
-        voices: &[],
+        voices: &[
+            (
+                "kick",
+                &[
+                    ("body_decay", 700.0),
+                    ("body_bend", 30.0),
+                    ("noise_level", -36.0),
+                ],
+            ),
+            (
+                "snare",
+                &[
+                    ("body_tune", -2.0),
+                    ("body_decay", 150.0),
+                    ("noise_level", 0.0),
+                    ("noise_decay", 220.0),
+                    ("snappy", 0.65),
+                ],
+            ),
+            ("rim", &[("body_decay", 18.0), ("noise_level", -24.0)]),
+            ("clap", &[("noise_bursts", 4.0), ("noise_decay", 260.0)]),
+            (
+                "low_tom",
+                &[
+                    ("body_bend", 8.0),
+                    ("body_decay", 500.0),
+                    ("noise_level", -24.0),
+                ],
+            ),
+            (
+                "mid_tom",
+                &[
+                    ("body_bend", 8.0),
+                    ("body_decay", 450.0),
+                    ("noise_level", -24.0),
+                ],
+            ),
+            (
+                "high_tom",
+                &[
+                    ("body_bend", 8.0),
+                    ("body_decay", 400.0),
+                    ("noise_level", -24.0),
+                ],
+            ),
+            ("closed_hat", &[("body_decay", 40.0), ("noise_decay", 40.0)]),
+            ("open_hat", &[("body_decay", 600.0), ("noise_decay", 600.0)]),
+            (
+                "crash",
+                &[
+                    ("body_level", 0.0),
+                    ("noise_tune", 7000.0),
+                    ("body_decay", 2500.0),
+                    ("noise_decay", 2500.0),
+                ],
+            ),
+            (
+                "ride",
+                &[
+                    ("body_level", -6.0),
+                    ("noise_level", -10.0),
+                    ("body_decay", 1500.0),
+                ],
+            ),
+            ("cowbell", &[("body_decay", 300.0)]),
+            ("claves", &[("body_decay", 30.0)]),
+            (
+                "tambourine",
+                &[("noise_bursts", 3.0), ("noise_decay", 300.0)],
+            ),
+        ],
         globals: &[("return_degrade", 0.0)],
     },
     // An early ROM machine: 8-bit µ-law at 25 kHz, Tune moving the
@@ -790,7 +861,90 @@ pub const KITS: &[Kit] = &[
             ("pitch", 0.0),
             ("dac_recon_fixed", 1.0),
         ],
-        voices: &[],
+        voices: &[
+            (
+                "kick",
+                &[
+                    ("pcm_level", 0.0),
+                    ("body_level", -12.0),
+                    ("body_decay", 250.0),
+                    ("noise_level", -40.0),
+                ],
+            ),
+            (
+                "snare",
+                &[
+                    ("pcm_level", 0.0),
+                    ("body_level", -12.0),
+                    ("noise_level", -12.0),
+                    ("pcm_decay", 150.0),
+                ],
+            ),
+            ("rim", &[("pcm_level", 0.0), ("body_level", -12.0)]),
+            ("clap", &[("pcm_level", 0.0), ("noise_level", -12.0)]),
+            (
+                "low_tom",
+                &[
+                    ("pcm_level", 0.0),
+                    ("body_level", -12.0),
+                    ("body_decay", 300.0),
+                ],
+            ),
+            (
+                "mid_tom",
+                &[
+                    ("pcm_level", 0.0),
+                    ("body_level", -12.0),
+                    ("body_decay", 280.0),
+                ],
+            ),
+            (
+                "high_tom",
+                &[
+                    ("pcm_level", 0.0),
+                    ("body_level", -12.0),
+                    ("body_decay", 260.0),
+                ],
+            ),
+            (
+                "closed_hat",
+                &[
+                    ("body_level", -9.0),
+                    ("body_decay", 35.0),
+                    ("noise_decay", 35.0),
+                ],
+            ),
+            (
+                "open_hat",
+                &[
+                    ("body_level", -9.0),
+                    ("body_decay", 350.0),
+                    ("noise_decay", 350.0),
+                ],
+            ),
+            (
+                "crash",
+                &[
+                    ("pcm_decay", 900.0),
+                    ("body_level", -20.0),
+                    ("noise_level", -12.0),
+                ],
+            ),
+            (
+                "ride",
+                &[
+                    ("pcm_decay", 900.0),
+                    ("body_level", -20.0),
+                    ("noise_level", -30.0),
+                ],
+            ),
+            (
+                "tambourine",
+                &[("pcm_decay", 200.0), ("noise_level", -12.0)],
+            ),
+            ("cowbell", &[("body_decay", 150.0)]),
+            ("claves", &[("body_decay", 25.0)]),
+        ],
         globals: &[("return_dac_bits", 1.0)],
     },
     // A ROM machine at 35 kHz, 8-bit µ-law, and the gated room.
@@ -821,7 +975,98 @@ pub const KITS: &[Kit] = &[
             ("pitch", 1.0),
             ("dac_recon", 1.0),
         ],
-        voices: &[],
+        voices: &[
+            (
+                "kick",
+                &[
+                    ("pcm_level", -3.0),
+                    ("body_level", -3.0),
+                    ("body_decay", 550.0),
+                    ("body_bend", 18.0),
+                ],
+            ),
+            (
+                "snare",
+                &[
+                    ("pcm_level", -3.0),
+                    ("body_tune", -3.0),
+                    ("noise_decay", 260.0),
+                    ("pcm_decay", 400.0),
+                ],
+            ),
+            ("rim", &[("pcm_level", -6.0)]),
+            (
+                "clap",
+                &[
+                    ("pcm_level", -3.0),
+                    ("noise_bursts", 4.0),
+                    ("noise_decay", 300.0),
+                ],
+            ),
+            (
+                "low_tom",
+                &[
+                    ("pcm_level", -3.0),
+                    ("body_bend", 6.0),
+                    ("body_decay", 550.0),
+                ],
+            ),
+            (
+                "mid_tom",
+                &[
+                    ("pcm_level", -3.0),
+                    ("body_bend", 6.0),
+                    ("body_decay", 500.0),
+                ],
+            ),
+            (
+                "high_tom",
+                &[
+                    ("pcm_level", -3.0),
+                    ("body_bend", 6.0),
+                    ("body_decay", 450.0),
+                ],
+            ),
+            (
+                "closed_hat",
+                &[
+                    ("body_level", -6.0),
+                    ("noise_tune", 6000.0),
+                    ("body_decay", 70.0),
+                    ("noise_decay", 70.0),
+                ],
+            ),
+            (
+                "open_hat",
+                &[
+                    ("body_level", -12.0),
+                    ("noise_tune", 5000.0),
+                    ("body_decay", 800.0),
+                    ("noise_decay", 800.0),
+                ],
+            ),
+            (
+                "crash",
+                &[
+                    ("pcm_decay", 2500.0),
+                    ("pcm_tune", -2.0),
+                    ("body_level", -18.0),
+                    ("noise_level", -12.0),
+                ],
+            ),
+            (
+                "ride",
+                &[
+                    ("pcm_decay", 2500.0),
+                    ("pcm_tune", -3.0),
+                    ("body_level", -18.0),
+                    ("noise_level", -12.0),
+                ],
+            ),
+            ("cowbell", &[("body_tune", -2.0), ("body_decay", 350.0)]),
+            ("claves", &[("body_tune", -2.0), ("body_decay", 50.0)]),
+            ("tambourine", &[("pcm_decay", 400.0), ("noise_level", -9.0)]),
+        ],
         globals: &[],
     },
     // A 12-bit sampler at 40 kHz.
@@ -837,7 +1082,105 @@ pub const KITS: &[Kit] = &[
             ("pitch", 1.0),
             ("dac_recon", 3.0),
         ],
-        voices: &[],
+        voices: &[
+            (
+                "kick",
+                &[
+                    ("pcm_level", -9.0),
+                    ("body_level", -2.0),
+                    ("body_decay", 300.0),
+                    ("body_tune", 2.0),
+                    ("noise_level", -12.0),
+                ],
+            ),
+            (
+                "snare",
+                &[
+                    ("pcm_level", -6.0),
+                    ("body_tune", 3.0),
+                    ("snappy", 0.6),
+                    ("noise_tune", 8000.0),
+                    ("noise_decay", 150.0),
+                ],
+            ),
+            ("rim", &[("pcm_level", -9.0), ("body_tune", 2.0)]),
+            (
+                "clap",
+                &[
+                    ("pcm_level", -12.0),
+                    ("noise_bursts", 2.0),
+                    ("noise_decay", 150.0),
+                ],
+            ),
+            (
+                "low_tom",
+                &[
+                    ("pcm_level", -9.0),
+                    ("body_tune", 2.0),
+                    ("body_decay", 300.0),
+                ],
+            ),
+            (
+                "mid_tom",
+                &[
+                    ("pcm_level", -9.0),
+                    ("body_tune", 2.0),
+                    ("body_decay", 280.0),
+                ],
+            ),
+            (
+                "high_tom",
+                &[
+                    ("pcm_level", -9.0),
+                    ("body_tune", 2.0),
+                    ("body_decay", 260.0),
+                ],
+            ),
+            (
+                "closed_hat",
+                &[
+                    ("noise_tune", 9000.0),
+                    ("body_level", -12.0),
+                    ("body_decay", 70.0),
+                    ("noise_decay", 70.0),
+                ],
+            ),
+            (
+                "open_hat",
+                &[
+                    ("noise_tune", 9000.0),
+                    ("body_level", -12.0),
+                    ("body_decay", 700.0),
+                    ("noise_decay", 700.0),
+                ],
+            ),
+            (
+                "crash",
+                &[
+                    ("pcm_decay", 3000.0),
+                    ("pcm_tune", 2.0),
+                    ("body_level", -18.0),
+                    ("noise_tune", 7500.0),
+                    ("noise_decay", 2500.0),
+                ],
+            ),
+            (
+                "ride",
+                &[
+                    ("pcm_decay", 2500.0),
+                    ("pcm_tune", 2.0),
+                    ("body_level", -18.0),
+                    ("noise_level", -12.0),
+                    ("noise_tune", 10000.0),
+                ],
+            ),
+            ("cowbell", &[("body_tune", 2.0), ("body_decay", 180.0)]),
+            ("claves", &[("body_tune", 2.0), ("body_decay", 25.0)]),
+            (
+                "tambourine",
+                &[("noise_tune", 9000.0), ("noise_level", -6.0)],
+            ),
+        ],
         globals: &[],
     },
 ];

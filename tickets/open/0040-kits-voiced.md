@@ -17,3 +17,10 @@ their years and count settled. Takes over 0028's kit list.
 - [ ] Each kit voiced; the user has played them; follow-ups are
       tickets.
 - [ ] ADR 0002 §1 updated with the set.
+
+## Progress (2026-12-08)
+
+- A first draft of each year's voicing, at the user's word (Kit should
+  mean a different kit, not only a different converter): ADR 0002 §1,
+  "Voiced apart". Scored apart from 1984 on every voice; waiting on the
+  user's ears.
