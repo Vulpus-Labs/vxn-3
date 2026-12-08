@@ -41,6 +41,95 @@ fn every_page_draws_when_its_tab_is_pressed() {
 }
 
 #[test]
+fn a_voices_tab_plays_it_and_shift_accents_it() {
+    use silkscreen::bridge::EngineEvent;
+    use silkscreen::core::Modifiers;
+    use vxn3_params::actions::audition;
+
+    let mut h = Harness::new(vxn3::editor, 1.0);
+    let _ = h.engine_events();
+    h.click(ids::VIEW_2).advance(16.0);
+    h.click_with(
+        ids::VIEW_2,
+        Modifiers {
+            shift: true,
+            ..Modifiers::default()
+        },
+    )
+    .advance(16.0);
+    let actions: Vec<_> = h
+        .engine_events()
+        .into_iter()
+        .filter(|e| matches!(e, EngineEvent::Action { .. }))
+        .collect();
+    let snare = audition(vxn3::Voice::Snare);
+    assert_eq!(
+        actions,
+        [
+            EngineEvent::Action {
+                id: snare,
+                value: vxn3::pad::VELOCITY
+            },
+            EngineEvent::Action {
+                id: snare,
+                value: vxn3::pad::ACCENTED
+            },
+        ]
+    );
+    assert!(!h.model().can_undo(), "auditioning is not an edit");
+    // The mixer's tab plays nothing.
+    h.click(TABS[0]).advance(16.0);
+    assert!(
+        !h.engine_events()
+            .iter()
+            .any(|e| matches!(e, EngineEvent::Action { .. }))
+    );
+}
+
+#[test]
+fn init_returns_every_param_to_its_default() {
+    let mut h = Harness::new(vxn3::editor, 1.0);
+    let default = h.model().get(LEVEL);
+    h.drag(ids::MASTER, -40.0);
+    assert_ne!(h.model().get(LEVEL).to_bits(), default.to_bits());
+    h.click(ids::INIT).advance(16.0);
+    assert_eq!(h.model().get(LEVEL).to_bits(), default.to_bits());
+}
+
+#[test]
+fn the_mixers_mute_and_solo_buttons_latch() {
+    use vxn3::{Voice, VoiceParam};
+    let on = |h: &Harness, v, p| h.model().get(Param::Voice(v, p).index()) >= 0.5;
+    let mut h = Harness::new(vxn3::editor, 2.0);
+    h.click(ids::MIX_SNARE_MUTE)
+        .click(ids::MIX_KICK_SOLO)
+        .advance(16.0);
+    assert!(on(&h, Voice::Snare, VoiceParam::Mute));
+    assert!(on(&h, Voice::Kick, VoiceParam::Solo));
+    assert!(!on(&h, Voice::Kick, VoiceParam::Mute));
+    h.move_to(silkscreen::core::Point::new(0.0, 0.0))
+        .advance(16.0);
+    assert_snapshot!(h, "mute_solo_2x");
+    h.click(ids::MIX_SNARE_MUTE).advance(16.0);
+    assert!(!on(&h, Voice::Snare, VoiceParam::Mute));
+}
+
+#[test]
+fn a_hit_flashes_its_voices_tab_lamp() {
+    let slot = vxn3_params::hits_value(vxn3::Voice::Snare);
+    let mut h = Harness::new(vxn3::editor, 2.0);
+    h.engine_value(slot, 0.0).advance(16.0);
+    let dark = h.snapshot().data().to_vec();
+    // The engine reports a hit: the lamp lights.
+    h.engine_value(slot, 1.0).advance(16.0);
+    assert_snapshot!(h, "pad_flash_2x");
+    assert_ne!(h.snapshot().data(), &dark[..], "lit");
+    // And goes out after the flash.
+    h.advance(vxn3::pad::FLASH_MS + 50.0);
+    assert_eq!(h.snapshot().data(), &dark[..], "out again");
+}
+
+#[test]
 fn dragging_the_master_knob_raises_the_master_level() {
     let mut h = Harness::new(vxn3::editor, 1.0);
     let before = h.model().get(LEVEL);

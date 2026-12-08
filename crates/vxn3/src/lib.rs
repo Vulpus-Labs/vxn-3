@@ -9,17 +9,19 @@
 //! declaration (ADR 0001 §10).
 
 mod gr;
+pub mod pad;
 
 use silkscreen::model::Taper;
 use silkscreen::{
-    Binding, ControlId, Editor, EditorState, EngineLink, LearnButton, MeterSource, ParamDropDown,
-    ParamFader, ParamKnob, ParamSelector, ParamSpec, ParamToggle, PluginUi, SyncedKnob, TabButton,
-    Unbound,
+    Binding, ControlId, Editor, EditorState, EditorWidget, EngineLink, LearnButton, MeterSource,
+    ParamDropDown, ParamFader, ParamKnob, ParamSelector, ParamSpec, ParamToggle, PluginUi,
+    PresetButton, PresetCommand, SyncedKnob, TabButton, Unbound,
 };
 use vxn3_params::{DIVISION_BEATS, LAST_NOTE_VALUE, meters};
 pub use vxn3_params::{Global, Param, Voice, VoiceParam};
 
 pub use gr::GainReduction;
+pub use pad::{Pad, PadLamp};
 
 /// Generated from the layout's SVG by `silkscreen-build`.
 #[allow(missing_docs, clippy::pedantic)]
@@ -35,6 +37,9 @@ mod table {
 pub use table::PARAMS;
 
 include!(concat!(env!("OUT_DIR"), "/bindings.rs"));
+
+/// Makes a control's own widget, given the control.
+type MakeWidget = fn(ControlId) -> Box<dyn EditorWidget>;
 
 /// Gate Division's lengths, for the hold knob's travel synced.
 #[allow(clippy::cast_possible_truncation)]
@@ -55,9 +60,9 @@ pub fn state(link: Box<dyn EngineLink>) -> EditorState {
     for (control, source) in meter_sources() {
         state.set_meter_source(control, source);
     }
-    state.set_widget(faceplate::ids::BUS_GR, |_| {
-        Box::new(GainReduction::new(faceplate::ids::BUS_GR))
-    });
+    for (control, make) in widgets() {
+        state.set_widget(control, move |_| make(control));
+    }
     state
 }
 

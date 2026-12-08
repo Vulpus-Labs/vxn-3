@@ -366,6 +366,10 @@ pub struct VoiceState {
     recon: Reconstruction,
     /// Samples still to run through the hold after the last slot ends.
     tail: usize,
+    /// Level as set, as a gain; `level` glides to it while the voice is
+    /// heard, to 0 while mute or solo silence it.
+    fader: f32,
+    heard: bool,
     level: Smoothed,
     pan: Smoothed,
     /// The reverb send, after level, before pan (ADR 0001 §6).
@@ -460,6 +464,8 @@ impl VoiceState {
             quantisers: [Quantiser::OFF; LAYERS],
             recon: Reconstruction::new(0, 1_000.0, sample_rate),
             tail: 0,
+            fader: level,
+            heard: true,
             level: Smoothed::new(level, SMOOTH_MS, sample_rate),
             pan: Smoothed::new(pan, SMOOTH_MS, sample_rate),
             send: Smoothed::new(get(VoiceParam::Send), SMOOTH_MS, sample_rate),
@@ -508,7 +514,12 @@ impl VoiceState {
     /// A parameter of this voice's changed.
     pub fn set(&mut self, param: VoiceParam, value: f32) {
         match param {
-            VoiceParam::Level => self.level.set(level_gain(value)),
+            VoiceParam::Level => {
+                self.fader = level_gain(value);
+                self.level.set(self.gain());
+            }
+            // The engine hears them across the kit (`set_heard`).
+            VoiceParam::Mute | VoiceParam::Solo => {}
             VoiceParam::Pan => self.pan.set(value),
             VoiceParam::Send => self.send.set(value),
             VoiceParam::Clock => {
@@ -1025,9 +1036,27 @@ impl VoiceState {
         std::mem::take(&mut self.peak)
     }
 
-    /// Whether a hit keys the gate: its send is above zero.
+    /// How many hits the voice has played, wrapping.
+    pub fn hits(&self) -> u32 {
+        self.hits
+    }
+
+    /// Whether a hit keys the gate: it is heard and its send is above
+    /// zero.
     pub fn sends(&self) -> bool {
-        self.send.target() > 0.0
+        self.heard && self.send.target() > 0.0
+    }
+
+    /// Whether mute and solo let the voice be heard: unheard, its level
+    /// glides to 0, its send and meter with it.
+    pub fn set_heard(&mut self, heard: bool) {
+        self.heard = heard;
+        self.level.set(self.gain());
+    }
+
+    /// The level's target: the fader's, or 0 while unheard.
+    fn gain(&self) -> f32 {
+        if self.heard { self.fader } else { 0.0 }
     }
 
     /// Silence every slot at once.

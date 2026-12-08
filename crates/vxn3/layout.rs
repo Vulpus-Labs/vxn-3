@@ -115,6 +115,9 @@ pub struct Plate {
     pub bindings: Vec<(String, String)>,
     /// Each meter control's name and its source, a Rust expression.
     pub meters: Vec<(String, String)>,
+    /// Controls drawn by a widget of vxn-3's own: the name and the
+    /// widget, a Rust expression in `control`, its id.
+    pub widgets: Vec<(String, String)>,
 }
 
 impl Plate {
@@ -127,6 +130,7 @@ impl Plate {
             page: None,
             bindings: Vec::new(),
             meters: Vec::new(),
+            widgets: Vec::new(),
         }
     }
 
@@ -440,22 +444,58 @@ fn header(p: &mut Plate) {
     // The tab widget is opaque, so each legend sits above its button.
     let (tab_y, tab_h) = (32.0, 20.0);
     let mut x = 172.0;
-    let tab = |p: &mut Plate, n: usize, x: f32, w: f32, legend: &str| {
+    let tab = |p: &mut Plate, n: usize, x: f32, w: f32, legend: &str, binding: String| {
         p.well(x, tab_y, w, tab_h);
         p.text(x + w / 2.0, tab_y - 8.0, 9.0, INK, "middle", 1.0, legend);
         p.marker(&format!(
             "<rect id=\"tab.view.{n}\" x=\"{x}\" y=\"{tab_y}\" width=\"{w}\" height=\"{tab_h}\" fill=\"#ff00ff\"/>"
         ));
-        p.bind(
-            &format!("view_{n}"),
-            "Box::new(TabButton::new())".to_owned(),
-        );
+        p.bind(&format!("view_{n}"), binding);
     };
-    tab(p, 0, x, 62.0, "MIXER");
+    tab(
+        p,
+        0,
+        x,
+        62.0,
+        "MIXER",
+        "Box::new(TabButton::new())".to_owned(),
+    );
     x += 62.0 + 14.0;
     for (i, voice) in def::VOICES.iter().enumerate() {
-        tab(p, i + 1, x, 34.0, short(voice).1);
+        // A voice's tab is its audition pad.
+        let voice_name = camel(voice.key);
+        let pad = format!("Box::new(Pad::new(Voice::{voice_name}))");
+        tab(p, i + 1, x, 34.0, short(voice).1, pad);
+        // Its lamp flashes on each hit.
+        p.widgets.push((
+            format!("view_{}", i + 1),
+            format!("Box::new(PadLamp::new(Voice::{voice_name}))"),
+        ));
         x += 38.0;
+    }
+
+    // Presets, between the tabs and era: the name (‹ › step, a click
+    // browses), then save, save as and init.
+    let (px, pw) = (x + 18.0, 176.0);
+    p.well(px, 12.0, pw, 18.0);
+    p.marker(&format!(
+        "<rect id=\"preset.program\" x=\"{px}\" y=\"12\" width=\"{pw}\" height=\"18\" fill=\"#ff00ff\"/>"
+    ));
+    p.bind("program", "Box::new(PresetButton::new())".to_owned());
+    let actions = [
+        ("save", "SAVE", "PresetCommand::save()"),
+        ("save_as", "SAVE AS", "PresetCommand::save_as()"),
+        ("init", "INIT", "PresetCommand::init()"),
+    ];
+    let aw = (pw - 8.0 * (actions.len() - 1) as f32) / actions.len() as f32;
+    for (n, (name, legend, binding)) in actions.into_iter().enumerate() {
+        let ax = px + n as f32 * (aw + 8.0);
+        p.well(ax, 38.0, aw, 14.0);
+        p.text(ax + aw / 2.0, 48.0, 7.0, LABEL, "middle", 1.0, legend);
+        p.marker(&format!(
+            "<rect id=\"action.{name}\" x=\"{ax}\" y=\"38\" width=\"{aw}\" height=\"14\" fill=\"#ff00ff\"/>"
+        ));
+        p.bind(name, format!("Box::new({binding})"));
     }
 
     // Era and master, at the header's right.
@@ -570,6 +610,10 @@ fn column(p: &mut Plate) {
         mh,
         "GR",
     );
+    p.widgets.push((
+        "bus_gr".to_owned(),
+        "Box::new(GainReduction::new(control))".to_owned(),
+    ));
     p.meter(
         "bus_out",
         "MeterSource::Output",
@@ -613,7 +657,30 @@ fn mixer(p: &mut Plate) {
             v(voice, "mix_", "pan", "PAN"),
             v(voice, "mix_", "choke", "CHOKE").dropdown().wide(50.0),
         ];
-        p.grid(&items, x, PY + 30.0, 1, sw, 58.0, 28.0);
+        p.grid(&items, x, PY + 30.0, 1, sw, 52.0, 28.0);
+        // Mute and solo, side by side over the fader: lit buttons.
+        let (bw, bh, by) = (18.0, 12.0, PY + 30.0 + 6.0 * 52.0 + 6.0);
+        for (n, (key, legend)) in [("mute", "M"), ("solo", "S")].into_iter().enumerate() {
+            let bx = cx - bw - 3.0 + n as f32 * (bw + 6.0);
+            p.well(bx, by, bw, bh);
+            p.marker(&format!(
+                "<rect id=\"button.mix_{}_{key}\" x=\"{bx}\" y=\"{by}\" width=\"{bw}\" height=\"{bh}\" fill=\"#ff00ff\"/>",
+                voice.key
+            ));
+            p.bind(
+                &format!("mix_{}_{key}", voice.key),
+                format!("Box::new(ParamToggle::new({}))", voice_index(voice, key)),
+            );
+            p.text(
+                bx + bw / 2.0,
+                by + bh + 11.0,
+                7.0,
+                LABEL,
+                "middle",
+                1.0,
+                legend,
+            );
+        }
         // The level fader.
         let (fw, fh) = (20.0, 140.0);
         let fy = PY + PH - fh - 30.0;

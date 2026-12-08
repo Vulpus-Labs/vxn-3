@@ -22,10 +22,41 @@ pub use silkscreen_bridge::ParamIndex;
 /// note learn reads (ADR 0001 §8).
 pub const LAST_NOTE_VALUE: usize = 0;
 
+/// The engine value each voice reports its hit count in, from 1 after
+/// [`LAST_NOTE_VALUE`]: what its tab's lamp watches (ADR 0001 §9). The
+/// count wraps at 2²⁴, so it stays exact in `f32`.
+#[must_use]
+pub const fn hits_value(voice: Voice) -> usize {
+    LAST_NOTE_VALUE + 1 + voice.position()
+}
+
+/// Where a hit count wraps.
+pub const HITS_WRAP: u32 = 1 << 24;
+
 /// Beats per Gate Division step: 1/32 … 1/1, triplets at a third and
 /// two thirds of a beat. The engine's gate and the editor's hold knob
 /// share it.
 pub const DIVISION_BEATS: [f64; 8] = [0.125, 0.25, 1.0 / 3.0, 0.5, 2.0 / 3.0, 1.0, 2.0, 4.0];
+
+/// The editor's commands to the engine (`Engine::action`, ADR 0001 §9):
+/// an audition pad's hit, whose id is its voice's position and whose
+/// value is the velocity, `0..=1`.
+pub mod actions {
+    use super::Voice;
+
+    /// The action that auditions `voice`.
+    #[must_use]
+    #[allow(clippy::cast_possible_truncation)]
+    pub const fn audition(voice: Voice) -> u16 {
+        voice.position() as u16
+    }
+
+    /// The voice action `id` auditions, if any.
+    #[must_use]
+    pub fn auditioned(id: u16) -> Option<Voice> {
+        Voice::ALL.get(usize::from(id)).copied()
+    }
+}
 
 /// The engine meters (`Engine::meters`) the engine reports and the
 /// editor shows (ADR 0001 §7): each a stereo peak over the block, which

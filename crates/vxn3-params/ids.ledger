@@ -80,6 +80,8 @@
 1062 kick.transient
 1063 kick.variation
 1064 kick.velocity_pcm
+1065 kick.mute
+1066 kick.solo
 1100 snare.level
 1101 snare.pan
 1102 snare.tune
@@ -131,6 +133,8 @@
 1162 snare.transient
 1163 snare.variation
 1164 snare.velocity_pcm
+1165 snare.mute
+1166 snare.solo
 1200 rim.level
 1201 rim.pan
 1202 rim.tune
@@ -182,6 +186,8 @@
 1262 rim.transient
 1263 rim.variation
 1264 rim.velocity_pcm
+1265 rim.mute
+1266 rim.solo
 1300 clap.level
 1301 clap.pan
 1302 clap.tune
@@ -233,6 +239,8 @@
 1362 clap.transient
 1363 clap.variation
 1364 clap.velocity_pcm
+1365 clap.mute
+1366 clap.solo
 1400 low_tom.level
 1401 low_tom.pan
 1402 low_tom.tune
@@ -284,6 +292,8 @@
 1462 low_tom.transient
 1463 low_tom.variation
 1464 low_tom.velocity_pcm
+1465 low_tom.mute
+1466 low_tom.solo
 1500 mid_tom.level
 1501 mid_tom.pan
 1502 mid_tom.tune
@@ -335,6 +345,8 @@
 1562 mid_tom.transient
 1563 mid_tom.variation
 1564 mid_tom.velocity_pcm
+1565 mid_tom.mute
+1566 mid_tom.solo
 1600 high_tom.level
 1601 high_tom.pan
 1602 high_tom.tune
@@ -386,6 +398,8 @@
 1662 high_tom.transient
 1663 high_tom.variation
 1664 high_tom.velocity_pcm
+1665 high_tom.mute
+1666 high_tom.solo
 1700 closed_hat.level
 1701 closed_hat.pan
 1702 closed_hat.tune
@@ -437,6 +451,8 @@
 1762 closed_hat.transient
 1763 closed_hat.variation
 1764 closed_hat.velocity_pcm
+1765 closed_hat.mute
+1766 closed_hat.solo
 1800 open_hat.level
 1801 open_hat.pan
 1802 open_hat.tune
@@ -488,6 +504,8 @@
 1862 open_hat.transient
 1863 open_hat.variation
 1864 open_hat.velocity_pcm
+1865 open_hat.mute
+1866 open_hat.solo
 1900 crash.level
 1901 crash.pan
 1902 crash.tune
@@ -539,6 +557,8 @@
 1962 crash.transient
 1963 crash.variation
 1964 crash.velocity_pcm
+1965 crash.mute
+1966 crash.solo
 2000 ride.level
 2001 ride.pan
 2002 ride.tune
@@ -590,6 +610,8 @@
 2062 ride.transient
 2063 ride.variation
 2064 ride.velocity_pcm
+2065 ride.mute
+2066 ride.solo
 2100 cowbell.level
 2101 cowbell.pan
 2102 cowbell.tune
@@ -641,6 +663,8 @@
 2162 cowbell.transient
 2163 cowbell.variation
 2164 cowbell.velocity_pcm
+2165 cowbell.mute
+2166 cowbell.solo
 2200 claves.level
 2201 claves.pan
 2202 claves.tune
@@ -692,6 +716,8 @@
 2262 claves.transient
 2263 claves.variation
 2264 claves.velocity_pcm
+2265 claves.mute
+2266 claves.solo
 2300 tambourine.level
 2301 tambourine.pan
 2302 tambourine.tune
@@ -743,3 +769,5 @@
 2362 tambourine.transient
 2363 tambourine.variation
 2364 tambourine.velocity_pcm
+2365 tambourine.mute
+2366 tambourine.solo

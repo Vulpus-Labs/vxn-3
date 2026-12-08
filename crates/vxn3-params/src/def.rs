@@ -272,6 +272,10 @@ pub const VOICE: &[Param] = &[
     Param::new("variation", "Variation", 63, lin(0.0, 100.0, 0.0)).unit("%", 0),
     // how far velocity moves the PCM layer's velocity layer (ADR 0001 §8)
     Param::new("velocity_pcm", "Velocity to PCM", 64, lin(0.0, 100.0, 0.0)).unit("%", 0),
+    // the mixer (ADR 0001 §9): a voice is heard unless muted, or while
+    // any voice is soloed, unless soloed itself
+    Param::new("mute", "Mute", 65, toggle(false)),
+    Param::new("solo", "Solo", 66, toggle(false)),
 ];
 
 /// Divisions for a tempo-synced gate hold.

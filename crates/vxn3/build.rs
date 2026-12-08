@@ -35,8 +35,8 @@ fn main() {
     std::fs::write(out.join("params.rs"), table).expect("OUT_DIR is writable");
 }
 
-/// `controls()`, every control bound, and `meter_sources()`, each meter's
-/// source, as Rust.
+/// `controls()`, every control bound, `meter_sources()`, each meter's
+/// source, and `widgets()`, the controls vxn-3 draws itself, as Rust.
 fn bindings(plate: &layout::Plate) -> String {
     let mut s = String::from(
         "/// Every control on the faceplate, bound (generated from `layout.rs`).\n\
@@ -57,6 +57,20 @@ fn bindings(plate: &layout::Plate) -> String {
         let _ = writeln!(
             s,
             "        (faceplate::ids::{}, {source}),",
+            name.to_uppercase()
+        );
+    }
+    s.push_str("    ]\n}\n\n");
+    let _ = writeln!(
+        s,
+        "/// Each control vxn-3 draws itself, and its widget (generated from `layout.rs`).\n\
+         fn widgets() -> [(ControlId, MakeWidget); {}] {{\n    [",
+        plate.widgets.len()
+    );
+    for (name, widget) in &plate.widgets {
+        let _ = writeln!(
+            s,
+            "        (faceplate::ids::{}, |control| {{ let _ = control; {widget} }}),",
             name.to_uppercase()
         );
     }

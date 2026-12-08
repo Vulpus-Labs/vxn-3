@@ -25,11 +25,11 @@ vxn3-engine = { path = "crates/vxn3-engine" }
 vxn3 = { path = "crates/vxn3" }
 # silkscreen, the public library: every crate at one tag. To work on it
 # and vxn-3 together, see the [patch] at the end.
-silkscreen = { git = "https://github.com/Vulpus-Labs/silkscreen", tag = "v0.3.6" }
-silkscreen-bridge = { git = "https://github.com/Vulpus-Labs/silkscreen", tag = "v0.3.6" }
-silkscreen-build = { git = "https://github.com/Vulpus-Labs/silkscreen", tag = "v0.3.6" }
-silkscreen-clap = { git = "https://github.com/Vulpus-Labs/silkscreen", tag = "v0.3.6" }
-silkscreen-harness = { git = "https://github.com/Vulpus-Labs/silkscreen", tag = "v0.3.6" }
+silkscreen = { git = "https://github.com/Vulpus-Labs/silkscreen", tag = "v0.4.0" }
+silkscreen-bridge = { git = "https://github.com/Vulpus-Labs/silkscreen", tag = "v0.4.0" }
+silkscreen-build = { git = "https://github.com/Vulpus-Labs/silkscreen", tag = "v0.4.0" }
+silkscreen-clap = { git = "https://github.com/Vulpus-Labs/silkscreen", tag = "v0.4.0" }
+silkscreen-harness = { git = "https://github.com/Vulpus-Labs/silkscreen", tag = "v0.4.0" }
 
 [workspace.lints.rust]
 missing_docs = "warn"

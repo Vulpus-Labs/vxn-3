@@ -30,7 +30,7 @@ mod voice;
 
 use silkscreen_bridge::{Engine, LastNote, NoteEvent, ParamIndex, Transport};
 use vxn3_dsp::{Hold, Smoothed, StepTable};
-use vxn3_params::{COUNT, DEFAULTS, Global, Param, Voice, VoiceParam, meters};
+use vxn3_params::{COUNT, DEFAULTS, Global, Param, Voice, VoiceParam, actions, meters};
 
 pub use notes::NoteMap;
 pub use reverb::DIVISION_BEATS;
@@ -114,7 +114,21 @@ impl Drums {
             meters: [[0.0; 2]; meters::COUNT],
         };
         e.apply_macros();
+        e.hear();
         e
+    }
+
+    /// Which voices mute and solo let through: a voice is heard unless
+    /// muted, and while any voice is soloed only the soloed ones are.
+    fn hear(&mut self) {
+        let on =
+            |v: Voice, p: VoiceParam| self.values[Param::Voice(v, p).index().0 as usize] >= 0.5;
+        let soloing = Voice::ALL.iter().any(|&v| on(v, VoiceParam::Solo));
+        let heard =
+            Voice::ALL.map(|v| !on(v, VoiceParam::Mute) && (!soloing || on(v, VoiceParam::Solo)));
+        for (voice, heard) in self.voices.iter_mut().zip(heard) {
+            voice.set_heard(heard);
+        }
     }
 
     /// An engine as [`new`](Self::new) builds it, once the ROM is
@@ -247,6 +261,7 @@ impl Engine for Drums {
                 }
             }
             Param::Voice(_, VoiceParam::Note) => self.notes.rebuild(&self.values),
+            Param::Voice(_, VoiceParam::Mute | VoiceParam::Solo) => self.hear(),
             // A parameter a snare macro moves plays as set plus the offset.
             Param::Voice(v, vp)
                 if v == macros::VOICE_OF && macros::moves(macros::Target::Voice(vp)) =>
@@ -285,6 +300,14 @@ impl Engine for Drums {
         }
     }
 
+    fn action(&mut self, id: u16, value: f32) {
+        // An audition pad: its own voice, whatever the note map says,
+        // and not a note, so learn doesn't hear it.
+        if let Some(voice) = actions::auditioned(id) {
+            self.hit(voice, value.clamp(0.0, 1.0));
+        }
+    }
+
     fn meters(&mut self, report: &mut dyn FnMut(usize, [f32; 2])) {
         for (n, m) in self.meters.iter_mut().enumerate() {
             report(n, std::mem::take(m));
@@ -293,6 +316,12 @@ impl Engine for Drums {
 
     fn values(&mut self, report: &mut dyn FnMut(usize, f32)) {
         report(vxn3_params::LAST_NOTE_VALUE, self.last_note.value());
+        // Each voice's hits, for its tab's lamp.
+        for (voice, state) in Voice::ALL.into_iter().zip(&self.voices) {
+            #[allow(clippy::cast_precision_loss)]
+            let hits = (state.hits() % vxn3_params::HITS_WRAP) as f32;
+            report(vxn3_params::hits_value(voice), hits);
+        }
     }
 
     fn process(&mut self, channels: &mut [&mut [f32]]) {
@@ -352,6 +381,40 @@ mod tests {
     fn run(e: &mut Drums, samples: usize) {
         let (mut l, mut r) = (vec![0.0; samples], vec![0.0; samples]);
         e.process(&mut [&mut l, &mut r]);
+    }
+
+    #[test]
+    fn an_audition_plays_its_voice_alone_and_learn_hears_nothing() {
+        let mut e = Drums::loaded(SR);
+        let before = e.last_note.value();
+        e.action(actions::audition(Voice::Clap), 0.7);
+        let s = e.slots(Voice::Clap);
+        assert_eq!(s[0].state, SlotState::Sounding);
+        assert_eq!((s[0].hit, s[0].velocity), (1, 0.7));
+        for v in Voice::ALL.into_iter().filter(|&v| v != Voice::Clap) {
+            assert!(states(&e, v).iter().all(|&s| s == SlotState::Idle), "{v:?}");
+        }
+        assert_eq!(e.last_note.value().to_bits(), before.to_bits());
+        // Past the voices, nothing.
+        e.action(actions::audition(Voice::Tambourine) + 1, 1.0);
+        assert_eq!(e.slots(Voice::Clap)[1].state, SlotState::Idle);
+    }
+
+    #[test]
+    fn each_voice_reports_its_hits_for_its_lamp() {
+        let mut e = Drums::loaded(SR);
+        let values = |e: &mut Drums| {
+            let mut v = [0.0f32; 16];
+            e.values(&mut |n, x| v[n] = x);
+            v
+        };
+        let snare = vxn3_params::hits_value(Voice::Snare);
+        let kick = vxn3_params::hits_value(Voice::Kick);
+        assert_eq!((values(&mut e)[snare], values(&mut e)[kick]), (0.0, 0.0));
+        e.note(on(38));
+        e.action(actions::audition(Voice::Snare), 1.0);
+        let v = values(&mut e);
+        assert_eq!((v[snare], v[kick]), (2.0, 0.0));
     }
 
     #[test]
@@ -566,6 +629,48 @@ mod tests {
         run(&mut e, 64);
         let again = take_meters(&mut e);
         assert!(again[meters::voice(Voice::Claves)][0] < claves[0]);
+    }
+
+    #[test]
+    fn mute_and_solo_silence_a_voice_its_send_and_its_meter() {
+        let mut e = Drums::loaded(SR);
+        let set = |e: &mut Drums, v, p, on: bool| {
+            e.set_param(Param::Voice(v, p).index(), if on { 1.0 } else { 0.0 });
+        };
+        // Snare (which sends) and claves, hit together; the meters say
+        // which were heard.
+        let heard = |e: &mut Drums| {
+            take_meters(e);
+            e.note(on(38));
+            e.note(on(75));
+            run(e, 9_600);
+            let m = take_meters(e);
+            let loud = |x: [f32; 2]| x[0] > 1e-3;
+            (
+                loud(m[meters::voice(Voice::Snare)]),
+                loud(m[meters::voice(Voice::Claves)]),
+                loud(m[meters::RETURN]),
+            )
+        };
+        assert_eq!(heard(&mut e), (true, true, true));
+        set(&mut e, Voice::Snare, VoiceParam::Mute, true);
+        run(&mut e, 48_000);
+        // Muted, the snare neither sounds nor keys the reverb.
+        assert_eq!(heard(&mut e), (false, true, false));
+        set(&mut e, Voice::Snare, VoiceParam::Mute, false);
+        set(&mut e, Voice::Claves, VoiceParam::Solo, true);
+        run(&mut e, 48_000);
+        assert_eq!(heard(&mut e), (false, true, false));
+        // Soloed too, the snare joins; muting a soloed voice silences it.
+        set(&mut e, Voice::Snare, VoiceParam::Solo, true);
+        set(&mut e, Voice::Claves, VoiceParam::Mute, true);
+        run(&mut e, 48_000);
+        assert_eq!(heard(&mut e), (true, false, true));
+        set(&mut e, Voice::Snare, VoiceParam::Solo, false);
+        set(&mut e, Voice::Claves, VoiceParam::Solo, false);
+        set(&mut e, Voice::Claves, VoiceParam::Mute, false);
+        run(&mut e, 48_000);
+        assert_eq!(heard(&mut e), (true, true, true));
     }
 
     #[test]
