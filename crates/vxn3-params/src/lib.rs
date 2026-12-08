@@ -82,15 +82,17 @@ pub mod meters {
     pub const VOICE: usize = 0;
     /// The reverb return's, after Return Level.
     pub const RETURN: usize = VOICE + Voice::ALL.len();
-    /// The bus's input: the voices' sum and the return, before the
+    /// The bus's input: the voices' sum and the returns, before the
     /// clipper.
     pub const BUS_IN: usize = RETURN + 1;
     /// The bus's gain reduction, as `1 / gain` (1 or more, so the
     /// largest is the deepest): the clipper's on the left, the glue's on
     /// the right.
     pub const GAIN_REDUCTION: usize = BUS_IN + 1;
+    /// The echo's return, after Echo Level (mono: both sides alike).
+    pub const ECHO: usize = GAIN_REDUCTION + 1;
     /// How many.
-    pub const COUNT: usize = GAIN_REDUCTION + 1;
+    pub const COUNT: usize = ECHO + 1;
 
     /// A voice's meter.
     #[must_use]

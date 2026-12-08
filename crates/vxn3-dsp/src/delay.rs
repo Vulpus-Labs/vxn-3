@@ -74,6 +74,32 @@ impl Delay {
         a + (self.read(n + 1) - a) * f
     }
 
+    /// The signal `d` samples ago, `2.0..len − 1`, between samples by a
+    /// four-point Hermite cubic: for a read that moves, where a straight
+    /// line's dulling would come and go with the motion.
+    #[inline]
+    #[must_use]
+    #[allow(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        clippy::cast_precision_loss
+    )]
+    pub fn read_hermite(&self, d: f32) -> f32 {
+        let n = d as usize;
+        let t = d - n as f32;
+        // Newest to oldest: the samples n − 1, n, n + 1 and n + 2 ago.
+        let (y0, y1, y2, y3) = (
+            self.read(n - 1),
+            self.read(n),
+            self.read(n + 1),
+            self.read(n + 2),
+        );
+        let c1 = 0.5 * (y2 - y0);
+        let c2 = y0 - 2.5 * y1 + 2.0 * y2 - 0.5 * y3;
+        let c3 = 0.5 * (y3 - y0) + 1.5 * (y1 - y2);
+        ((c3 * t + c2) * t + c1) * t + y1
+    }
+
     /// Silence.
     pub fn clear(&mut self) {
         self.buf.fill(0.0);

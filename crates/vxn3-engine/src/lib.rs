@@ -18,6 +18,7 @@ mod body;
 mod bus;
 mod chain;
 mod dac;
+mod echo;
 mod macros;
 mod noise;
 mod nonlinear;
@@ -32,6 +33,7 @@ use silkscreen_bridge::{Engine, LastNote, NoteEvent, ParamIndex, Transport};
 use vxn3_dsp::{Hold, Smoothed, StepTable};
 use vxn3_params::{COUNT, DEFAULTS, Global, KIT_VALUES, Param, Voice, VoiceParam, actions, meters};
 
+use echo::Echo;
 pub use notes::NoteMap;
 pub use reverb::DIVISION_BEATS;
 use reverb::Reverb;
@@ -67,6 +69,7 @@ pub struct Drums {
     last_note: LastNote,
     voices: [VoiceState; Voice::ALL.len()],
     reverb: Reverb,
+    echo: Echo,
     bus: bus::Bus,
     master: Smoothed,
     /// The DACs' step, for this sample rate.
@@ -75,6 +78,8 @@ pub struct Drums {
     right: [f32; BLOCK],
     /// The voices' sends, summed.
     send: [f32; BLOCK],
+    /// The voices' echo sends, summed.
+    echo_send: [f32; BLOCK],
     /// A voice's layers' sums, while it renders.
     layers: [[f32; BLOCK]; LAYERS],
     /// Whether the host's transport was playing last block.
@@ -99,6 +104,7 @@ impl Drums {
             last_note: LastNote::new(),
             voices: Voice::ALL.map(|v| VoiceState::new(v, &values, sample_rate)),
             reverb: Reverb::new(&values, sample_rate),
+            echo: Echo::new(&values, sample_rate),
             bus: bus::Bus::new(&values, sample_rate),
             master: Smoothed::new(
                 master_gain(values[Param::Global(Global::Master).slot()]),
@@ -109,6 +115,7 @@ impl Drums {
             left: [0.0; BLOCK],
             right: [0.0; BLOCK],
             send: [0.0; BLOCK],
+            echo_send: [0.0; BLOCK],
             layers: [[0.0; BLOCK]; LAYERS],
             playing: false,
             meters: [[0.0; 2]; meters::COUNT],
@@ -184,6 +191,7 @@ impl Drums {
             Param::Global(g) if macros::is_macro(g) => self.apply_macros(),
             Param::Global(g) => {
                 self.reverb.set(g, value, &self.values);
+                self.echo.set(g, value);
                 self.bus.set(g, value);
             }
         }
@@ -262,13 +270,22 @@ impl Drums {
     fn render(&mut self, n: usize) {
         let (left, right) = (&mut self.left[..n], &mut self.right[..n]);
         let send = &mut self.send[..n];
+        let echo = &mut self.echo_send[..n];
         left.fill(0.0);
         right.fill(0.0);
         send.fill(0.0);
+        echo.fill(0.0);
         for v in &mut self.voices {
-            v.render(left, right, send, &mut self.layers, &self.table);
+            v.render(
+                left,
+                right,
+                [&mut *send, &mut *echo],
+                &mut self.layers,
+                &self.table,
+            );
         }
         self.reverb.render(send, left, right, &self.table);
+        self.echo.render(echo, left, right);
         self.bus.process(left, right);
         // The meters, each the largest since the editor last took them.
         let mut raise = |n: usize, peak: [f32; 2]| {
@@ -279,6 +296,7 @@ impl Drums {
             raise(meters::voice(voice), v.take_peak());
         }
         raise(meters::RETURN, self.reverb.take_peak());
+        raise(meters::ECHO, self.echo.take_peak());
         let (input, reduction) = self.bus.take_meters();
         raise(meters::BUS_IN, input);
         raise(meters::GAIN_REDUCTION, reduction);
@@ -317,6 +335,7 @@ impl Engine for Drums {
         }
         self.playing = transport.playing;
         self.reverb.set_tempo(transport.tempo);
+        self.echo.set_tempo(transport.tempo);
     }
 
     fn note(&mut self, event: NoteEvent) {
@@ -385,6 +404,7 @@ impl Engine for Drums {
             v.reset();
         }
         self.reverb.reset();
+        self.echo.reset();
         self.bus.reset();
         self.master.snap(self.master.target());
     }
@@ -718,6 +738,37 @@ mod tests {
             assert!(m[meters::BUS_IN][side] <= snare[side] + ret[side] + 1e-6);
             assert!(m[meters::BUS_IN][side] >= snare[side].max(ret[side]) * 0.5);
         }
+    }
+
+    #[test]
+    fn the_echo_repeats_a_sending_voice_after_its_time() {
+        // Claves alone, no reverb send: at rest, no echo.
+        let mut e = Drums::loaded(SR);
+        let claves = |vp| Param::Voice(Voice::Claves, vp);
+        e.set(claves(VoiceParam::Send), 0.0);
+        e.note(on(75));
+        run(&mut e, 48_000);
+        assert_eq!(
+            bits(take_meters(&mut e)[meters::ECHO]),
+            [0; 2],
+            "no send, no echo"
+        );
+        // Sent, the claves come back after Echo Time (250 ms), not before.
+        e.set(claves(VoiceParam::EchoSend), 1.0);
+        e.set(Param::Global(Global::EchoTime), 250.0);
+        run(&mut e, 48_000);
+        e.note(on(75));
+        run(&mut e, 9_600);
+        let early = take_meters(&mut e)[meters::ECHO];
+        assert!(early[0] < 1e-4, "{early:?}");
+        run(&mut e, 4_800);
+        let back = take_meters(&mut e)[meters::ECHO];
+        assert!(back[0] > 1e-2, "{back:?}");
+        assert_eq!(bits([back[0]; 2]), bits(back), "mono");
+        // Reset clears the tape.
+        Engine::reset(&mut e);
+        run(&mut e, 48_000);
+        assert_eq!(bits(take_meters(&mut e)[meters::ECHO]), [0; 2]);
     }
 
     #[test]

@@ -16,7 +16,7 @@ use silkscreen::model::Taper;
 use silkscreen::{
     Binding, ControlId, Editor, EditorState, EditorWidget, EngineLink, LearnButton, MeterSource,
     ParamDropDown, ParamFader, ParamKnob, ParamSelector, ParamSpec, ParamToggle, PluginUi,
-    PresetButton, PresetCommand, SyncedKnob, Unbound,
+    PresetButton, PresetCommand, SyncedKnob, TabButton, Unbound,
 };
 use vxn3_params::{DIVISION_BEATS, LAST_NOTE_VALUE, ParamIndex, meters};
 pub use vxn3_params::{Global, Param, Voice, VoiceParam};

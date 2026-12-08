@@ -23,6 +23,7 @@
 //! - [`Plate`]: a Dattorro-style figure-eight plate reverb.
 //! - [`Oversampler4`]: a function at 4×, through two half-band stages.
 //! - [`Compressor`]: a soft-knee feed-forward compressor's gain.
+//! - [`TapeEcho`]: a tape echo, its heads, wander and feedback losses.
 
 mod blep;
 mod compressor;
@@ -39,6 +40,7 @@ mod resample;
 mod smooth;
 mod squares;
 mod svf;
+mod tape;
 mod triangle;
 
 pub use blep::{blamp, blep};
@@ -56,6 +58,7 @@ pub use resample::{FAST_RATE, MAX_RATE, Resampler};
 pub use smooth::Smoothed;
 pub use squares::{MAX_SQUARES, SquareBank};
 pub use svf::{Svf, SvfOut};
+pub use tape::{MAX_SECONDS as TAPE_SECONDS, TapeEcho};
 pub use triangle::Triangle;
 
 /// `tan(π · cutoff / sample_rate)`: the TPT filters' prewarped gain, the

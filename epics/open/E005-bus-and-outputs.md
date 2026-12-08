@@ -18,3 +18,4 @@ Decisions: ADR 0001 §7.
 | 0020 | Bus: clipper, glue compressor, mix |
 | 0021 | Multi-out per voice |
 | 0032 | Metering: voices, return, bus in and out, gain reduction |
+| 0043 | A tape echo, a second send per voice (ADR 0003) |

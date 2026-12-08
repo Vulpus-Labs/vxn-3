@@ -40,7 +40,7 @@ fn previews() {
     let plate = layout::plate();
     for page in 0..layout::PAGES {
         let svg = root.join(format!("page{page}.svg"));
-        std::fs::write(&svg, plate.preview_svg(page)).expect("target/ is writable");
+        std::fs::write(&svg, plate.preview_svg(page, 0)).expect("target/ is writable");
         silkscreen_build::Faceplate::new(&svg)
             .font_dir(silkscreen_build::TEXT_FONT_DIR)
             .scales(&[1.0, 2.0])

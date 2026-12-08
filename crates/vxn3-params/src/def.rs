@@ -310,6 +310,8 @@ pub const VOICE: &[Param] = &[
     // the voice's own macro, its `Character` (ADR 0002 §4): 0 as the kit
     // voices it; hosts name it by what it does
     Param::new("character", "Character", 77, bip(1.0)),
+    // the tape echo's send (ADR 0003), after the voice's level
+    Param::new("echo_send", "Echo Send", 78, lin(0.0, 1.0, 0.0)),
 ];
 
 /// Divisions for a tempo-synced gate hold.
@@ -411,6 +413,21 @@ pub const GLOBAL: &[Param] = &[
     Param::new("size", "Snare Size", 302, bip(1.0)),
     // the machine's kit (ADR 0002 §2): the kit-wide controls' values
     Param::new("kit", "Kit", 500, steps(YEARS, DEFAULT_KIT)),
+    // the tape echo (ADR 0003)
+    Param::new(
+        "echo_time",
+        "Echo Time",
+        600,
+        exp(20.0, 250.0, 1000.0, 375.0),
+    )
+    .unit("ms", 0),
+    Param::new("echo_sync", "Echo Sync", 601, toggle(false)),
+    Param::new("echo_division", "Echo Division", 602, steps(DIVISIONS, 3)),
+    Param::new("echo_feedback", "Echo Feedback", 603, lin(0.0, 0.95, 0.4)),
+    Param::new("echo_tone", "Echo Tone", 604, lin(0.0, 1.0, 0.5)),
+    Param::new("echo_wobble", "Echo Wow", 605, lin(0.0, 1.0, 0.3)),
+    Param::new("echo_drive", "Echo Drive", 606, lin(0.0, 24.0, 6.0)).unit("dB", 1),
+    Param::new("echo_level", "Echo Level", 607, LEVEL).unit("dB", 1),
 ];
 
 /// A voice's body model (ADR 0001 §3).

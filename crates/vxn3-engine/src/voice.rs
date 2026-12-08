@@ -329,6 +329,8 @@ pub struct VoiceState {
     pan: Smoothed,
     /// The reverb send, after level, before pan (ADR 0001 §6).
     send: Smoothed,
+    /// The echo send, likewise (ADR 0003).
+    echo: Smoothed,
     /// Equal-power pan gains while the pan is settled.
     pan_gains: (f32, f32),
     /// The largest of each side's output since [`take_peak`](Self::take_peak).
@@ -446,6 +448,7 @@ impl VoiceState {
             level: Smoothed::new(level, SMOOTH_MS, sample_rate),
             pan: Smoothed::new(pan, SMOOTH_MS, sample_rate),
             send: Smoothed::new(get(VoiceParam::Send), SMOOTH_MS, sample_rate),
+            echo: Smoothed::new(get(VoiceParam::EchoSend), SMOOTH_MS, sample_rate),
             pan_gains: pan_gains(pan),
             peak: [0.0; 2],
             fade_step: 1.0 / (FADE_MS * 0.001 * sample_rate).max(1.0),
@@ -505,6 +508,7 @@ impl VoiceState {
             VoiceParam::Mute | VoiceParam::Solo | VoiceParam::Kit => {}
             VoiceParam::Pan => self.pan.set(value),
             VoiceParam::Send => self.send.set(value),
+            VoiceParam::EchoSend => self.echo.set(value),
             VoiceParam::Decay => {
                 self.length = value.exp2();
                 self.body_decay.set(self.decays[0] * self.length);
@@ -929,6 +933,7 @@ impl VoiceState {
             &mut self.level,
             &mut self.pan,
             &mut self.send,
+            &mut self.echo,
             &mut self.tune,
             &mut self.bend,
             &mut self.wave,
@@ -955,7 +960,8 @@ impl VoiceState {
         self.slots.iter().any(|s| s.state != SlotState::Idle)
     }
 
-    /// Add this voice's `n` samples to `left` and `right`, using `layers`
+    /// Add this voice's `n` samples to `left` and `right`, its sends to
+    /// `sends` (the reverb's, the echo's), using `layers`
     /// for its layers' sums and `table` for the hold's steps. A voice at
     /// rest, its hold flushed, costs nothing; its level and pan jump to
     /// their targets.
@@ -963,7 +969,7 @@ impl VoiceState {
         &mut self,
         left: &mut [f32],
         right: &mut [f32],
-        send: &mut [f32],
+        sends: [&mut [f32]; 2],
         layers: &mut [[f32; crate::BLOCK]; LAYERS],
         table: &StepTable,
     ) {
@@ -992,7 +998,7 @@ impl VoiceState {
         }
         let mut mono = [0.0; crate::BLOCK];
         self.dac(layers, &envs, &mut mono[..n], table);
-        self.output(&mono[..n], left, right, send);
+        self.output(&mono[..n], left, right, sends);
         if !self.active() {
             self.tail = self.tail.saturating_sub(n);
             if self.tail == 0 {
@@ -1062,14 +1068,23 @@ impl VoiceState {
     }
 
     /// The DAC's output through the chain, then level and pan, added to
-    /// `left` and `right`; after level, the send added to `send`.
-    fn output(&mut self, mono: &[f32], left: &mut [f32], right: &mut [f32], send: &mut [f32]) {
-        let sends = self.send.target() > 0.0 || !self.send.settled();
-        for (((&s, l), r), b) in mono
+    /// `left` and `right`; after level, the sends added to `sends`.
+    fn output(
+        &mut self,
+        mono: &[f32],
+        left: &mut [f32],
+        right: &mut [f32],
+        sends: [&mut [f32]; 2],
+    ) {
+        let [send, echo] = sends;
+        let to_reverb = self.send.target() > 0.0 || !self.send.settled();
+        let to_echo = self.echo.target() > 0.0 || !self.echo.settled();
+        for ((((&s, l), r), b), e) in mono
             .iter()
             .zip(left.iter_mut())
             .zip(right.iter_mut())
             .zip(send.iter_mut())
+            .zip(echo.iter_mut())
         {
             let s = self.chain.tick(s);
             let g = self.level.tick();
@@ -1082,8 +1097,11 @@ impl VoiceState {
             *r += xr;
             self.peak[0] = self.peak[0].max(xl.abs());
             self.peak[1] = self.peak[1].max(xr.abs());
-            if sends {
+            if to_reverb {
                 *b += x * self.send.tick();
+            }
+            if to_echo {
+                *e += x * self.echo.tick();
             }
         }
     }

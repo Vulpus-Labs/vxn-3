@@ -38,7 +38,7 @@ fn each_pad_shows_its_voice() {
         h.click(pad).advance(16.0);
         assert_eq!(
             h.editor().state().shown_pages(),
-            &[u16::try_from(n).unwrap()]
+            &[0, u16::try_from(n).unwrap()]
         );
         assert_snapshot!(h, &format!("page_{n:02}_1x"));
     }
@@ -81,7 +81,7 @@ fn a_pad_plays_its_voice_and_shift_accents_it() {
         ]
     );
     assert!(!h.model().can_undo(), "auditioning is not an edit");
-    assert_eq!(h.editor().state().shown_pages(), &[1], "and selects it");
+    assert_eq!(h.editor().state().shown_pages(), &[0, 1], "and selects it");
 }
 
 #[test]
@@ -174,8 +174,23 @@ fn the_meters_show_the_engines() {
         .engine_meter(meters::BUS_IN, [0.9, 0.8])
         // 6 dB from the clipper, 12 from the glue.
         .engine_meter(meters::GAIN_REDUCTION, [2.0, 4.0])
+        .engine_meter(meters::ECHO, [0.4, 0.4])
         .advance(16.0);
     assert_snapshot!(h, "meters_2x");
+}
+
+/// The effects' tabs: the gated reverb's page, or the tape echo's, the
+/// voice panel's page kept.
+#[test]
+fn the_effects_tabs_show_the_reverb_or_the_echo() {
+    let mut h = Harness::new(vxn3::editor, 1.0);
+    h.advance(5000.0);
+    h.click(PADS[1]).advance(16.0);
+    h.click(ids::FX_1).advance(16.0);
+    assert_eq!(h.editor().state().shown_pages(), &[1, 1]);
+    assert_snapshot!(h, "echo_1x");
+    h.click(ids::FX_0).advance(16.0);
+    assert_eq!(h.editor().state().shown_pages(), &[0, 1]);
 }
 
 #[test]

@@ -10,6 +10,7 @@ members = [
     "crates/vxn3-plugin",
     "scratch/degradation",
     "scratch/audibility",
+    "scratch/tape",
 ]
 
 [workspace.package]

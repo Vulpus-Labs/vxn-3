@@ -22,6 +22,14 @@ Generated from `crates/vxn3-params/src/def.rs` by its tests (`VXN3_BLESS=1 cargo
 | 301 | Snare Crack | -1 .. 1, bipolar | 0 |
 | 302 | Snare Size | -1 .. 1, bipolar | 0 |
 | 500 | Kit | 1980 / 1982 / 1984 / 1987 / 1988 | 1984 |
+| 600 | Echo Time | 20 ms .. 1000 ms, exp (mid 250 ms) | 375 ms |
+| 601 | Echo Sync | Off / On | Off |
+| 602 | Echo Division | 1/32 / 1/16 / 1/8T / 1/8 / 1/4T / 1/4 / 1/2 / 1/1 | 1/8 |
+| 603 | Echo Feedback | 0 .. 0.95 | 0.4 |
+| 604 | Echo Tone | 0 .. 1 | 0.5 |
+| 605 | Echo Wow | 0 .. 1 | 0.3 |
+| 606 | Echo Drive | 0 dB .. 24 dB | 6 dB |
+| 607 | Echo Level | -60 dB .. 6 dB | 0 dB |
 
 ## Every voice's
 
@@ -62,6 +70,7 @@ A voice's parameter's id is the voice's base plus the offset; its name is the vo
 | 75 | Kit | 1980 / 1982 / 1984 / 1987 / 1988 | 1984 |
 | 76 | Decay | -2 oct .. 2 oct, bipolar | 0 oct |
 | 77 | Character | -1 .. 1, bipolar | 0 |
+| 78 | Echo Send | 0 .. 1 | 0 |
 
 ## Set by the kits
 
