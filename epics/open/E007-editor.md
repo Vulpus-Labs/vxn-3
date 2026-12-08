@@ -25,3 +25,4 @@ Decisions: ADR 0001 §9.
 | 0048 | The rendered faceplate in the editor |
 | 0049 | A dark matte plate, and the reverb mode a paddle switch |
 | 0050 | A light grey plate with navy knobs, and the reverb mode a bat lever |
+| 0051 | The faceplate lit from above |

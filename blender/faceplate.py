@@ -838,16 +838,17 @@ def scene(o):
         return link(ob)
 
     if o.view == "top":
-        # Top down: the key in front, past the plate's edge so no flat
-        # face mirrors it into the camera, and high, so the knobs' and
-        # pads' shadows fall short, up into the gap over each, clear of
-        # the legends under the controls above.
-        key = area("key", (cx - 0.1, cy - 0.42, 0.75), (0, 0, 0), (0.9, 0.5), 18)
-        look(key, (cx, cy + 0.03, 0.0))
+        # Top down, lit from above (0051): the key behind the plate's top
+        # edge, past it so no flat face mirrors it into the camera, and
+        # steep, so shadows fall down the screen and stay short: a soft
+        # rim under each control, not a patch over its legend.
+        key = area("key", (cx - 0.1, cy + 0.3, 0.85), (0, 0, 0), (0.9, 0.5), 18)
+        look(key, (cx, cy - 0.03, 0.0))
+        area("rim", (cx, cy - 0.5, 0.25), (math.radians(60), 0, 0), (1.0, 0.2), 6, (1.0, 0.95, 0.9))
     else:
         area("key", (cx - 0.15, cy - 0.45, 0.55), (math.radians(40), 0, math.radians(-15)), (0.9, 0.5), 14)
+        area("rim", (cx, cy + 0.5, 0.25), (math.radians(-60), 0, 0), (1.0, 0.2), 9, (1.0, 0.95, 0.9))
     area("fill", (cx + 0.6, cy, 0.3), (0, math.radians(60), 0), (0.4, 0.4), 4, (0.85, 0.9, 1.0))
-    area("rim", (cx, cy + 0.5, 0.25), (math.radians(-60), 0, 0), (1.0, 0.2), 9, (1.0, 0.95, 0.9))
 
     cam = bpy.data.cameras.new("camera")
     camo = link(bpy.data.objects.new("camera", cam))
