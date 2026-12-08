@@ -36,6 +36,7 @@ for a technology, chosen whole. A first set, to be voiced by ear (0040):
 |---|---|
 | 1980 | Analogue: synthesised layers only, no DAC |
 | 1982 | An early ROM machine: 8-bit µ-law, 25–28 kHz, Pitch: Clock, a fixed reconstruction filter |
+| 1983 | A hybrid: analogue drums, and hats and cymbals in a 6-bit ROM at about 30 kHz (0055) |
 | 1984 | A ROM machine at 35 kHz, 8-bit, and the gated room of its records |
 | 1987 | A 12-bit sampler at 26.04 kHz, Pitch: Resample (0034's sampler read) |
 | 1988 | A 12-bit sampler at 40 kHz |
@@ -56,6 +57,19 @@ too (`def::KITS`, a kit's `voices`); 1984 stays the voices' defaults:
   open hat, cymbals carried by metal and noise.
 - **1982**: the ROM forward (0 dB) and the synthesis back (−12 dB),
   short samples, noise-led hats, short cowbell and claves.
+- **1983** (0055): the TR-909's design. Every drum analogue, past the
+  DAC, with no ROM layer: a clicking kick (20-semitone fall, 450 ms),
+  a brighter, snappier snare, toms falling 6, a sharp rim shot. The
+  hats' body and noise go through the DAC (the ROM has no hat hit),
+  and the crash and ride lead with their ROM hits through it. The DAC:
+  30 kHz, 6 bits, linear, *envelope, then degrade* (each sound's decay
+  stored in the ROM with it, the one setting where 6 bits is heard
+  apart from 8: ADR 0001 §5, 0054), Pitch: Clock, a fixed 2-pole
+  reconstruction. The machine had no cowbell or claves: a short,
+  higher pair. Its tails crumble to silence once under the 6-bit step:
+  the open hat at about 300 ms (1984's rings past 700), the crash at
+  about 400 ms of its 1.8 s decay, the ride by 600 ms. Whether that's
+  too short is for the ear (0040).
 - **1987**: ROM and synthesis layered (−3 dB), longer and fatter:
   snare down 3 semitones, toms falling 6, darker hats, cymbal samples
   pitched down and long, a longer clap.
@@ -64,7 +78,10 @@ too (`def::KITS`, a kit's `voices`); 1984 stays the voices' defaults:
 
 *Measured* (`scratch/audibility -- kits`, 0035's score of each kit
 against 1984, voice by voice): every cell is at least 3.9 dB (1988's
-ride); most are over 10, and 1982's kick is 34.8. By ear is the user's
+ride); most are over 10, and 1982's kick is 34.8. 1983 (`-- kits 1984`
+and `-- kits 1980`): at least 2.2 dB from 1984 (tambourine; low tom
+2.8, claves 2.9) and 3.5 from 1980 (closed hat); its open hat and
+crash score 54–58 against both, their tails cut. By ear is the user's
 call (0040).
 
 *The ROM's velocity layers and variants (0045).* Built in 0010 and

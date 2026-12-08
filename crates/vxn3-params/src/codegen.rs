@@ -690,9 +690,10 @@ pub fn typed() -> Result<String, String> {
          #[allow(clippy::unreadable_literal)]\n\
          pub const DEFAULTS: [f32; COUNT] = [{}];\n\n\
          /// Each kit's value for every control, by slot, in [`def::YEARS`]' order\n\
-         /// (ADR 0002 §1); a parameter's is its default.\n\
+         /// (ADR 0002 §1); a parameter's is its default. A static: it's\n\
+         /// large, and read only at run time.\n\
          #[allow(clippy::unreadable_literal)]\n\
-         pub const KIT_VALUES: [[f32; COUNT]; {}] = [{}];",
+         pub static KIT_VALUES: [[f32; COUNT]; {}] = [{}];",
         array(&kits[DEFAULT_KIT]),
         kits.len(),
         kits.iter()

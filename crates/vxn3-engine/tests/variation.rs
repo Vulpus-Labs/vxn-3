@@ -77,7 +77,7 @@ fn at_zero_a_rom_kit_plays_one_variant() {
     let pcm = |amount: f32| {
         let mut e = engine(amount);
         for (p, x) in [
-            (VoiceParam::Kit, 3.0),
+            (VoiceParam::Kit, 4.0),
             (VoiceParam::BodyLevel, -60.0),
             (VoiceParam::NoiseLevel, -60.0),
             (VoiceParam::PcmLevel, 0.0),

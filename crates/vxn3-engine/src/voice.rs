@@ -1396,7 +1396,7 @@ mod tests {
     #[test]
     fn the_clock_tracks_tune_at_pitch_clock_and_stays_at_resample() {
         let mut v = voice();
-        v.set(VoiceParam::DacClock, 4.0);
+        v.set(VoiceParam::DacClock, 5.0);
         assert!((v.dac.running - 40_000.0).abs() < 0.01);
         assert!((recon_cutoff(&v) - 18_000.0).abs() < 0.01);
         v.set(VoiceParam::Tune, -12.0);
@@ -1415,7 +1415,7 @@ mod tests {
         assert_eq!(quantiser(2.0, 0.0), Quantiser::new(6, false));
         assert_eq!(quantiser(3.0, 0.0), Quantiser::new(4, false));
         assert_eq!([0.0, 1.0, 2.0, 3.0].map(dac::poles), [0, 2, 4, 6]);
-        let clocks = [0.0, 1.0, 2.0, 3.0, 4.0].map(dac::clock);
+        let clocks = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0].map(dac::clock);
         assert_eq!(
             clocks.map(f32::to_bits),
             vxn3_params::def::DAC_CLOCKS.map(f32::to_bits)

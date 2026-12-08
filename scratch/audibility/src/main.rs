@@ -313,10 +313,17 @@ fn balance() {
     }
 }
 
-/// `cargo run --release -p audibility-measure -- kits`: how far each
-/// voice's kit moves it from the default kit (1984), on 0035's score.
+/// `cargo run --release -p audibility-measure -- kits [year]`: how far
+/// each voice's kit moves it from `year`'s (default 1984), on 0035's
+/// score.
 #[allow(dead_code)]
 fn kits() {
+    let reference = std::env::args().nth(2).map_or(def::DEFAULT_KIT, |y| {
+        def::YEARS
+            .iter()
+            .position(|k| *k == y)
+            .unwrap_or_else(|| panic!("no kit {y}: {:?}", def::YEARS))
+    });
     print!("| Voice |");
     for y in def::YEARS {
         print!(" {y} |");
@@ -327,7 +334,8 @@ fn kits() {
     }
     println!();
     for v in Voice::ALL {
-        let r = stereo(&render(engine(&[]), &[(0, v)]));
+        let base = [(Param::Voice(v, VoiceParam::Kit), reference as f32)];
+        let r = stereo(&render(engine(&base), &[(0, v)]));
         print!("| {} |", def::VOICES[v.position()].name);
         for k in 0..def::YEARS.len() {
             let setup = [(Param::Voice(v, VoiceParam::Kit), k as f32)];

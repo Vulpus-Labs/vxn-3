@@ -3,7 +3,11 @@
 //! alone; the machine's Kit sets the kit-wide ones; a change mid-note
 //! doesn't click; Decay scales the layers' decays together.
 
-#![allow(clippy::cast_precision_loss)]
+#![allow(
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss
+)]
 
 use silkscreen_bridge::Engine;
 use vxn3_engine::Drums;
@@ -11,7 +15,7 @@ use vxn3_params::{DEFAULTS, Global, KIT_VALUES, Param, Voice, VoiceParam};
 
 const SR: f32 = 48_000.0;
 const KIT_1980: f32 = 0.0;
-const KIT_1987: f32 = 3.0;
+const KIT_1987: f32 = 4.0;
 
 #[test]
 fn a_voices_kit_sets_its_own_kit_controls_and_no_one_elses() {
@@ -21,7 +25,7 @@ fn a_voices_kit_sets_its_own_kit_controls_and_no_one_elses() {
         for q in VoiceParam::ALL.into_iter().filter(|q| q.is_kit()) {
             let p = Param::Voice(v, q);
             let want = if v == Voice::Snare {
-                KIT_VALUES[3][p.slot()]
+                KIT_VALUES[KIT_1987 as usize][p.slot()]
             } else {
                 DEFAULTS[p.slot()]
             };
@@ -41,7 +45,7 @@ fn a_voices_kit_sets_its_own_kit_controls_and_no_one_elses() {
     let clock = Param::Voice(Voice::Snare, VoiceParam::DacClock);
     assert_eq!(
         e.value(clock).to_bits(),
-        KIT_VALUES[3][clock.slot()].to_bits()
+        KIT_VALUES[KIT_1987 as usize][clock.slot()].to_bits()
     );
 }
 

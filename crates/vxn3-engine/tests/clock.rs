@@ -16,7 +16,7 @@ use vxn3_params::{Global, Param, Voice, VoiceParam};
 
 /// Clock positions.
 const CLOCK_25K: f32 = 0.0;
-const CLOCK_40K: f32 = 4.0;
+const CLOCK_40K: f32 = 5.0;
 /// Bits positions.
 const BITS_12: f32 = 0.0;
 const BITS_8: f32 = 1.0;

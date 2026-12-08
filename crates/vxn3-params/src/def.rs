@@ -146,10 +146,18 @@ const BITS: &[&str] = &["12", "8", "6", "4"];
 pub const DAC_BITS: [u32; 4] = [12, 8, 6, 4];
 /// A voice's DAC clocks (ADR 0001 §5): real machines' rates, labelled by
 /// rate alone. Position `i` runs at [`DAC_CLOCKS`]`[i]` Hz.
-const CLOCKS: &[&str] = &["25 kHz", "26.04 kHz", "28 kHz", "35 kHz", "40 kHz"];
+const CLOCKS: &[&str] = &[
+    "25 kHz",
+    "26.04 kHz",
+    "28 kHz",
+    "30 kHz",
+    "35 kHz",
+    "40 kHz",
+];
 /// Clock's positions in Hz: the TR-707's, the SP-12 and SP-1200's,
-/// the LM-1's, the `LinnDrum`'s and the MPC60's.
-pub const DAC_CLOCKS: [f32; 5] = [25_000.0, 26_040.0, 28_000.0, 35_000.0, 40_000.0];
+/// the LM-1's, the TR-909's cymbals' (about: 0055), the `LinnDrum`'s and
+/// the MPC60's.
+pub const DAC_CLOCKS: [f32; 6] = [25_000.0, 26_040.0, 28_000.0, 30_000.0, 35_000.0, 40_000.0];
 /// Linear or µ-law quantising.
 const LAW: &[&str] = &["Linear", "µ-law"];
 /// Where a layer's envelope sits against its degradation.
@@ -157,9 +165,9 @@ const ENV_AT: &[&str] = &["Degrade, then envelope", "Envelope, then degrade"];
 /// How Tune pitches a voice against its DAC.
 const PITCH: &[&str] = &["Clock", "Resample"];
 /// The kits (ADR 0002 §1), by year: [`KITS`]' order.
-pub const YEARS: &[&str] = &["1980", "1982", "1984", "1987", "1988"];
+pub const YEARS: &[&str] = &["1980", "1982", "1983", "1984", "1987", "1988"];
 /// The kit a voice and the machine start at: 1984.
-pub const DEFAULT_KIT: usize = 2;
+pub const DEFAULT_KIT: usize = 3;
 /// A reconstruction filter's poles.
 const RECON: &[&str] = &["Off", "2-pole", "4-pole", "6-pole"];
 
@@ -817,8 +825,8 @@ const ALL_THROUGH: [(&str, f32); 3] = [
 
 /// The kits (ADR 0002 §1): each year's converter, and its drums voiced
 /// apart (0040, a first draft for the user's ears). 1984 is the voices'
-/// own defaults. Clock positions: 25, 26.04, 28, 35, 40 kHz;
-/// Bits: 12, 8, 4.
+/// own defaults. Clock positions: 25, 26.04, 28, 30, 35, 40 kHz;
+/// Bits: 12, 8, 6, 4.
 pub const KITS: &[Kit] = &[
     // Analogue: synthesised layers only, no DAC.
     Kit {
@@ -1003,6 +1011,130 @@ pub const KITS: &[Kit] = &[
         ],
         globals: &[("return_dac_bits", 1.0)],
     },
+    // A hybrid (0055): analogue drums, and hats and cymbals held in a
+    // 6-bit ROM at about 30 kHz, linear, each sound's own decay stored
+    // with it (envelope, then degrade), Tune moving the clock, a fixed
+    // low-pass after. The TR-909's design.
+    Kit {
+        year: "1983",
+        all: &[
+            ("pcm_level", -60.0),
+            ("body_degrade", 0.0),
+            ("noise_degrade", 0.0),
+            ("pcm_degrade", 0.0),
+            ("dac_clock", 3.0),
+            ("dac_bits", 2.0),
+            ("dac_law", 0.0),
+            ("dac_envelope", 1.0),
+            ("pitch", 0.0),
+            ("dac_recon", 1.0),
+            ("dac_recon_fixed", 1.0),
+        ],
+        voices: &[
+            (
+                "kick",
+                &[
+                    ("body_decay", 450.0),
+                    ("body_bend", 20.0),
+                    ("noise_level", -18.0),
+                    ("noise_decay", 6.0),
+                ],
+            ),
+            (
+                "snare",
+                &[
+                    ("body_tune", 2.0),
+                    ("body_decay", 130.0),
+                    ("noise_level", -3.0),
+                    ("noise_decay", 200.0),
+                    ("snappy", 0.6),
+                ],
+            ),
+            // A sharp rim shot, clicking.
+            (
+                "rim",
+                &[
+                    ("body_tune", 3.0),
+                    ("body_decay", 12.0),
+                    ("noise_level", -18.0),
+                ],
+            ),
+            ("clap", &[("noise_bursts", 4.0), ("noise_decay", 220.0)]),
+            (
+                "low_tom",
+                &[
+                    ("body_bend", 6.0),
+                    ("body_decay", 380.0),
+                    ("noise_level", -30.0),
+                ],
+            ),
+            (
+                "mid_tom",
+                &[
+                    ("body_bend", 6.0),
+                    ("body_decay", 340.0),
+                    ("noise_level", -30.0),
+                ],
+            ),
+            (
+                "high_tom",
+                &[
+                    ("body_bend", 6.0),
+                    ("body_decay", 300.0),
+                    ("noise_level", -30.0),
+                ],
+            ),
+            // The hats' sound through the ROM's DAC: there is no hat hit.
+            (
+                "closed_hat",
+                &[
+                    ("body_degrade", 1.0),
+                    ("noise_degrade", 1.0),
+                    ("body_level", -6.0),
+                    ("body_decay", 45.0),
+                    ("noise_decay", 45.0),
+                ],
+            ),
+            (
+                "open_hat",
+                &[
+                    ("body_degrade", 1.0),
+                    ("noise_degrade", 1.0),
+                    ("body_level", -6.0),
+                    ("body_decay", 500.0),
+                    ("noise_decay", 500.0),
+                ],
+            ),
+            (
+                "crash",
+                &[
+                    ALL_THROUGH[0],
+                    ALL_THROUGH[1],
+                    ALL_THROUGH[2],
+                    ("pcm_level", 0.0),
+                    ("pcm_decay", 1800.0),
+                    ("body_level", -24.0),
+                    ("noise_level", -18.0),
+                ],
+            ),
+            (
+                "ride",
+                &[
+                    ALL_THROUGH[0],
+                    ALL_THROUGH[1],
+                    ALL_THROUGH[2],
+                    ("pcm_level", 0.0),
+                    ("pcm_decay", 1800.0),
+                    ("body_level", -20.0),
+                    ("noise_level", -30.0),
+                ],
+            ),
+            // The machine had none: a short, higher cowbell and claves.
+            ("cowbell", &[("body_tune", 1.0), ("body_decay", 200.0)]),
+            ("claves", &[("body_tune", 2.0), ("body_decay", 40.0)]),
+        ],
+        globals: &[],
+    },
     // A ROM machine at 35 kHz, 8-bit µ-law, and the gated room.
     Kit {
         year: "1984",
@@ -1010,7 +1142,7 @@ pub const KITS: &[Kit] = &[
             ALL_THROUGH[0],
             ALL_THROUGH[1],
             ALL_THROUGH[2],
-            ("dac_clock", 3.0),
+            ("dac_clock", 4.0),
             ("dac_bits", 1.0),
             ("dac_law", 1.0),
             ("pitch", 0.0),
@@ -1134,7 +1266,7 @@ pub const KITS: &[Kit] = &[
             ALL_THROUGH[0],
             ALL_THROUGH[1],
             ALL_THROUGH[2],
-            ("dac_clock", 4.0),
+            ("dac_clock", 5.0),
             ("dac_bits", 0.0),
             ("dac_law", 0.0),
             ("pitch", 1.0),
