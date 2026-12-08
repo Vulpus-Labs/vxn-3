@@ -21,7 +21,7 @@ Generated from `crates/vxn3-params/src/def.rs` by its tests (`VXN3_BLESS=1 cargo
 | 300 | Snare Weight | -1 .. 1, bipolar | 0 |
 | 301 | Snare Crack | -1 .. 1, bipolar | 0 |
 | 302 | Snare Size | -1 .. 1, bipolar | 0 |
-| 500 | Kit | 1980 / 1982 / 1983 / 1984 / 1987 / 1988 | 1984 |
+| 500 | Kit | 1980 / 1982 / 1983 / 1984 / 1987 / 1988 / 1990 | 1984 |
 | 600 | Echo Time | 20 ms .. 1000 ms, exp (mid 250 ms) | 375 ms |
 | 601 | Echo Sync | Off / On | Off |
 | 602 | Echo Division | 1/32 / 1/16T / 1/16 / 1/16D / 1/8T / 1/8 / 1/8D / 1/4T / 1/4 / 1/4D / 1/2T / 1/2 / 1/2D / 1/1 | 1/8D |
@@ -68,7 +68,7 @@ A voice's parameter's id is the voice's base plus the offset; its name is the vo
 | 63 | Variation | 0 % .. 100 % | 0 % |
 | 65 | Mute | Off / On | Off |
 | 66 | Solo | Off / On | Off |
-| 75 | Kit | 1980 / 1982 / 1983 / 1984 / 1987 / 1988 | 1984 |
+| 75 | Kit | 1980 / 1982 / 1983 / 1984 / 1987 / 1988 / 1990 | 1984 |
 | 76 | Decay | -2 oct .. 2 oct, bipolar | 0 oct |
 | 77 | Character | -1 .. 1, bipolar | 0 |
 | 78 | Echo Send | 0 .. 1 | 0 |
@@ -124,7 +124,7 @@ Not parameters (ADR 0002 §3): a voice's Kit sets its own, the machine's Kit the
 | 50 | Noise DAC | Off / On | Off |
 | 55 | PCM DAC | Off / On | On |
 | 64 | Velocity to PCM | 0 % .. 100 % | 0 % |
-| 67 | Clock | 25 kHz / 26.04 kHz / 28 kHz / 30 kHz / 35 kHz / 40 kHz | 25 kHz |
+| 67 | Clock | 25 kHz / 26.04 kHz / 28 kHz / 30 kHz / 35 kHz / 40 kHz / 44.1 kHz | 25 kHz |
 | 68 | Bits | 12 / 8 / 6 / 4 | 8 |
 | 69 | Pitch | Clock / Resample | Clock |
 | 70 | DAC Law | Linear / µ-law | µ-law |
@@ -143,6 +143,7 @@ What each sets, over the voices' own defaults below.
 - **1984**: Body DAC On, Noise DAC On, PCM DAC On, Clock 35 kHz, Bits 8, DAC Law µ-law, Pitch Clock, Pre-gate Compression 0.5.
 - **1987**: Velocity to PCM 100 %, Body DAC On, Noise DAC On, PCM DAC On, Clock 26.04 kHz, Bits 12, DAC Law Linear, Pitch Resample, DAC Reconstruction 2-pole, kick: PCM Level -3 dB, kick: Body Level -3 dB, kick: Body Decay 550 ms, kick: Body Pitch Env 18 st, snare: PCM Level -3 dB, snare: Body Tune -3 st, snare: Noise Decay 260 ms, snare: PCM Decay 400 ms, rim: PCM Level -6 dB, clap: PCM Level -3 dB, clap: Noise Bursts 5, clap: Noise Decay 300 ms, low_tom: PCM Level -3 dB, low_tom: Body Pitch Env 6 st, low_tom: Body Decay 550 ms, mid_tom: PCM Level -3 dB, mid_tom: Body Pitch Env 6 st, mid_tom: Body Decay 500 ms, high_tom: PCM Level -3 dB, high_tom: Body Pitch Env 6 st, high_tom: Body Decay 450 ms, closed_hat: Body Level -6 dB, closed_hat: Noise Tune 6000 Hz, closed_hat: Body Decay 70 ms, closed_hat: Noise Decay 70 ms, open_hat: Body Level -12 dB, open_hat: Noise Tune 5000 Hz, open_hat: Body Decay 800 ms, open_hat: Noise Decay 800 ms, crash: PCM Decay 2500 ms, crash: PCM Tune -2 st, crash: Body Level -18 dB, crash: Noise Level -12 dB, ride: PCM Decay 2500 ms, ride: PCM Tune -3 st, ride: Body Level -18 dB, ride: Noise Level -12 dB, cowbell: Body Tune -2 st, cowbell: Body Decay 350 ms, claves: Body Tune -2 st, claves: Body Decay 50 ms, tambourine: PCM Decay 400 ms, tambourine: Noise Level -9 dB.
 - **1988**: Velocity to PCM 60 %, Body DAC On, Noise DAC On, PCM DAC On, Clock 40 kHz, Bits 12, DAC Law Linear, Pitch Resample, DAC Reconstruction 6-pole, kick: PCM Level -9 dB, kick: Body Level -2 dB, kick: Body Decay 300 ms, kick: Body Tune 2 st, kick: Noise Level -12 dB, snare: PCM Level -6 dB, snare: Body Tune 3 st, snare: Snappy 0.6, snare: Noise Tune 8000 Hz, snare: Noise Decay 150 ms, rim: PCM Level -9 dB, rim: Body Tune 2 st, clap: PCM Level -12 dB, clap: Noise Bursts 3, clap: Noise Decay 150 ms, low_tom: PCM Level -9 dB, low_tom: Body Tune 2 st, low_tom: Body Decay 300 ms, mid_tom: PCM Level -9 dB, mid_tom: Body Tune 2 st, mid_tom: Body Decay 280 ms, high_tom: PCM Level -9 dB, high_tom: Body Tune 2 st, high_tom: Body Decay 260 ms, closed_hat: Noise Tune 9000 Hz, closed_hat: Body Level -12 dB, closed_hat: Body Decay 70 ms, closed_hat: Noise Decay 70 ms, open_hat: Noise Tune 9000 Hz, open_hat: Body Level -12 dB, open_hat: Body Decay 700 ms, open_hat: Noise Decay 700 ms, crash: PCM Decay 3000 ms, crash: PCM Tune 2 st, crash: Body Level -18 dB, crash: Noise Tune 7500 Hz, crash: Noise Decay 2500 ms, ride: PCM Decay 2500 ms, ride: PCM Tune 2 st, ride: Body Level -18 dB, ride: Noise Level -12 dB, ride: Noise Tune 10000 Hz, cowbell: Body Tune 2 st, cowbell: Body Decay 180 ms, claves: Body Tune 2 st, claves: Body Decay 25 ms, tambourine: Noise Tune 9000 Hz, tambourine: Noise Level -6 dB.
+- **1990**: Velocity to PCM 100 %, Body DAC On, Noise DAC On, PCM DAC On, Clock 44.1 kHz, Bits 12, DAC Law Linear, Pitch Resample, DAC Reconstruction 4-pole, kick: PCM Level 0 dB, kick: PCM Decay 300 ms, kick: Body Level -9 dB, kick: Body Decay 280 ms, kick: Body Pitch Env 16 st, kick: Noise Level -15 dB, snare: PCM Level 0 dB, snare: PCM Decay 250 ms, snare: Body Level -9 dB, snare: Body Tune 1 st, snare: Noise Level -6 dB, snare: Noise Tune 9000 Hz, snare: Noise Decay 140 ms, snare: Snappy 0.55, rim: PCM Level 0 dB, rim: Body Level -12 dB, clap: PCM Level 0 dB, clap: Noise Level -9 dB, clap: Noise Bursts 4, clap: Noise Decay 180 ms, low_tom: PCM Level 0 dB, low_tom: Body Level -9 dB, low_tom: Body Pitch Env 4 st, low_tom: Body Decay 320 ms, mid_tom: PCM Level 0 dB, mid_tom: Body Level -9 dB, mid_tom: Body Pitch Env 4 st, mid_tom: Body Decay 300 ms, high_tom: PCM Level 0 dB, high_tom: Body Level -9 dB, high_tom: Body Pitch Env 4 st, high_tom: Body Decay 280 ms, closed_hat: Body Level -12 dB, closed_hat: Noise Tune 9000 Hz, closed_hat: Body Decay 45 ms, closed_hat: Noise Decay 45 ms, open_hat: Body Level -12 dB, open_hat: Noise Tune 8000 Hz, open_hat: Body Decay 400 ms, open_hat: Noise Decay 400 ms, crash: PCM Decay 1800 ms, crash: PCM Tune 1 st, crash: Body Level -24 dB, crash: Noise Level -15 dB, ride: PCM Decay 1800 ms, ride: Body Level -24 dB, ride: Noise Level -18 dB, cowbell: Body Decay 180 ms, claves: Body Decay 30 ms, tambourine: PCM Decay 300 ms, tambourine: Noise Level -12 dB, Return Degrade Off.
 
 ## Voices' own defaults
 

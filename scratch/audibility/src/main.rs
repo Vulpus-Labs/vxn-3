@@ -190,6 +190,7 @@ fn main() {
         Some("character") => return balance(),
         Some("kits") => return kits(),
         Some("bits") => return bits(),
+        Some("clean") => return clean(),
         _ => {}
     }
     let voices = Voice::ALL;
@@ -399,5 +400,42 @@ fn bits() {
             }
             println!();
         }
+    }
+}
+
+/// `cargo run --release -p audibility-measure -- clean`: how far each
+/// sampler kit's DAC moves a voice from the same kit with every layer
+/// past it, on 0035's score (0056: whether 16 bits at 44.1 kHz would be
+/// heard).
+#[allow(dead_code)]
+fn clean() {
+    // "44.1": 1988 at 44.1 kHz.
+    let years = ["1987", "1988", "44.1"];
+    print!("| Voice |");
+    for y in years {
+        print!(" {y} |");
+    }
+    println!("\n|---|---:|---:|---:|");
+    for v in Voice::ALL {
+        print!("| {} |", def::VOICES[v.position()].name);
+        for y in years {
+            let year = if y == "44.1" { "1988" } else { y };
+            let k = def::YEARS.iter().position(|x| *x == year).expect("a kit") as f32;
+            let mut kit = vec![(Param::Voice(v, VoiceParam::Kit), k)];
+            if y == "44.1" {
+                kit.push((Param::Voice(v, VoiceParam::DacClock), 6.0));
+            }
+            let mut past = kit.clone();
+            for q in [
+                VoiceParam::BodyDegrade,
+                VoiceParam::NoiseDegrade,
+                VoiceParam::PcmDegrade,
+            ] {
+                past.push((Param::Voice(v, q), 0.0));
+            }
+            let at = |setup: &[(Param, f32)]| stereo(&render(engine(setup), &[(0, v)]));
+            print!(" {:.1} |", score2(&at(&kit), &at(&past)));
+        }
+        println!();
     }
 }

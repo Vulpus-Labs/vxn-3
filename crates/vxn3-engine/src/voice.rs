@@ -1415,7 +1415,7 @@ mod tests {
         assert_eq!(quantiser(2.0, 0.0), Quantiser::new(6, false));
         assert_eq!(quantiser(3.0, 0.0), Quantiser::new(4, false));
         assert_eq!([0.0, 1.0, 2.0, 3.0].map(dac::poles), [0, 2, 4, 6]);
-        let clocks = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0].map(dac::clock);
+        let clocks = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0].map(dac::clock);
         assert_eq!(
             clocks.map(f32::to_bits),
             vxn3_params::def::DAC_CLOCKS.map(f32::to_bits)

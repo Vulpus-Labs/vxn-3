@@ -40,6 +40,7 @@ for a technology, chosen whole. A first set, to be voiced by ear (0040):
 | 1984 | A ROM machine at 35 kHz, 8-bit, and the gated room of its records |
 | 1987 | A 12-bit sampler at 26.04 kHz, Pitch: Resample (0034's sampler read) |
 | 1988 | A 12-bit sampler at 40 kHz |
+| 1990 | A 16-bit ROM machine at 44.1 kHz (0056) |
 
 The fixed reconstruction filter (0033's loss, 0034's third candidate)
 is a kit's design choice, not a control.
@@ -76,13 +77,26 @@ too (`def::KITS`, a kit's `voices`); 1984 stays the voices' defaults:
 - **1988**: crisper: tuned up 2–3 semitones, a clicking kick, a snappy
   bright snare, bright noise-led hats, cymbal samples pitched up.
 
+- **1990** (0056): the 16-bit ROM machines of 1989–94 (the Roland
+  R-8, the Alesis SR-16, the MPC3000). Its DAC is near clean, so its
+  sound is the voicing: ROM hits forward (0 dB) over the synthesis
+  (−9), short and bright (a 300 ms kick with a click, a bright, snappy
+  snare, toms falling 4, crisp noise-led hats, long cymbal samples), a
+  clean return. The DAC: 44.1 kHz, 12 bits standing for 16, linear,
+  Pitch: Resample, 4 poles. No 16-bit position: 12 → 8 scores 0.1–0.6
+  dB (ADR 0001 §5), so 16 against 12 is less still; and the 1988 kit's
+  DAC against none (`-- clean`, `scratch/audibility/CLEAN.md`) scores
+  under 1 dB but on the hats, crash and tambourine (1.7–2.0), the same
+  at 44.1 kHz as at 40: the hold's top, not the bits or the clock.
+
 *Measured* (`scratch/audibility -- kits`, 0035's score of each kit
 against 1984, voice by voice): every cell is at least 3.9 dB (1988's
 ride); most are over 10, and 1982's kick is 34.8. 1983 (`-- kits 1984`
 and `-- kits 1980`): at least 2.2 dB from 1984 (tambourine; low tom
 2.8, claves 2.9) and 3.5 from 1980 (closed hat); its open hat and
-crash score 54–58 against both, their tails cut. By ear is the user's
-call (0040).
+crash score 54–58 against both, their tails cut. 1990: at least 2.8
+dB from 1988 (ride; cowbell 3.0) and 5.5 from 1987 (tambourine). By
+ear is the user's call (0040).
 
 *The ROM's velocity layers and variants (0045).* Built in 0010 and
 0030, then unheard: Velocity → PCM went to the kits (§5) and no kit set

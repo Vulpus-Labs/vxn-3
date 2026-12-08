@@ -153,11 +153,14 @@ const CLOCKS: &[&str] = &[
     "30 kHz",
     "35 kHz",
     "40 kHz",
+    "44.1 kHz",
 ];
 /// Clock's positions in Hz: the TR-707's, the SP-12 and SP-1200's,
-/// the LM-1's, the TR-909's cymbals' (about: 0055), the `LinnDrum`'s and
-/// the MPC60's.
-pub const DAC_CLOCKS: [f32; 6] = [25_000.0, 26_040.0, 28_000.0, 30_000.0, 35_000.0, 40_000.0];
+/// the LM-1's, the TR-909's cymbals' (about: 0055), the `LinnDrum`'s,
+/// the MPC60's, and the Roland R-8's and MPC3000's (0056).
+pub const DAC_CLOCKS: [f32; 7] = [
+    25_000.0, 26_040.0, 28_000.0, 30_000.0, 35_000.0, 40_000.0, 44_100.0,
+];
 /// Linear or µ-law quantising.
 const LAW: &[&str] = &["Linear", "µ-law"];
 /// Where a layer's envelope sits against its degradation.
@@ -165,7 +168,7 @@ const ENV_AT: &[&str] = &["Degrade, then envelope", "Envelope, then degrade"];
 /// How Tune pitches a voice against its DAC.
 const PITCH: &[&str] = &["Clock", "Resample"];
 /// The kits (ADR 0002 §1), by year: [`KITS`]' order.
-pub const YEARS: &[&str] = &["1980", "1982", "1983", "1984", "1987", "1988"];
+pub const YEARS: &[&str] = &["1980", "1982", "1983", "1984", "1987", "1988", "1990"];
 /// The kit a voice and the machine start at: 1984.
 pub const DEFAULT_KIT: usize = 3;
 /// A reconstruction filter's poles.
@@ -825,7 +828,7 @@ const ALL_THROUGH: [(&str, f32); 3] = [
 
 /// The kits (ADR 0002 §1): each year's converter, and its drums voiced
 /// apart (0040, a first draft for the user's ears). 1984 is the voices'
-/// own defaults. Clock positions: 25, 26.04, 28, 30, 35, 40 kHz;
+/// own defaults. Clock positions: 25, 26.04, 28, 30, 35, 40, 44.1 kHz;
 /// Bits: 12, 8, 6, 4.
 pub const KITS: &[Kit] = &[
     // Analogue: synthesised layers only, no DAC.
@@ -1372,5 +1375,127 @@ pub const KITS: &[Kit] = &[
             ),
         ],
         globals: &[],
+    },
+    // A 16-bit ROM machine at 44.1 kHz (0056): the Roland R-8's and
+    // MPC3000's rate; 12 bits stand for 16, as finer is no more heard.
+    // Its sound is its voicing: short, bright ROM hits forward.
+    Kit {
+        year: "1990",
+        all: &[
+            ("velocity_pcm", 100.0),
+            ALL_THROUGH[0],
+            ALL_THROUGH[1],
+            ALL_THROUGH[2],
+            ("dac_clock", 6.0),
+            ("dac_bits", 0.0),
+            ("dac_law", 0.0),
+            ("pitch", 1.0),
+            ("dac_recon", 2.0),
+        ],
+        voices: &[
+            (
+                "kick",
+                &[
+                    ("pcm_level", 0.0),
+                    ("pcm_decay", 300.0),
+                    ("body_level", -9.0),
+                    ("body_decay", 280.0),
+                    ("body_bend", 16.0),
+                    ("noise_level", -15.0),
+                ],
+            ),
+            (
+                "snare",
+                &[
+                    ("pcm_level", 0.0),
+                    ("pcm_decay", 250.0),
+                    ("body_level", -9.0),
+                    ("body_tune", 1.0),
+                    ("noise_level", -6.0),
+                    ("noise_tune", 9000.0),
+                    ("noise_decay", 140.0),
+                    ("snappy", 0.55),
+                ],
+            ),
+            ("rim", &[("pcm_level", 0.0), ("body_level", -12.0)]),
+            (
+                "clap",
+                &[
+                    ("pcm_level", 0.0),
+                    ("noise_level", -9.0),
+                    ("noise_bursts", 3.0),
+                    ("noise_decay", 180.0),
+                ],
+            ),
+            (
+                "low_tom",
+                &[
+                    ("pcm_level", 0.0),
+                    ("body_level", -9.0),
+                    ("body_bend", 4.0),
+                    ("body_decay", 320.0),
+                ],
+            ),
+            (
+                "mid_tom",
+                &[
+                    ("pcm_level", 0.0),
+                    ("body_level", -9.0),
+                    ("body_bend", 4.0),
+                    ("body_decay", 300.0),
+                ],
+            ),
+            (
+                "high_tom",
+                &[
+                    ("pcm_level", 0.0),
+                    ("body_level", -9.0),
+                    ("body_bend", 4.0),
+                    ("body_decay", 280.0),
+                ],
+            ),
+            (
+                "closed_hat",
+                &[
+                    ("body_level", -12.0),
+                    ("noise_tune", 9000.0),
+                    ("body_decay", 45.0),
+                    ("noise_decay", 45.0),
+                ],
+            ),
+            (
+                "open_hat",
+                &[
+                    ("body_level", -12.0),
+                    ("noise_tune", 8000.0),
+                    ("body_decay", 400.0),
+                    ("noise_decay", 400.0),
+                ],
+            ),
+            (
+                "crash",
+                &[
+                    ("pcm_decay", 1800.0),
+                    ("pcm_tune", 1.0),
+                    ("body_level", -24.0),
+                    ("noise_level", -15.0),
+                ],
+            ),
+            (
+                "ride",
+                &[
+                    ("pcm_decay", 1800.0),
+                    ("body_level", -24.0),
+                    ("noise_level", -18.0),
+                ],
+            ),
+            ("cowbell", &[("body_decay", 180.0)]),
+            ("claves", &[("body_decay", 30.0)]),
+            (
+                "tambourine",
+                &[("pcm_decay", 300.0), ("noise_level", -12.0)],
+            ),
+        ],
+        globals: &[("return_degrade", 0.0)],
     },
 ];
