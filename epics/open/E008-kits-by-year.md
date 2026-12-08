@@ -23,3 +23,4 @@ Decisions: ADR 0002.
 | 0039 | The faceplate for kits and the smaller set |
 | 0040 | The kits voiced by ear |
 | 0041 | The selected voice's controls at the top of the right column |
+| 0042 | The machine's Kit sets every voice's |

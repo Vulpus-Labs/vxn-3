@@ -74,6 +74,15 @@ it (a 1982 snare in a 1987 kit keeps its own machine's DAC). A global
 **Kit** sets every voice's at once and chooses what isn't a voice's:
 reverb and gate, the return's DAC, the bus.
 
+*As built (0042).* The engine's global Kit sets only the kit-wide
+controls; each voice's Kit is its own host parameter. So the editor
+does "every voice's at once" (the user, 2026-12-08): the header's Kit
+(`crates/vxn3/src/kit.rs`, `MachineKit`) opens a list of years, and a
+choice, the wheel or Cmd-click (the default kit) sets the global Kit
+and all fourteen voices' Kits as one undo step. A voice's own Kit can
+then differ. Host automation of the global Kit moves the kit-wide
+controls alone.
+
 ### 3. The parameter list is the exposed set
 
 What a kit sets is kit data, not parameters: typed, generated and

@@ -260,3 +260,49 @@ fn a_learnt_note_saves_and_loads_with_the_patch() {
     fresh.host_load(&[(note, loaded[note.0 as usize])]);
     assert_note(fresh.model().get(note), 35.0);
 }
+
+/// Every Kit's value: the machine's, then each voice's.
+fn kits(h: &Harness) -> Vec<f32> {
+    std::iter::once(Param::Global(Global::Kit))
+        .chain(
+            vxn3::Voice::ALL
+                .into_iter()
+                .map(|v| Param::Voice(v, vxn3::VoiceParam::Kit)),
+        )
+        .map(|p| h.model().get(p.index().unwrap()))
+        .collect()
+}
+
+#[test]
+#[allow(clippy::float_cmp)] // kit positions are whole numbers, exactly
+fn the_machines_kit_sets_every_voices_as_one_step() {
+    let mut h = Harness::new(vxn3::editor, 1.0);
+    let before = kits(&h);
+    // A voice of its own first: the machine's Kit overrides it.
+    h.editor_mut().state.edit(|e| {
+        let p = Param::Voice(vxn3::Voice::Snare, vxn3::VoiceParam::Kit);
+        e.begin(p.index().unwrap());
+        e.set(p.index().unwrap(), 4.0);
+        e.end(p.index().unwrap());
+    });
+    // Open the list and choose 1980, its first row.
+    h.click(ids::KIT).advance(16.0);
+    let field = vxn3::faceplate::LAYOUT.control(ids::KIT).rect;
+    let row = silkscreen::list::ROW_H;
+    h.click_at(silkscreen::core::Point::new(
+        field.x + 10.0,
+        field.bottom() + 2.0 + 3.0 + row / 2.0,
+    ))
+    .advance(16.0);
+    assert!(kits(&h).iter().all(|&k| k == 0.0), "{:?}", kits(&h));
+    // The wheel steps them all.
+    h.wheel(ids::KIT, -1.0).advance(16.0);
+    assert!(kits(&h).iter().all(|&k| k == 1.0), "{:?}", kits(&h));
+    // One undo each.
+    assert!(h.editor_mut().undo());
+    assert!(kits(&h).iter().all(|&k| k == 0.0));
+    assert!(h.editor_mut().undo());
+    assert_eq!(kits(&h)[2], 4.0, "the snare's own, back");
+    assert!(h.editor_mut().undo());
+    assert_eq!(kits(&h), before);
+}

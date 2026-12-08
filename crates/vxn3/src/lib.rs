@@ -9,6 +9,7 @@
 //! declaration (ADR 0001 §10).
 
 mod gr;
+pub mod kit;
 pub mod pad;
 
 use silkscreen::model::Taper;
@@ -21,6 +22,7 @@ use vxn3_params::{DIVISION_BEATS, LAST_NOTE_VALUE, ParamIndex, meters};
 pub use vxn3_params::{Global, Param, Voice, VoiceParam};
 
 pub use gr::GainReduction;
+pub use kit::MachineKit;
 pub use pad::{Pad, PadLamp};
 
 /// Generated from the layout's SVG by `silkscreen-build`.
@@ -72,6 +74,11 @@ pub fn state(link: Box<dyn EngineLink>) -> EditorState {
     for (control, make) in widgets() {
         state.set_widget(control, move |_| make(control));
     }
+    // The machine's Kit sets every voice's (ADR 0002 §2).
+    state.set_panel(
+        faceplate::ids::KIT,
+        kit::kit_list(faceplate::ids::KIT, host(Param::Global(Global::Kit))),
+    );
     state
 }
 

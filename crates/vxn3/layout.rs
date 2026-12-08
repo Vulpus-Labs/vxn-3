@@ -507,7 +507,17 @@ fn header(p: &mut Plate) {
 
     // The machine's kit and master, at the header's right.
     p.grid(
-        &[g("kit", "KIT").dropdown().wide(56.0), g("master", "MASTER")],
+        &[
+            // Choosing a year sets every voice's Kit too (src/kit.rs).
+            Item {
+                custom: Some(format!(
+                    "Box::new(MachineKit::new({}))",
+                    global_index("kit")
+                )),
+                ..g("kit", "KIT").dropdown().wide(56.0)
+            },
+            g("master", "MASTER"),
+        ],
         RX + RW - 130.0,
         8.0,
         2,
