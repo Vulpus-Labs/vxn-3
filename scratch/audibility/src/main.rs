@@ -111,10 +111,10 @@ fn values(kind: Kind) -> Vec<f32> {
 /// An engine as voiced, the bus and reverb out, with `setup` applied.
 fn engine(setup: &[(Param, f32)]) -> Drums {
     let mut e = Drums::loaded(SR);
-    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
-    e.set_param(Param::Global(Global::ReturnLevel).index(), -120.0);
+    e.set(Param::Global(Global::BusMix), 0.0);
+    e.set(Param::Global(Global::ReturnLevel), -120.0);
     for &(p, x) in setup {
-        e.set_param(p.index(), x);
+        e.set(p, x);
     }
     e
 }
@@ -180,16 +180,8 @@ fn sweep(base: &[(Param, f32)], param: Param, kind: Kind, hits: &[(usize, Voice)
     worst
 }
 
-/// The DAC's and the snare macros' globals, scored per voice.
-const VOICE_GLOBALS: [Global; 7] = [
-    Global::DacLaw,
-    Global::DacRecon,
-    Global::DacEnvelope,
-    Global::DacInput,
-    Global::Weight,
-    Global::Crack,
-    Global::Size,
-];
+/// The snare macros, scored per voice.
+const VOICE_GLOBALS: [Global; 3] = [Global::Weight, Global::Crack, Global::Size];
 
 fn main() {
     let voices = Voice::ALL;

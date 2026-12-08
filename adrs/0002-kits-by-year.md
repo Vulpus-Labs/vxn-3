@@ -61,12 +61,26 @@ retired: the ledger keeps their lines and never reissues them.
 Per voice, provisionally: Kit, Level, Pan, Tune, Decay (all the
 voice's layers together), Send, Mute, Solo, and its macros (§4). A
 control joins only where the audibility sweep (§5) shows it's heard
-across the kits (§5's figures; the set below is proposed, awaiting the
-user).
+across the kits (§5's figures; the user confirmed the set, 2026-12-08,
+Drive, Tilt and Transient staying per voice).
 
-### 4. A few macros (provisional)
+*As built (0036, 0037):* the declaration marks a kit's controls
+(`.kit()`); a kit names only those, checked at build time, and
+`KIT_VALUES` holds each kit's value for every control. A voice's Kit
+plays its kit's values through the engine's own setters, so they glide
+where the controls do; the machine's Kit does the same for the
+kit-wide globals. The DAC's design (Law, Reconstruction, Envelope,
+Input Filter) moved from the machine to each voice, with a fixed
+reconstruction as a kit's choice (ADR 0001 §5). Decay is ±2 octaves
+of every layer's decay time together. The default kit is 1984.
+Parameters: 16 globals (Master, Kit, Reverb Mode and Density, Gate
+Hold, Sync, Division and Release, Return Level and High-pass, Clip
+Drive, Glue Threshold and Makeup, and the snare's macros until 0038)
+and 15 a voice: 226, from 578.
 
-The user hasn't chosen; the starting point is both kinds, few of each:
+### 4. A few macros
+
+The user (2026-12-08): both kinds, few of each. The starting point:
 
 - Kit-wide, about four: **Age** (how hard the kit's DAC works, within
   its own machine), **Room** (gate and reverb), **Punch** (transient
@@ -111,7 +125,7 @@ through the DAC at Tune −5.
   Gate Sync and Division need a tempo to score; Snare Size moves only
   the reverb, which the voice sweep leaves out.
 
-*Proposed exposed set* (threshold 1.5 dB, and only what isn't a kit's
+*The exposed set* (confirmed by the user, 2026-12-08; threshold 1.5 dB, and only what isn't a kit's
 voicing):
 
 - Per voice: Kit, Level, Pan, Tune, Decay, Send, Accent, Drive, Tilt,
@@ -143,7 +157,9 @@ with the macros, from 578.
 
 ## Open questions
 
-- The macros, kit-wide and per voice (§4).
+- Which macros exactly, kit-wide and per voice (§4, 0038).
+- A voice's controls as a pop-up from its mixer strip rather than a
+  page of its own (the user, 2026-12-08; 0039).
 - The kits' years and count (§1).
 - Whether a voice's Kit should also choose its PCM hit, or the hit stay
   the voice's.

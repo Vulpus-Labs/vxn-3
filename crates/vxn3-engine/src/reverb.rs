@@ -205,7 +205,7 @@ pub struct Reverb {
 impl Reverb {
     /// At rest, its settings from `values`.
     pub fn new(values: &[f32], sample_rate: f32) -> Self {
-        let get = |g: Global| values[Param::Global(g).index().0 as usize];
+        let get = |g: Global| values[Param::Global(g).slot()];
         Self {
             sample_rate,
             gate: Gate::new(get(Global::GateRelease), sample_rate),

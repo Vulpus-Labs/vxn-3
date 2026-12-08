@@ -12,7 +12,7 @@ const PLATE: f32 = 1.0;
 const NON_LINEAR: f32 = 0.0;
 
 fn global(e: &mut Drums, g: Global, value: f32) {
-    e.set_param(Param::Global(g).index(), value);
+    e.set(Param::Global(g), value);
 }
 
 /// The default snare in `mode`, its return on or off, one sample at a
@@ -28,7 +28,7 @@ fn snare(
     len: usize,
 ) -> (Vec<f32>, Vec<f32>) {
     let mut e = Drums::loaded(SR);
-    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
+    e.set(Param::Global(Global::BusMix), 0.0);
     global(&mut e, Global::ReverbMode, mode);
     global(&mut e, Global::GateHold, hold);
     if !switches.is_empty() {
@@ -126,7 +126,7 @@ fn switching_while_closed_is_at_once() {
     // Closed: the next hit plays the new mode exactly.
     let len = 9_600;
     let mut e = Drums::loaded(SR);
-    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
+    e.set(Param::Global(Global::BusMix), 0.0);
     global(&mut e, Global::ReverbMode, PLATE);
     let (direct, _) = snare(PLATE, true, 250.0, &[], len);
     e.hit(Voice::Snare, 1.0);

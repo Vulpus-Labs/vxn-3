@@ -13,11 +13,11 @@ const SR: f32 = 48_000.0;
 
 /// The rim with only its PCM layer, dry: `n` samples of one hit.
 fn pcm_hit(e: &mut Drums, len: usize) -> Vec<f32> {
-    e.set_param(Param::Global(Global::ReturnLevel).index(), -60.0);
-    let p = |v| Param::Voice(Voice::Rim, v).index();
-    e.set_param(p(VoiceParam::BodyLevel), -60.0);
-    e.set_param(p(VoiceParam::NoiseLevel), -60.0);
-    e.set_param(p(VoiceParam::PcmLevel), 0.0);
+    e.set(Param::Global(Global::ReturnLevel), -60.0);
+    let p = |v| Param::Voice(Voice::Rim, v);
+    e.set(p(VoiceParam::BodyLevel), -60.0);
+    e.set(p(VoiceParam::NoiseLevel), -60.0);
+    e.set(p(VoiceParam::PcmLevel), 0.0);
     e.hit(Voice::Rim, 1.0);
     let (mut left, mut right) = (vec![0.0; len], vec![0.0; len]);
     for (l, r) in left.chunks_mut(64).zip(right.chunks_mut(64)) {

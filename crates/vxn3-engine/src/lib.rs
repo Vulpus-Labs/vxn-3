@@ -30,7 +30,7 @@ mod voice;
 
 use silkscreen_bridge::{Engine, LastNote, NoteEvent, ParamIndex, Transport};
 use vxn3_dsp::{Hold, Smoothed, StepTable};
-use vxn3_params::{COUNT, DEFAULTS, Global, Param, Voice, VoiceParam, actions, meters};
+use vxn3_params::{COUNT, DEFAULTS, Global, KIT_VALUES, Param, Voice, VoiceParam, actions, meters};
 
 pub use notes::NoteMap;
 pub use reverb::DIVISION_BEATS;
@@ -101,7 +101,7 @@ impl Drums {
             reverb: Reverb::new(&values, sample_rate),
             bus: bus::Bus::new(&values, sample_rate),
             master: Smoothed::new(
-                master_gain(values[Param::Global(Global::Master).index().0 as usize]),
+                master_gain(values[Param::Global(Global::Master).slot()]),
                 SMOOTH_MS,
                 sample_rate,
             ),
@@ -121,7 +121,7 @@ impl Drums {
     /// Which voices mute and solo let through: a voice is heard unless
     /// muted, and while any voice is soloed only the soloed ones are.
     fn hear(&mut self) {
-        let heard = vxn3_params::heard(|p| self.values[p.index()]);
+        let heard = vxn3_params::heard(|p| self.values[p.slot()]);
         for (voice, heard) in self.voices.iter_mut().zip(heard) {
             voice.set_heard(heard);
         }
@@ -162,10 +162,62 @@ impl Drums {
         self.sample_rate
     }
 
+    /// Set a control, a parameter or a kit's: what a host's parameter
+    /// change does, and how a kit's values are played. Tests and offline
+    /// renders set a kit's controls here directly.
+    pub fn set(&mut self, p: Param, value: f32) {
+        self.values[p.slot()] = value;
+        match p {
+            Param::Global(Global::Master) => self.master.set(master_gain(value)),
+            Param::Global(Global::Kit) => self.kit_wide(value),
+            Param::Voice(v, VoiceParam::Kit) => self.kit(v, value),
+            Param::Voice(_, VoiceParam::Note) => self.notes.rebuild(&self.values),
+            Param::Voice(_, VoiceParam::Mute | VoiceParam::Solo) => self.hear(),
+            // A parameter a snare macro moves plays as set plus the offset.
+            Param::Voice(v, vp)
+                if v == macros::VOICE_OF && macros::moves(macros::Target::Voice(vp)) =>
+            {
+                let played = macros::voice_value(vp, &self.values);
+                self.voices[v.position()].set(vp, played);
+            }
+            Param::Voice(v, vp) => self.voices[v.position()].set(vp, value),
+            Param::Global(g) if macros::is_macro(g) => self.apply_macros(),
+            Param::Global(g) => {
+                self.reverb.set(g, value, &self.values);
+                self.bus.set(g, value);
+            }
+        }
+    }
+
+    /// Kit `value`'s values for `voice`'s kit controls (ADR 0002 §2):
+    /// those that differ are set, so a change mid-note glides where
+    /// its controls do.
+    fn kit(&mut self, voice: Voice, value: f32) {
+        let kit = &KIT_VALUES[kit_position(value)];
+        for q in VoiceParam::ALL {
+            let p = Param::Voice(voice, q);
+            if q.is_kit() && self.values[p.slot()].to_bits() != kit[p.slot()].to_bits() {
+                self.set(p, kit[p.slot()]);
+            }
+        }
+    }
+
+    /// Kit `value`'s values for the kit-wide controls: the machine's
+    /// Kit (ADR 0002 §2).
+    fn kit_wide(&mut self, value: f32) {
+        let kit = &KIT_VALUES[kit_position(value)];
+        for g in Global::ALL {
+            let p = Param::Global(g);
+            if g.is_kit() && self.values[p.slot()].to_bits() != kit[p.slot()].to_bits() {
+                self.set(p, kit[p.slot()]);
+            }
+        }
+    }
+
     /// A parameter's value, as last set.
     #[must_use]
     pub fn value(&self, param: Param) -> f32 {
-        self.values[param.index().0 as usize]
+        self.values[param.slot()]
     }
 
     /// A voice's slots.
@@ -238,6 +290,12 @@ impl Drums {
     }
 }
 
+/// A Kit parameter's value as a kit's position.
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+fn kit_position(value: f32) -> usize {
+    (value.round().max(0.0) as usize).min(KIT_VALUES.len() - 1)
+}
+
 /// Master Level's dB as a gain: its whole range sounds.
 fn master_gain(db: f32) -> f32 {
     10f32.powf(db / 20.0)
@@ -245,34 +303,8 @@ fn master_gain(db: f32) -> f32 {
 
 impl Engine for Drums {
     fn set_param(&mut self, index: ParamIndex, value: f32) {
-        let Some(p) = Param::from_index(index) else {
-            return;
-        };
-        self.values[p.index().0 as usize] = value;
-        match p {
-            Param::Global(Global::Master) => self.master.set(master_gain(value)),
-            Param::Global(
-                g @ (Global::DacLaw | Global::DacRecon | Global::DacEnvelope | Global::DacInput),
-            ) => {
-                for v in &mut self.voices {
-                    v.set_dac(g, value);
-                }
-            }
-            Param::Voice(_, VoiceParam::Note) => self.notes.rebuild(&self.values),
-            Param::Voice(_, VoiceParam::Mute | VoiceParam::Solo) => self.hear(),
-            // A parameter a snare macro moves plays as set plus the offset.
-            Param::Voice(v, vp)
-                if v == macros::VOICE_OF && macros::moves(macros::Target::Voice(vp)) =>
-            {
-                let played = macros::voice_value(vp, &self.values);
-                self.voices[v.position()].set(vp, played);
-            }
-            Param::Voice(v, vp) => self.voices[v.position()].set(vp, value),
-            Param::Global(g) if macros::is_macro(g) => self.apply_macros(),
-            Param::Global(g) => {
-                self.reverb.set(g, value, &self.values);
-                self.bus.set(g, value);
-            }
+        if let Some(p) = Param::from_index(index) {
+            self.set(p, value);
         }
     }
 
@@ -492,7 +524,7 @@ mod tests {
     fn a_hit_ends_when_its_longest_layer_decays() {
         // A decay is to −60 dB; a layer ends at −100 dB, 5/3 as long.
         let ms_to_end = |ms: f32| ms * 0.001 * SR * 100.0 / 60.0;
-        let p = |v| Param::Voice(Voice::Claves, v).index();
+        let p = |v| Param::Voice(Voice::Claves, v);
         // Claves: body 40 ms, noise and PCM off.
         let mut e = Drums::loaded(SR);
         e.note(on(75));
@@ -500,9 +532,9 @@ mod tests {
         assert!((n as f32 - ms_to_end(40.0)).abs() < 2.0, "{n}");
         // The noise on and longer.
         let mut e = Drums::loaded(SR);
-        e.set_param(p(VoiceParam::NoiseLevel), -12.0);
-        e.set_param(p(VoiceParam::NoiseDecay), 100.0);
-        e.set_param(p(VoiceParam::Snappy), 0.5);
+        e.set(p(VoiceParam::NoiseLevel), -12.0);
+        e.set(p(VoiceParam::NoiseDecay), 100.0);
+        e.set(p(VoiceParam::Snappy), 0.5);
         e.note(on(75));
         let n = lifetime(&mut e, Voice::Claves);
         assert!((n as f32 - ms_to_end(100.0)).abs() < 2.0, "{n}");
@@ -511,9 +543,9 @@ mod tests {
         let rim = rom::Rom::get().sound(2, 1, 0).len;
         for (decay, want) in [(5_000.0, rim as f32), (40.0, ms_to_end(40.0))] {
             let mut e = Drums::loaded(SR);
-            e.set_param(p(VoiceParam::PcmLevel), -12.0);
-            e.set_param(p(VoiceParam::PcmHit), 2.0);
-            e.set_param(p(VoiceParam::PcmDecay), decay);
+            e.set(p(VoiceParam::PcmLevel), -12.0);
+            e.set(p(VoiceParam::PcmHit), 2.0);
+            e.set(p(VoiceParam::PcmDecay), decay);
             e.note(on(75));
             let n = lifetime(&mut e, Voice::Claves);
             assert!((n as f32 - want).abs() < 2.0, "{n} against {want}");
@@ -525,14 +557,14 @@ mod tests {
         // The voices with no body, their noise and PCM off.
         use vxn3_params::def::{Body, VOICES};
         let mut e = Drums::loaded(SR);
-        e.set_param(Param::Global(Global::Master).index(), 6.0);
+        e.set(Param::Global(Global::Master), 6.0);
         for v in Voice::ALL
             .into_iter()
             .filter(|v| matches!(VOICES[v.position()].body, Body::None))
         {
-            e.set_param(Param::Voice(v, VoiceParam::Pan).index(), 0.7);
-            e.set_param(Param::Voice(v, VoiceParam::NoiseLevel).index(), -60.0);
-            e.set_param(Param::Voice(v, VoiceParam::PcmLevel).index(), -60.0);
+            e.set(Param::Voice(v, VoiceParam::Pan), 0.7);
+            e.set(Param::Voice(v, VoiceParam::NoiseLevel), -60.0);
+            e.set(Param::Voice(v, VoiceParam::PcmLevel), -60.0);
             e.hit(v, 1.0);
         }
         for len in [1, 63, 64, 65, 1000] {
@@ -551,7 +583,7 @@ mod tests {
         let p = Param::Voice(Voice::Kick, VoiceParam::Note);
         assert!((e.value(p) - 36.0).abs() < f32::EPSILON);
         let p = Param::Voice(Voice::Claves, VoiceParam::BodyDecay);
-        e.set_param(p.index(), 40.0);
+        e.set(p, 40.0);
         assert!((e.value(p) - 40.0).abs() < f32::EPSILON);
         e.set_param(ParamIndex(u32::MAX), 1.0);
     }
@@ -606,9 +638,9 @@ mod tests {
     fn a_voice_alone_meters_what_it_adds_to_the_bus() {
         // Claves panned hard left, no send: the bus's input is the voice.
         let mut e = Drums::loaded(SR);
-        let p = |v| Param::Voice(Voice::Claves, v).index();
-        e.set_param(p(VoiceParam::Pan), -1.0);
-        e.set_param(Param::Global(Global::BusMix).index(), 0.0);
+        let p = |v| Param::Voice(Voice::Claves, v);
+        e.set(p(VoiceParam::Pan), -1.0);
+        e.set(Param::Global(Global::BusMix), 0.0);
         e.note(on(75));
         let out = run_peak(&mut e, 4_800);
         let m = take_meters(&mut e);
@@ -633,7 +665,7 @@ mod tests {
     fn mute_and_solo_silence_a_voice_its_send_and_its_meter() {
         let mut e = Drums::loaded(SR);
         let set = |e: &mut Drums, v, p, on: bool| {
-            e.set_param(Param::Voice(v, p).index(), if on { 1.0 } else { 0.0 });
+            e.set(Param::Voice(v, p), if on { 1.0 } else { 0.0 });
         };
         // Snare (which sends) and claves, hit together; the meters say
         // which were heard.
@@ -701,7 +733,7 @@ mod tests {
     #[test]
     fn a_new_note_moves_its_voice() {
         let mut e = Drums::loaded(SR);
-        e.set_param(Param::Voice(Voice::Kick, VoiceParam::Note).index(), 35.0);
+        e.set(Param::Voice(Voice::Kick, VoiceParam::Note), 35.0);
         e.note(on(36));
         assert_eq!(e.slots(Voice::Kick)[0].state, SlotState::Idle);
         e.note(on(35));

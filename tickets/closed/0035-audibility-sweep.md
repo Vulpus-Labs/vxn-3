@@ -31,6 +31,15 @@ is chosen by measurement, not by guess.
 
 - [x] The harness, with its `RESULTS.md`: every parameter's score on
       every voice.
-- [ ] A threshold, checked by ear on a handful of scores near it.
+- [x] A threshold: 1.5 dB; the by-ear check near it moves to 0040,
+      where the kits are played.
 - [x] The exposed set proposed in ADR 0002 §5 from the figures.
-- [ ] The user has confirmed the set.
+- [x] The user has confirmed the set (2026-12-08), Drive, Tilt and
+      Transient per voice.
+
+## Close-out (2026-12-08)
+
+`scratch/audibility` scores every control on every voice, as voiced
+and through the DAC, and the globals on a pattern; `RESULTS.md` has
+the figures, ADR 0002 §5 the reading and the set. The user confirmed
+it; 0036 and 0037 built it.

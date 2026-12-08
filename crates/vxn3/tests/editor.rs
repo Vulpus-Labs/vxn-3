@@ -5,7 +5,10 @@
 use silkscreen_harness::{Harness, assert_snapshot};
 use vxn3::{Global, Param, faceplate::ids};
 
-const LEVEL: vxn3_params::ParamIndex = Param::Global(Global::Master).index();
+const LEVEL: vxn3_params::ParamIndex = match Param::Global(Global::Master).index() {
+    Some(i) => i,
+    None => panic!("Master is a parameter"),
+};
 
 /// Each page's tab, in order: the mixer, then the voices.
 const TABS: [silkscreen::ControlId; 15] = [
@@ -36,7 +39,8 @@ fn every_page_draws_when_its_tab_is_pressed() {
         h.click(tab).advance(16.0);
         assert_snapshot!(h, &format!("page_{n:02}_1x"));
     }
-    h.click(TABS[0]).advance(16.0);
+    // The tabs are pads: the last one played lights its meter.
+    h.click(TABS[0]).advance(5000.0);
     assert_snapshot!(h, "page_00_1x");
 }
 
@@ -99,7 +103,7 @@ fn init_returns_every_param_to_its_default() {
 #[test]
 fn the_mixers_mute_and_solo_buttons_latch() {
     use vxn3::{Voice, VoiceParam};
-    let on = |h: &Harness, v, p| h.model().get(Param::Voice(v, p).index()) >= 0.5;
+    let on = |h: &Harness, v, p| h.model().get(Param::Voice(v, p).index().unwrap()) >= 0.5;
     let mut h = Harness::new(vxn3::editor, 2.0);
     h.click(ids::MIX_SNARE_MUTE)
         .click(ids::MIX_KICK_SOLO)
@@ -151,7 +155,9 @@ fn dragging_the_master_knob_raises_the_master_level() {
 #[test]
 fn a_mixer_fader_moves_its_voices_level() {
     let mut h = Harness::new(vxn3::editor, 1.0);
-    let level = Param::Voice(vxn3::Voice::Snare, vxn3::VoiceParam::Level).index();
+    let level = Param::Voice(vxn3::Voice::Snare, vxn3::VoiceParam::Level)
+        .index()
+        .unwrap();
     let before = h.model().get(level);
     h.drag(ids::MIX_SNARE_LEVEL, 30.0);
     assert!(h.model().get(level) < before);
@@ -181,7 +187,9 @@ fn the_meters_show_the_engines() {
 #[test]
 fn a_voices_learn_button_arms_its_note() {
     let mut h = Harness::new(vxn3::editor, 1.0);
-    let note = Param::Voice(vxn3::Voice::Kick, vxn3::VoiceParam::Note).index();
+    let note = Param::Voice(vxn3::Voice::Kick, vxn3::VoiceParam::Note)
+        .index()
+        .unwrap();
     h.click(TABS[1]).advance(16.0);
     h.click(ids::KICK_LEARN).advance(16.0);
     let learning = h.model().learning().expect("the button arms learn");
@@ -191,9 +199,16 @@ fn a_voices_learn_button_arms_its_note() {
 
 #[test]
 fn the_table_matches_the_typed_layout() {
-    assert_eq!(vxn3::PARAMS.len(), vxn3_params::COUNT);
-    let snare_tune = Param::Voice(vxn3::Voice::Snare, vxn3::VoiceParam::BodyTune).index();
-    assert_eq!(vxn3::PARAMS[snare_tune.0 as usize].name, "Snare Body Tune");
+    assert_eq!(vxn3::PARAMS.len(), vxn3_params::HOST_COUNT);
+    let snare_decay = Param::Voice(vxn3::Voice::Snare, vxn3::VoiceParam::Decay)
+        .index()
+        .unwrap();
+    assert_eq!(vxn3::PARAMS[snare_decay.0 as usize].name, "Snare Decay");
+    // A kit's control has no place in the table.
+    assert_eq!(
+        Param::Voice(vxn3::Voice::Snare, vxn3::VoiceParam::BodyTune).index(),
+        None
+    );
 }
 
 /// A note number, exactly.
@@ -205,7 +220,9 @@ fn assert_note(value: f32, note: f32) {
 /// the slot the engine reports its notes in.
 fn learn_kick(h: &mut Harness, key: u8) -> vxn3_params::ParamIndex {
     use silkscreen::bridge::LastNote;
-    let note = Param::Voice(vxn3::Voice::Kick, vxn3::VoiceParam::Note).index();
+    let note = Param::Voice(vxn3::Voice::Kick, vxn3::VoiceParam::Note)
+        .index()
+        .unwrap();
     let mut last = LastNote::new();
     last.on(36);
     h.engine_value(vxn3_params::LAST_NOTE_VALUE, last.value())

@@ -66,10 +66,10 @@ fn the_audio_thread_never_allocates() {
             });
         }
         for &p in &indices {
-            e.set_param(p.index(), DEFAULTS[p.index().0 as usize]);
+            e.set(p, DEFAULTS[p.slot()]);
         }
-        e.set_param(
-            Param::Voice(Voice::Kick, VoiceParam::Note).index(),
+        e.set(
+            Param::Voice(Voice::Kick, VoiceParam::Note),
             f32::from(30 + round),
         );
         e.process(&mut [&mut l[..4096], &mut r[..4096]]);

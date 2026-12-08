@@ -12,12 +12,12 @@ const SR: f32 = 48_000.0;
 /// The default snare, its return at −6 dB, through the bus at `globals`.
 fn snare(return_on: bool, globals: &[(Global, f32)]) -> Vec<f32> {
     let mut e = Drums::loaded(SR);
-    e.set_param(
-        Param::Global(Global::ReturnLevel).index(),
+    e.set(
+        Param::Global(Global::ReturnLevel),
         if return_on { -6.0 } else { -60.0 },
     );
     for &(g, x) in globals {
-        e.set_param(Param::Global(g).index(), x);
+        e.set(Param::Global(g), x);
     }
     e.hit(Voice::Snare, 1.0);
     let (mut left, mut right) = (vec![0.0; 24_000], vec![0.0; 24_000]);

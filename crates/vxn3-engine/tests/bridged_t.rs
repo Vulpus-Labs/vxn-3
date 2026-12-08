@@ -17,11 +17,11 @@ use vxn3_params::{Global, Param, Voice, VoiceParam};
 /// body alone, dry.
 fn body_only() -> Drums {
     let mut e = Drums::loaded(SR);
-    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
+    e.set(Param::Global(Global::BusMix), 0.0);
     for v in Voice::ALL {
-        e.set_param(Param::Voice(v, VoiceParam::NoiseLevel).index(), -60.0);
-        e.set_param(Param::Voice(v, VoiceParam::PcmLevel).index(), -60.0);
-        e.set_param(Param::Voice(v, VoiceParam::Send).index(), 0.0);
+        e.set(Param::Voice(v, VoiceParam::NoiseLevel), -60.0);
+        e.set(Param::Voice(v, VoiceParam::PcmLevel), -60.0);
+        e.set(Param::Voice(v, VoiceParam::Send), 0.0);
     }
     e
 }
@@ -67,7 +67,7 @@ fn rms(x: &[f32]) -> f32 {
 fn each_rings_at_its_pitch_and_decays_as_set() {
     for (voice, key, pitch) in VOICES {
         let mut e = body_only();
-        let set = |e: &mut Drums, p, v| e.set_param(Param::Voice(voice, p).index(), v);
+        let set = |e: &mut Drums, p, v| e.set(Param::Voice(voice, p), v);
         // One resonator (Detune 1), a decay long enough to measure.
         set(&mut e, VoiceParam::BodyDetune, 1.0);
         let decay = 300.0;
@@ -88,8 +88,8 @@ fn each_rings_at_its_pitch_and_decays_as_set() {
 fn two_resonators_sound_at_their_ratio() {
     // Snare at Detune 1.6: energy at 180 and 288 Hz.
     let mut e = body_only();
-    let p = |v| Param::Voice(Voice::Snare, v).index();
-    e.set_param(p(VoiceParam::BodyDecay), 2_000.0);
+    let p = |v| Param::Voice(Voice::Snare, v);
+    e.set(p(VoiceParam::BodyDecay), 2_000.0);
     let x = play(&mut e, 38, 48_000);
     let bin = |f: f32| {
         let w = std::f32::consts::TAU * f / SR;
@@ -120,10 +120,10 @@ fn a_bend_does_not_click() {
     // A tom bent an octave and a half down to its pitch: no sample steps
     // further than the bent wave's own slope allows.
     let mut e = body_only();
-    let p = |v| Param::Voice(Voice::LowTom, v).index();
-    e.set_param(p(VoiceParam::BodyBend), 18.0);
-    e.set_param(p(VoiceParam::BodyBendTime), 40.0);
-    e.set_param(p(VoiceParam::BodyDetune), 1.0);
+    let p = |v| Param::Voice(Voice::LowTom, v);
+    e.set(p(VoiceParam::BodyBend), 18.0);
+    e.set(p(VoiceParam::BodyBendTime), 40.0);
+    e.set(p(VoiceParam::BodyDetune), 1.0);
     let x = play(&mut e, 41, 9_600);
     let worst = x
         .windows(2)

@@ -13,14 +13,16 @@ use vxn3_engine::Drums;
 use vxn3_params::{Global, Param, Voice, VoiceParam};
 
 /// An engine with every voice's noise and PCM layers and send off: the
-/// body alone, dry.
+/// body alone, dry, and past the DAC (the default kit's would quantise
+/// it).
 fn body_only() -> Drums {
     let mut e = Drums::loaded(SR);
-    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
+    e.set(Param::Global(Global::BusMix), 0.0);
     for v in Voice::ALL {
-        e.set_param(Param::Voice(v, VoiceParam::NoiseLevel).index(), -60.0);
-        e.set_param(Param::Voice(v, VoiceParam::PcmLevel).index(), -60.0);
-        e.set_param(Param::Voice(v, VoiceParam::Send).index(), 0.0);
+        e.set(Param::Voice(v, VoiceParam::BodyDegrade), 0.0);
+        e.set(Param::Voice(v, VoiceParam::NoiseLevel), -60.0);
+        e.set(Param::Voice(v, VoiceParam::PcmLevel), -60.0);
+        e.set(Param::Voice(v, VoiceParam::Send), 0.0);
     }
     e
 }
@@ -28,7 +30,7 @@ fn body_only() -> Drums {
 const SR: f32 = 48_000.0;
 
 fn set(e: &mut Drums, p: VoiceParam, v: f32) {
-    e.set_param(Param::Voice(Voice::Kick, p).index(), v);
+    e.set(Param::Voice(Voice::Kick, p), v);
 }
 
 fn kick(e: &mut Drums, samples: usize) -> Vec<f32> {

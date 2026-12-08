@@ -16,11 +16,11 @@ use vxn3_params::{Global, Param, Voice, VoiceParam};
 const SR: f32 = 48_000.0;
 
 fn global(e: &mut Drums, g: Global, value: f32) {
-    e.set_param(Param::Global(g).index(), value);
+    e.set(Param::Global(g), value);
 }
 
 fn send(e: &mut Drums, v: Voice, value: f32) {
-    e.set_param(Param::Voice(v, VoiceParam::Send).index(), value);
+    e.set(Param::Voice(v, VoiceParam::Send), value);
 }
 
 /// `n` samples, one at a time: the gate's gain after each, and the left
@@ -63,13 +63,13 @@ fn samples(ms: f64) -> usize {
 #[test]
 fn a_snare_with_send_opens_the_gate_and_a_kick_without_does_not() {
     let mut e = Drums::loaded(SR);
-    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
+    e.set(Param::Global(Global::BusMix), 0.0);
     e.hit(Voice::Kick, 1.0);
     let (gates, _) = run(&mut e, 24_000);
     assert!(gates.iter().all(|&g| g == 0.0));
 
     let mut e = Drums::loaded(SR);
-    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
+    e.set(Param::Global(Global::BusMix), 0.0);
     e.hit(Voice::Snare, 1.0);
     let (gates, _) = run(&mut e, 24_000);
     // It opens with the snare's sound reaching the reverb,
@@ -84,12 +84,12 @@ fn a_snare_with_send_opens_the_gate_and_a_kick_without_does_not() {
 fn the_send_alone_decides_no_routing() {
     // The kick given a send keys the gate; the snare without, doesn't.
     let mut e = Drums::loaded(SR);
-    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
+    e.set(Param::Global(Global::BusMix), 0.0);
     send(&mut e, Voice::Kick, 0.5);
     e.hit(Voice::Kick, 1.0);
     assert!(run(&mut e, 2_000).0.iter().any(|&g| g > 0.0));
     let mut e = Drums::loaded(SR);
-    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
+    e.set(Param::Global(Global::BusMix), 0.0);
     send(&mut e, Voice::Snare, 0.0);
     e.hit(Voice::Snare, 1.0);
     assert!(run(&mut e, 24_000).0.iter().all(|&g| g == 0.0));
@@ -99,7 +99,7 @@ fn the_send_alone_decides_no_routing() {
 fn a_kick_without_send_sounds_as_with_the_return_off() {
     let render = |return_on: bool| {
         let mut e = Drums::loaded(SR);
-        e.set_param(Param::Global(Global::BusMix).index(), 0.0);
+        e.set(Param::Global(Global::BusMix), 0.0);
         if !return_on {
             global(&mut e, Global::ReturnLevel, -60.0);
         }
@@ -114,7 +114,7 @@ fn a_kick_without_send_sounds_as_with_the_return_off() {
 fn the_return_sounds_while_the_gate_is_open_and_not_after() {
     let render = |return_on: bool| {
         let mut e = Drums::loaded(SR);
-        e.set_param(Param::Global(Global::BusMix).index(), 0.0);
+        e.set(Param::Global(Global::BusMix), 0.0);
         global(&mut e, Global::GateHold, 100.0);
         global(&mut e, Global::GateRelease, 10.0);
         if !return_on {
@@ -136,7 +136,7 @@ fn the_return_sounds_while_the_gate_is_open_and_not_after() {
 fn hold_in_ms_measured() {
     for (hold, release) in [(250.0, 30.0), (100.0, 5.0), (20.0, 500.0)] {
         let mut e = Drums::loaded(SR);
-        e.set_param(Param::Global(Global::BusMix).index(), 0.0);
+        e.set(Param::Global(Global::BusMix), 0.0);
         global(&mut e, Global::GateHold, hold);
         global(&mut e, Global::GateRelease, release);
         e.hit(Voice::Snare, 1.0);
@@ -163,7 +163,7 @@ fn hold_synced_to_the_hosts_tempo_measured() {
         (140.0, 1.0, 60_000.0 / 560.0), // 1/16
     ] {
         let mut e = Drums::loaded(SR);
-        e.set_param(Param::Global(Global::BusMix).index(), 0.0);
+        e.set(Param::Global(Global::BusMix), 0.0);
         global(&mut e, Global::GateSync, 1.0);
         global(&mut e, Global::GateDivision, step);
         e.transport(&Transport {
@@ -187,7 +187,7 @@ fn hold_synced_to_the_hosts_tempo_measured() {
 #[test]
 fn a_second_hit_holds_again_from_itself() {
     let mut e = Drums::loaded(SR);
-    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
+    e.set(Param::Global(Global::BusMix), 0.0);
     global(&mut e, Global::GateHold, 250.0);
     e.hit(Voice::Snare, 1.0);
     let (mut gates, _) = run(&mut e, 4_800);
@@ -200,7 +200,7 @@ fn a_second_hit_holds_again_from_itself() {
 #[test]
 fn release_is_smooth() {
     let mut e = Drums::loaded(SR);
-    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
+    e.set(Param::Global(Global::BusMix), 0.0);
     global(&mut e, Global::GateHold, 50.0);
     global(&mut e, Global::GateRelease, 100.0);
     e.hit(Voice::Snare, 1.0);

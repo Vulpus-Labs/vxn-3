@@ -28,9 +28,9 @@ fn wet(name: &str, key: u8, shape: f32) {
 fn render(name: &str, key: u8, globals: &[(Global, f32)]) {
     let mut e = Drums::loaded(48_000.0);
     // The bus a delay: these pin the voices and the reverb, `bus` the bus.
-    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
+    e.set(Param::Global(Global::BusMix), 0.0);
     for &(g, x) in globals {
-        e.set_param(Param::Global(g).index(), x);
+        e.set(Param::Global(g), x);
     }
     e.note(NoteEvent::On {
         channel: 9,

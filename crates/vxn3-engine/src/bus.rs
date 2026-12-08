@@ -43,7 +43,7 @@ impl Bus {
 
     /// At rest, its settings from `values`.
     pub fn new(values: &[f32], sample_rate: f32) -> Self {
-        let get = |g: Global| values[Param::Global(g).index().0 as usize];
+        let get = |g: Global| values[Param::Global(g).slot()];
         Self {
             clippers: [Oversampler4::new(); 2],
             drive: Smoothed::new(db(get(Global::ClipDrive)), SMOOTH_MS, sample_rate),
@@ -165,7 +165,7 @@ mod tests {
     fn bus(globals: &[(Global, f32)]) -> Bus {
         let mut values = DEFAULTS;
         for &(g, x) in globals {
-            values[Param::Global(g).index().0 as usize] = x;
+            values[Param::Global(g).slot()] = x;
         }
         Bus::new(&values, SR)
     }

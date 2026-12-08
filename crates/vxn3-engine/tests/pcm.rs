@@ -19,16 +19,16 @@ const SR: f32 = 48_000.0;
 /// velocity reaches it only through Velocity → PCM), at `settings`.
 fn pcm_only(settings: &[(VoiceParam, f32)]) -> Drums {
     let mut e = Drums::loaded(SR);
-    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
-    let p = |v| Param::Voice(Voice::Snare, v).index();
-    e.set_param(p(VoiceParam::BodyLevel), -60.0);
-    e.set_param(p(VoiceParam::NoiseLevel), -60.0);
-    e.set_param(p(VoiceParam::PcmLevel), 0.0);
-    e.set_param(p(VoiceParam::PcmDegrade), 0.0);
-    e.set_param(p(VoiceParam::PcmDecay), 5_000.0);
-    e.set_param(p(VoiceParam::Accent), 0.0);
+    e.set(Param::Global(Global::BusMix), 0.0);
+    let p = |v| Param::Voice(Voice::Snare, v);
+    e.set(p(VoiceParam::BodyLevel), -60.0);
+    e.set(p(VoiceParam::NoiseLevel), -60.0);
+    e.set(p(VoiceParam::PcmLevel), 0.0);
+    e.set(p(VoiceParam::PcmDegrade), 0.0);
+    e.set(p(VoiceParam::PcmDecay), 5_000.0);
+    e.set(p(VoiceParam::Accent), 0.0);
     for &(v, x) in settings {
-        e.set_param(p(v), x);
+        e.set(p(v), x);
     }
     e
 }

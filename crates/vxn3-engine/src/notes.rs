@@ -27,7 +27,7 @@ impl NoteMap {
     pub fn rebuild(&mut self, values: &[f32]) {
         self.voices = [0; 128];
         for v in Voice::ALL {
-            let i = Param::Voice(v, VoiceParam::Note).index().0 as usize;
+            let i = Param::Voice(v, VoiceParam::Note).slot();
             self.voices[note_of(values[i])] |= 1 << v.position();
         }
     }
@@ -66,7 +66,7 @@ mod tests {
     #[test]
     fn two_voices_may_share_a_note() {
         let mut values = DEFAULTS;
-        values[Param::Voice(Voice::Clap, VoiceParam::Note).index().0 as usize] = 38.0;
+        values[Param::Voice(Voice::Clap, VoiceParam::Note).slot()] = 38.0;
         let map = NoteMap::new(&values);
         assert_eq!(
             map.voices(38).collect::<Vec<_>>(),

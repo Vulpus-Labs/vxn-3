@@ -19,9 +19,9 @@ const SR: f32 = 48_000.0;
 /// `settings`.
 fn engine(voice: Voice, settings: &[(VoiceParam, f32)]) -> Drums {
     let mut e = Drums::loaded(SR);
-    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
-    e.set_param(Param::Global(Global::ReturnLevel).index(), -60.0);
-    let p = |v| Param::Voice(voice, v).index();
+    e.set(Param::Global(Global::BusMix), 0.0);
+    e.set(Param::Global(Global::ReturnLevel), -60.0);
+    let p = |v| Param::Voice(voice, v);
     for (v, x) in [
         (VoiceParam::BodyDegrade, 0.0),
         (VoiceParam::NoiseDegrade, 0.0),
@@ -33,7 +33,7 @@ fn engine(voice: Voice, settings: &[(VoiceParam, f32)]) -> Drums {
     .iter()
     .chain(settings)
     {
-        e.set_param(p(*v), *x);
+        e.set(p(*v), *x);
     }
     e
 }
@@ -173,10 +173,10 @@ fn accented_snares_hold_the_gate_longer_by_the_set_amount() {
         (0.0, 0.5, 250.0),
     ] {
         let mut e = Drums::loaded(SR);
-        e.set_param(Param::Global(Global::BusMix).index(), 0.0);
-        e.set_param(Param::Global(Global::GateHold).index(), 250.0);
-        e.set_param(Param::Global(Global::AccentHold).index(), amount);
-        e.set_param(Param::Voice(Voice::Snare, VoiceParam::Accent).index(), 0.5);
+        e.set(Param::Global(Global::BusMix), 0.0);
+        e.set(Param::Global(Global::GateHold), 250.0);
+        e.set(Param::Global(Global::AccentHold), amount);
+        e.set(Param::Voice(Voice::Snare, VoiceParam::Accent), 0.5);
         e.hit(Voice::Snare, velocity);
         let got = half(&mut e, 24_000);
         let want = ((ms + 15.0) * 0.001 * SR).round() as usize;

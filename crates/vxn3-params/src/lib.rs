@@ -4,7 +4,9 @@
 //! - here, typed enums: [`Param`] (a [`Global`], or a [`Voice`] and a
 //!   [`VoiceParam`]), converted from a host's [`ParamIndex`] by
 //!   arithmetic, so the engine matches exhaustively and never looks a
-//!   name up;
+//!   name up. Some controls are set by a kit rather than a host (ADR
+//!   0002 §3): they have a [`Param::slot`] but no [`Param::index`], and
+//!   [`KIT_VALUES`] gives each kit's value for every slot;
 //! - for the editor, the `ParamSpec` table ([`codegen::table`], which
 //!   `vxn3`'s build script writes);
 //! - `PARAMETERS.md`, and the id ledger `ids.ledger`, both checked by
@@ -35,8 +37,8 @@ pub const fn hits_value(voice: Voice) -> usize {
 /// voice is soloed only the soloed ones are. The engine's rule, and the
 /// editor's for its lamps.
 #[must_use]
-pub fn heard(value: impl Fn(ParamIndex) -> f32) -> [bool; Voice::ALL.len()] {
-    let on = |v: Voice, p: VoiceParam| value(Param::Voice(v, p).index()) >= 0.5;
+pub fn heard(value: impl Fn(Param) -> f32) -> [bool; Voice::ALL.len()] {
+    let on = |v: Voice, p: VoiceParam| value(Param::Voice(v, p)) >= 0.5;
     let soloing = Voice::ALL.iter().any(|&v| on(v, VoiceParam::Solo));
     Voice::ALL.map(|v| !on(v, VoiceParam::Mute) && (!soloing || on(v, VoiceParam::Solo)))
 }

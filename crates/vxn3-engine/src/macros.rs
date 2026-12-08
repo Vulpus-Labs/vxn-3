@@ -66,7 +66,7 @@ fn offset(target: Target, values: &[f32]) -> f32 {
     MACROS
         .iter()
         .map(|&(g, moved)| {
-            let amount = values[Param::Global(g).index().0 as usize].clamp(-1.0, 1.0);
+            let amount = values[Param::Global(g).slot()].clamp(-1.0, 1.0);
             moved
                 .iter()
                 .filter(|&&(t, _)| t == target)
@@ -90,7 +90,7 @@ fn range(param: VoiceParam) -> (f32, f32) {
 /// The value the snare plays `param` at: as set, plus the macros'
 /// offsets, within its range. A level at its least (off) stays there.
 pub fn voice_value(param: VoiceParam, values: &[f32]) -> f32 {
-    let set = values[Param::Voice(VOICE_OF, param).index().0 as usize];
+    let set = values[Param::Voice(VOICE_OF, param).slot()];
     let (min, max) = range(param);
     let level = matches!(
         param,
@@ -120,13 +120,13 @@ mod tests {
     fn with(globals: &[(Global, f32)]) -> [f32; vxn3_params::COUNT] {
         let mut v = DEFAULTS;
         for &(g, x) in globals {
-            v[Param::Global(g).index().0 as usize] = x;
+            v[Param::Global(g).slot()] = x;
         }
         v
     }
 
     fn set(v: &mut [f32], p: VoiceParam, x: f32) {
-        v[Param::Voice(VOICE_OF, p).index().0 as usize] = x;
+        v[Param::Voice(VOICE_OF, p).slot()] = x;
     }
 
     #[test]
@@ -135,7 +135,7 @@ mod tests {
         for &(_, moved) in &MACROS {
             for &(t, _) in moved {
                 if let Target::Voice(p) = t {
-                    let i = Param::Voice(VOICE_OF, p).index().0 as usize;
+                    let i = Param::Voice(VOICE_OF, p).slot();
                     assert_eq!(voice_value(p, &v).to_bits(), v[i].to_bits(), "{p:?}");
                 }
             }
@@ -146,7 +146,7 @@ mod tests {
     #[test]
     fn each_moves_its_parameters_together() {
         let v = with(&[(Global::Weight, 1.0)]);
-        let i = |p| Param::Voice(VOICE_OF, p).index().0 as usize;
+        let i = |p| Param::Voice(VOICE_OF, p).slot();
         assert!(
             (voice_value(VoiceParam::BodyTune, &v) - (v[i(VoiceParam::BodyTune)] - 2.0)).abs()
                 < 1e-6

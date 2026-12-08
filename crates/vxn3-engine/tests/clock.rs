@@ -27,25 +27,25 @@ const BITS_4: f32 = 2.0;
 /// machine's DAC otherwise at `globals`.
 fn kick(sr: f32, globals: &[(Global, f32)], settings: &[(VoiceParam, f32)]) -> Vec<f32> {
     let mut e = Drums::loaded(sr);
-    let g = |q| Param::Global(q).index();
-    e.set_param(g(Global::BusMix), 0.0);
-    e.set_param(g(Global::DacLaw), 0.0);
-    e.set_param(g(Global::DacRecon), 0.0);
+    let g = |q| Param::Global(q);
+    e.set(g(Global::BusMix), 0.0);
     for &(q, x) in globals {
-        e.set_param(g(q), x);
+        e.set(g(q), x);
     }
-    let p = |v| Param::Voice(Voice::Kick, v).index();
+    let p = |v| Param::Voice(Voice::Kick, v);
     for (q, x) in [
         (VoiceParam::NoiseLevel, -60.0),
         (VoiceParam::PcmLevel, -60.0),
         (VoiceParam::BodyBend, 0.0),
         (VoiceParam::BodyDegrade, 1.0),
         (VoiceParam::DacBits, BITS_12),
+        (VoiceParam::DacLaw, 0.0),
+        (VoiceParam::DacRecon, 0.0),
     ] {
-        e.set_param(p(q), x);
+        e.set(p(q), x);
     }
     for &(q, x) in settings {
-        e.set_param(p(q), x);
+        e.set(p(q), x);
     }
     e.note(NoteEvent::On {
         channel: 9,
@@ -138,11 +138,12 @@ fn the_envelopes_position_sets_the_tails_noise() {
     let render = |bits: f32, env_at: f32| {
         kick(
             SR,
-            &[(Global::DacEnvelope, env_at)],
+            &[],
             &[
                 (VoiceParam::DacBits, bits),
                 (VoiceParam::BodyDecay, 300.0),
                 (VoiceParam::DacClock, CLOCK_40K),
+                (VoiceParam::DacEnvelope, env_at),
             ],
         )
     };
@@ -195,8 +196,8 @@ fn the_bit_depths_sit_about_24_db_apart() {
 /// the DAC or past it as `through` says.
 fn snare_pcm(pitch: f32, tune: f32, through: bool) -> Vec<f32> {
     let mut e = Drums::loaded(48_000.0);
-    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
-    let p = |v| Param::Voice(Voice::Snare, v).index();
+    e.set(Param::Global(Global::BusMix), 0.0);
+    let p = |v| Param::Voice(Voice::Snare, v);
     for (q, x) in [
         (VoiceParam::BodyLevel, -120.0),
         (VoiceParam::NoiseLevel, -120.0),
@@ -207,7 +208,7 @@ fn snare_pcm(pitch: f32, tune: f32, through: bool) -> Vec<f32> {
         (VoiceParam::Pitch, pitch),
         (VoiceParam::Tune, tune),
     ] {
-        e.set_param(p(q), x);
+        e.set(p(q), x);
     }
     e.hit(Voice::Snare, 1.0);
     let n = 12_000;
@@ -240,4 +241,33 @@ fn pitched_the_sampler_aliases_and_past_the_dac_there_is_none() {
     assert!(ratio < 15.0, "{ratio}");
     let (a, b) = (snare_pcm(1.0, 7.0, false), snare_pcm(0.0, 7.0, false));
     assert!(a.iter().zip(&b).all(|(x, y)| x.to_bits() == y.to_bits()));
+}
+
+#[test]
+fn a_fixed_reconstruction_lets_a_pitched_down_hits_images_through() {
+    // At Pitch: Clock an octave down the 25 kHz clock runs at 12.5 kHz,
+    // its first image of the 25 Hz tone at 12 475 Hz. A tracking 4-pole
+    // filter, cut at 0.45 of the running clock (5.6 kHz), takes it out;
+    // a fixed one, left at the base clock's (11.25 kHz), lets it by:
+    // the pitched-down hit's ringing top (0034, 0036). Measured: −83 dB
+    // against the tone tracking, −59 fixed (unfiltered, about −54).
+    const SR: f32 = 96_000.0;
+    let image = |fixed: f32| {
+        let x = kick(
+            SR,
+            &[],
+            &[
+                (VoiceParam::DacClock, CLOCK_25K),
+                (VoiceParam::Tune, -12.0),
+                (VoiceParam::BodyDecay, 5_000.0),
+                (VoiceParam::DacRecon, 2.0),
+                (VoiceParam::DacReconFixed, fixed),
+            ],
+        );
+        let seg = &x[9_600..];
+        db(level(seg, 12_475.0, SR) / level(seg, 25.0, SR))
+    };
+    let (tracking, fixed) = (image(0.0), image(1.0));
+    println!("image an octave down: tracking {tracking:.1} dB, fixed {fixed:.1} dB");
+    assert!(fixed > tracking + 20.0, "{fixed} against {tracking}");
 }

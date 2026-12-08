@@ -18,11 +18,11 @@ enum Set {
 /// The snare (or `voice`) hit after `settings`, the bus a delay: left.
 fn render(voice: Voice, settings: &[Set]) -> Vec<f32> {
     let mut e = Drums::loaded(SR);
-    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
+    e.set(Param::Global(Global::BusMix), 0.0);
     for s in settings {
         match *s {
-            Set::G(g, x) => e.set_param(Param::Global(g).index(), x),
-            Set::S(p, x) => e.set_param(Param::Voice(Voice::Snare, p).index(), x),
+            Set::G(g, x) => e.set(Param::Global(g), x),
+            Set::S(p, x) => e.set(Param::Voice(Voice::Snare, p), x),
         }
     }
     e.hit(voice, 1.0);
@@ -95,11 +95,8 @@ fn the_parameters_stay_automatable_under_a_macro() {
     use Set::{G, S};
     // With Crack at 1, the noise automated to −30 plays at −24.
     let mut e = Drums::loaded(SR);
-    e.set_param(Param::Global(Global::Crack).index(), 1.0);
-    e.set_param(
-        Param::Voice(Voice::Snare, VoiceParam::NoiseLevel).index(),
-        -30.0,
-    );
+    e.set(Param::Global(Global::Crack), 1.0);
+    e.set(Param::Voice(Voice::Snare, VoiceParam::NoiseLevel), -30.0);
     assert!(
         (e.value(Param::Voice(Voice::Snare, VoiceParam::NoiseLevel)) + 30.0).abs() < f32::EPSILON
     );

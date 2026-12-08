@@ -141,7 +141,8 @@ impl EditorWidget for PadLamp {
         self.seen = Some(hits);
         let lit = now < self.lit_until;
         let model = state.model();
-        let heard = vxn3_params::heard(|p| model.get(p))[self.voice.position()];
+        let heard =
+            vxn3_params::heard(|p| p.index().map_or(0.0, |i| model.get(i)))[self.voice.position()];
         let changed = (self.lit, self.heard) != (lit, heard);
         (self.lit, self.heard) = (lit, heard);
         changed

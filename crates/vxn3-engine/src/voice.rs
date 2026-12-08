@@ -20,7 +20,7 @@ use crate::rom::{ROM_RATE, Rom, VARIANTS};
 use vxn3_dsp::{
     Hold, MAX_SQUARES, OnePole, Quantiser, Reconstruction, Smoothed, SquareBank, StepTable, Svf,
 };
-use vxn3_params::{Global, Param, Voice, VoiceParam};
+use vxn3_params::{Param, Voice, VoiceParam};
 
 /// Slots per voice: two sounding, one for the hit that steals.
 pub const SLOTS: usize = 3;
@@ -81,6 +81,9 @@ struct DacSettings {
     law: f32,
     /// Reconstruction poles: 0 (off), 2, 4, 6.
     poles: usize,
+    /// The reconstruction's cutoff stays at the base clock's when Tune
+    /// moves the clock, rather than tracking it (0036).
+    fixed: bool,
 }
 
 impl DacSettings {
@@ -272,6 +275,10 @@ pub struct VoiceState {
     pcm_tune: f32,
     pcm_gain: Smoothed,
     pcm_decay: Smoothed,
+    /// The layers' decays as set (body, noise, PCM), in ms, before Decay.
+    decays: [f32; LAYERS],
+    /// Decay as a scale on the layers' decay times.
+    length: f32,
     /// Drive, tilt and transient.
     chain: Chain,
     /// Drive and Transient as set: the chain's at full velocity.
@@ -329,17 +336,23 @@ impl VoiceState {
         let get = |p| values[at(voice, p)];
         let level = level_gain(get(VoiceParam::Level));
         let pan = get(VoiceParam::Pan);
-        let global = |g| values[Param::Global(g).index().0 as usize];
         let dac = DacSettings {
             clock: dac::clock(get(VoiceParam::DacClock)),
             tracks: get(VoiceParam::Pitch) < 0.5,
             running: dac::clock(get(VoiceParam::DacClock)),
-            env_first: global(Global::DacEnvelope) >= 0.5,
-            prefilter: global(Global::DacInput),
+            env_first: get(VoiceParam::DacEnvelope) >= 0.5,
+            prefilter: get(VoiceParam::DacInput),
             bits: get(VoiceParam::DacBits),
-            law: global(Global::DacLaw),
-            poles: dac::poles(global(Global::DacRecon)),
+            law: get(VoiceParam::DacLaw),
+            poles: dac::poles(get(VoiceParam::DacRecon)),
+            fixed: get(VoiceParam::DacReconFixed) >= 0.5,
         };
+        let length = get(VoiceParam::Decay).exp2();
+        let decays = [
+            get(VoiceParam::BodyDecay),
+            get(VoiceParam::NoiseDecay),
+            get(VoiceParam::PcmDecay),
+        ];
         let smooth = |v| Smoothed::new(v, SMOOTH_MS, sample_rate);
         let tunes = (get(VoiceParam::Tune), get(VoiceParam::BodyTune));
         let mut v = Self {
@@ -348,7 +361,7 @@ impl VoiceState {
             bend: smooth(get(VoiceParam::BodyBend)),
             wave: smooth(get(VoiceParam::BodyWave)),
             body_gain: smooth(level_gain(get(VoiceParam::BodyLevel))),
-            body_decay: smooth(get(VoiceParam::BodyDecay)),
+            body_decay: smooth(decays[0] * length),
             bend_time: smooth(get(VoiceParam::BodyBendTime)),
             detune: smooth(get(VoiceParam::BodyDetune)),
             tunes,
@@ -356,7 +369,7 @@ impl VoiceState {
             noise_cut: smooth(get(VoiceParam::NoiseTune).log2() + tunes.0 / 12.0),
             noise_tune: get(VoiceParam::NoiseTune),
             noise_gain: smooth(level_gain(get(VoiceParam::NoiseLevel))),
-            noise_decay: smooth(get(VoiceParam::NoiseDecay)),
+            noise_decay: smooth(decays[1] * length),
             snappy: smooth(get(VoiceParam::Snappy)),
             noise_q: noise::resonance_q(get(VoiceParam::NoiseResonance)),
             noise_high: get(VoiceParam::NoiseFilter) >= 0.5,
@@ -368,7 +381,9 @@ impl VoiceState {
             pcm_semis: smooth(tunes.0 + get(VoiceParam::PcmTune)),
             pcm_tune: get(VoiceParam::PcmTune),
             pcm_gain: smooth(level_gain(get(VoiceParam::PcmLevel))),
-            pcm_decay: smooth(get(VoiceParam::PcmDecay)),
+            pcm_decay: smooth(decays[2] * length),
+            decays,
+            length,
             chain: Chain::new(
                 get(VoiceParam::Drive),
                 get(VoiceParam::Tilt),
@@ -433,35 +448,21 @@ impl VoiceState {
                 f.set(cutoff, sr);
             }
         }
+        // A fixed filter stays where the base clock (and the hit's
+        // jitter) puts it; a tracking one follows Tune's clock.
+        let cut = if self.dac.fixed {
+            self.dac.clock * self.clock_scale
+        } else {
+            self.dac.running
+        };
         self.recon
-            .set(self.dac.poles, dac::RECON_TRACKING * self.dac.running, sr);
+            .set(self.dac.poles, dac::RECON_TRACKING * cut, sr);
         self.requantise();
     }
 
     /// The quantiser from Bits and Law.
     fn requantise(&mut self) {
         self.quantisers = [dac::quantiser(self.dac.bits, self.dac.law); LAYERS];
-    }
-
-    /// One of the machine's DAC settings changed (a global: Law,
-    /// Reconstruction, Envelope or Input Filter); others are ignored.
-    pub fn set_dac(&mut self, param: Global, value: f32) {
-        match param {
-            Global::DacLaw => {
-                self.dac.law = value;
-                self.requantise();
-            }
-            Global::DacRecon => {
-                self.dac.poles = dac::poles(value);
-                self.retune();
-            }
-            Global::DacEnvelope => self.dac.env_first = value >= 0.5,
-            Global::DacInput => {
-                self.dac.prefilter = value;
-                self.retune();
-            }
-            _ => {}
-        }
     }
 
     /// A parameter of this voice's changed.
@@ -471,21 +472,16 @@ impl VoiceState {
                 self.fader = level_gain(value);
                 self.level.set(self.gain());
             }
-            // The engine hears them across the kit (`set_heard`).
-            VoiceParam::Mute | VoiceParam::Solo => {}
+            // The engine hears mute and solo across the kit
+            // (`set_heard`), and plays a kit's values through the rest.
+            VoiceParam::Mute | VoiceParam::Solo | VoiceParam::Kit => {}
             VoiceParam::Pan => self.pan.set(value),
             VoiceParam::Send => self.send.set(value),
-            VoiceParam::DacClock => {
-                self.dac.clock = dac::clock(value);
-                self.retune();
-            }
-            VoiceParam::DacBits => {
-                self.dac.bits = value;
-                self.requantise();
-            }
-            VoiceParam::Pitch => {
-                self.dac.tracks = value < 0.5;
-                self.retune();
+            VoiceParam::Decay => {
+                self.length = value.exp2();
+                self.body_decay.set(self.decays[0] * self.length);
+                self.noise_decay.set(self.decays[1] * self.length);
+                self.pcm_decay.set(self.decays[2] * self.length);
             }
             VoiceParam::Tune => {
                 self.tunes.0 = value;
@@ -503,7 +499,10 @@ impl VoiceState {
             VoiceParam::BodyBend => self.bend.set(value),
             VoiceParam::BodyWave => self.wave.set(value),
             VoiceParam::BodyLevel => self.body_gain.set(level_gain(value)),
-            VoiceParam::BodyDecay => self.body_decay.set(value),
+            VoiceParam::BodyDecay => {
+                self.decays[0] = value;
+                self.body_decay.set(value * self.length);
+            }
             VoiceParam::BodyBendTime => self.bend_time.set(value),
             VoiceParam::BodyDetune => self.detune.set(value),
             VoiceParam::Variation => self.variation = value / 100.0,
@@ -512,7 +511,10 @@ impl VoiceState {
                 self.noise_cut.set(self.noise_cutoff_octaves());
             }
             VoiceParam::NoiseLevel => self.noise_gain.set(level_gain(value)),
-            VoiceParam::NoiseDecay => self.noise_decay.set(value),
+            VoiceParam::NoiseDecay => {
+                self.decays[1] = value;
+                self.noise_decay.set(value * self.length);
+            }
             VoiceParam::Snappy => self.snappy.set(value),
             VoiceParam::NoiseResonance => self.noise_q = noise::resonance_q(value),
             VoiceParam::NoiseFilter => self.noise_high = value >= 0.5,
@@ -523,7 +525,10 @@ impl VoiceState {
                 self.pcm_semis.set(self.tunes.0 + value);
             }
             VoiceParam::PcmLevel => self.pcm_gain.set(level_gain(value)),
-            VoiceParam::PcmDecay => self.pcm_decay.set(value),
+            VoiceParam::PcmDecay => {
+                self.decays[2] = value;
+                self.pcm_decay.set(value * self.length);
+            }
             VoiceParam::PcmHit => self.pcm_hit = value,
             VoiceParam::VelocityPcm => self.velocity_pcm = value / 100.0,
             VoiceParam::Drive => {
@@ -537,7 +542,7 @@ impl VoiceState {
             }
             VoiceParam::Accent => self.accent = value,
             VoiceParam::Choke => self.group = choke_group(value),
-            p => self.set_layer(p, value),
+            p => self.set_dac(p, value),
         }
     }
 
@@ -580,10 +585,44 @@ impl VoiceState {
         self.noise_tune.max(1.0).log2() + self.tunes.0 / 12.0
     }
 
-    /// A layer's DAC switch changed.
-    fn set_layer(&mut self, param: VoiceParam, value: f32) {
-        if let Some(l) = DEGRADE.iter().position(|&p| p == param) {
-            self.bypass[l] = value < 0.5;
+    /// One of the voice's DAC settings changed: its design, its clock
+    /// and bits, or a layer's switch.
+    fn set_dac(&mut self, param: VoiceParam, value: f32) {
+        match param {
+            VoiceParam::DacClock => {
+                self.dac.clock = dac::clock(value);
+                self.retune();
+            }
+            VoiceParam::DacBits => {
+                self.dac.bits = value;
+                self.requantise();
+            }
+            VoiceParam::Pitch => {
+                self.dac.tracks = value < 0.5;
+                self.retune();
+            }
+            VoiceParam::DacLaw => {
+                self.dac.law = value;
+                self.requantise();
+            }
+            VoiceParam::DacRecon => {
+                self.dac.poles = dac::poles(value);
+                self.retune();
+            }
+            VoiceParam::DacEnvelope => self.dac.env_first = value >= 0.5,
+            VoiceParam::DacInput => {
+                self.dac.prefilter = value;
+                self.retune();
+            }
+            VoiceParam::DacReconFixed => {
+                self.dac.fixed = value >= 0.5;
+                self.retune();
+            }
+            p => {
+                if let Some(l) = DEGRADE.iter().position(|&q| q == p) {
+                    self.bypass[l] = value < 0.5;
+                }
+            }
         }
     }
 
@@ -1039,7 +1078,7 @@ fn seed(voice: Voice) -> u32 {
 
 /// Where a voice's parameter sits in the values.
 fn at(voice: Voice, param: VoiceParam) -> usize {
-    Param::Voice(voice, param).index().0 as usize
+    Param::Voice(voice, param).slot()
 }
 
 /// A level in dB as a gain; the range's floor, -60 dB, is off.
@@ -1143,10 +1182,10 @@ mod tests {
     #[test]
     fn the_machines_settings_reach_every_voice() {
         let mut v = voice();
-        v.set_dac(Global::DacRecon, 3.0);
-        v.set_dac(Global::DacLaw, 0.0);
-        v.set_dac(Global::DacEnvelope, 1.0);
-        v.set_dac(Global::DacInput, 0.5);
+        v.set(VoiceParam::DacRecon, 3.0);
+        v.set(VoiceParam::DacLaw, 0.0);
+        v.set(VoiceParam::DacEnvelope, 1.0);
+        v.set(VoiceParam::DacInput, 0.5);
         assert_eq!(v.dac.poles, 6);
         assert!(v.dac.env_first);
         assert!(v.quantisers.iter().all(|&q| q == Quantiser::new(8, false)));
@@ -1189,9 +1228,9 @@ mod tests {
         for p in DEGRADE {
             v.set(p, 0.0);
         }
-        v.set_dac(Global::DacInput, 1.0);
-        v.set_dac(Global::DacLaw, 1.0);
-        v.set_dac(Global::DacRecon, 3.0);
+        v.set(VoiceParam::DacInput, 1.0);
+        v.set(VoiceParam::DacLaw, 1.0);
+        v.set(VoiceParam::DacRecon, 3.0);
         v.set(VoiceParam::DacBits, 2.0);
         clock_at(&mut v, 4_000.0);
         let (ins, out) = through(&mut v, 4096);
@@ -1216,8 +1255,8 @@ mod tests {
                 v.set(p, 1.0);
             }
             v.set(VoiceParam::DacBits, 2.0);
-            v.set_dac(Global::DacLaw, 1.0);
-            v.set_dac(Global::DacInput, 0.4);
+            v.set(VoiceParam::DacLaw, 1.0);
+            v.set(VoiceParam::DacInput, 0.4);
             clock_at(&mut v, 7_123.0);
             let mut out = Vec::new();
             for b in 0..32 {
@@ -1254,8 +1293,8 @@ mod tests {
         for p in DEGRADE {
             v.set(p, 1.0);
         }
-        v.set_dac(Global::DacInput, 0.0);
-        v.set_dac(Global::DacRecon, 0.0);
+        v.set(VoiceParam::DacInput, 0.0);
+        v.set(VoiceParam::DacRecon, 0.0);
         clock_at(&mut v, 9_000.0);
         // No quantising: no Bits position offers it, so set it here.
         v.quantisers = [Quantiser::OFF; LAYERS];

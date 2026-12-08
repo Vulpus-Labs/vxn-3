@@ -3,14 +3,17 @@
 //! `PARAMETERS.md`, and the id ledger's check. Plain `std`, so build
 //! scripts include this file as it is.
 //!
-//! Index layout: the globals first, in [`GLOBAL`]'s order; then each voice
-//! in [`VOICES`]' order, its parameters in [`VOICE`]'s. Ids, not indices,
-//! are what hosts store, so the layout may change; ids may not.
+//! Every control has a slot: the globals first, in [`GLOBAL`]'s order;
+//! then each voice in [`VOICES`]' order, its controls in [`VOICE`]'s.
+//! The engine keeps its values by slot. The parameters, what hosts see,
+//! are the controls not set by a kit (ADR 0002 §3), indexed in the same
+//! order with the kit's left out. Ids, not indices, are what hosts
+//! store, so the layout may change; ids may not.
 
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
 
-use crate::def::{GLOBAL, Kind, Param, VOICE, VOICES, Voice};
+use crate::def::{DEFAULT_KIT, GLOBAL, KITS, Kind, Param, VOICE, VOICES, Voice, YEARS};
 
 /// One generated parameter: its id, ledger key, host name and kind (a
 /// voice's defaults applied).
@@ -100,6 +103,66 @@ fn with_default(kind: Kind, value: f32) -> Result<Kind, String> {
             Kind::Bipolar { max }
         }
     })
+}
+
+/// Whether `value` is one `kind` takes.
+// Kit values are declared literals: exact comparison is meant.
+#[allow(clippy::float_cmp)]
+fn check_value(kind: Kind, value: f32) -> Result<(), String> {
+    let (min, max) = match kind {
+        Kind::Linear { min, max, .. } | Kind::Exp { min, max, .. } => (min, max),
+        Kind::Bipolar { max } => (-max, max),
+        #[allow(clippy::cast_precision_loss)]
+        Kind::Stepped { labels, .. } => {
+            if value.fract() != 0.0 {
+                return Err(format!("{value} isn't a whole position"));
+            }
+            (0.0, (labels.len() - 1) as f32)
+        }
+        Kind::Toggle { .. } => {
+            return if value == 0.0 || value == 1.0 {
+                Ok(())
+            } else {
+                Err(format!("{value} isn't 0 (off) or 1 (on)"))
+            };
+        }
+    };
+    if (min..=max).contains(&value) {
+        Ok(())
+    } else {
+        Err(format!("{value} is outside {min}..={max}"))
+    }
+}
+
+/// `kind` with its default at `value`, unchecked: for showing a kit's
+/// value as the kind shows its default.
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+fn with_value(kind: Kind, value: f32) -> Kind {
+    match kind {
+        Kind::Linear { min, max, .. } => Kind::Linear {
+            min,
+            max,
+            default: value,
+        },
+        Kind::Exp { min, mid, max, .. } => Kind::Exp {
+            min,
+            mid,
+            max,
+            default: value,
+        },
+        Kind::Stepped { labels, .. } => Kind::Stepped {
+            labels,
+            default: value as usize,
+        },
+        Kind::Toggle { .. } => Kind::Toggle {
+            default: value >= 0.5,
+        },
+        Kind::Bipolar { max } => Kind::Linear {
+            min: -max,
+            max,
+            default: value,
+        },
+    }
 }
 
 /// A declared kind's own sense: ranges the right way round, an exp's
@@ -219,6 +282,216 @@ pub fn rows() -> Result<Vec<Row>, String> {
     Ok(rows)
 }
 
+/// Each kit's value for every control, by slot: the voices' defaults,
+/// the kit's values for every voice over them, a voice's own over those,
+/// and the kit-wide globals'. Checked: the kits are [`YEARS`] in order,
+/// each names only controls set by a kit, and each value fits.
+///
+/// # Errors
+///
+/// What is wrong, naming the kit, the control and the fix.
+pub fn kit_values() -> Result<Vec<Vec<f32>>, String> {
+    let rows = rows()?;
+    let years: Vec<&str> = KITS.iter().map(|k| k.year).collect();
+    if years != YEARS {
+        return Err(format!(
+            "the kits are {years:?} but YEARS is {YEARS:?}; keep KITS in YEARS' order (def.rs)"
+        ));
+    }
+    if DEFAULT_KIT >= KITS.len() {
+        return Err(format!(
+            "DEFAULT_KIT {DEFAULT_KIT} is past the kits (def.rs)"
+        ));
+    }
+    let base: Vec<f32> = rows.iter().map(|r| default_of(r.kind)).collect();
+    let control = |list: &'static [Param], key: &str, kit: &str, what: &str| {
+        let i = list.iter().position(|p| p.key == key).ok_or_else(|| {
+            format!("kit {kit} sets `{key}`, which no {what} is called; fix the key (def.rs)")
+        })?;
+        if !list[i].kit {
+            return Err(format!(
+                "kit {kit} sets `{key}`, a parameter: a kit sets only controls marked `.kit()`; \
+                 drop it from the kit or mark it (def.rs)"
+            ));
+        }
+        Ok(i)
+    };
+    let mut out = Vec::new();
+    for kit in KITS {
+        let mut values = base.clone();
+        for (key, value) in kit.globals {
+            let i = control(GLOBAL, key, kit.year, "global")?;
+            check_value(GLOBAL[i].kind, *value)
+                .map_err(|e| format!("kit {}'s `{key}`: {e} (def.rs)", kit.year))?;
+            values[i] = *value;
+        }
+        for (voice, _) in kit.voices {
+            if !VOICES.iter().any(|v| v.key == *voice) {
+                return Err(format!(
+                    "kit {} voices `{voice}`, which no voice is called (def.rs)",
+                    kit.year
+                ));
+            }
+        }
+        for (n, v) in VOICES.iter().enumerate() {
+            let own = kit
+                .voices
+                .iter()
+                .filter(|(key, _)| *key == v.key)
+                .flat_map(|(_, list)| list.iter());
+            for (key, value) in kit.all.iter().chain(own) {
+                let i = control(VOICE, key, kit.year, "voice control")?;
+                check_value(VOICE[i].kind, *value).map_err(|e| {
+                    format!("kit {}'s `{key}` for {}: {e} (def.rs)", kit.year, v.key)
+                })?;
+                values[GLOBAL.len() + n * VOICE.len() + i] = *value;
+            }
+        }
+        out.push(values);
+    }
+    Ok(out)
+}
+
+/// `Param` and its arithmetic, for [`typed`].
+const PARAM_IMPL: &str = "/// A control, typed: what the engine matches on. Most are parameters;
+/// a kit's are the engine's alone (ADR 0002 §3).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Param {
+    /// One of the machine's.
+    Global(Global),
+    /// One of a voice's.
+    Voice(Voice, VoiceParam),
+}
+
+impl Param {
+    /// The parameter at a host's `index`, if there is one: arithmetic,
+    /// no lookup.
+    #[must_use]
+    pub fn from_index(index: ParamIndex) -> Option<Self> {
+        let i = index.0 as usize;
+        if i < HOST_VOICES_AT {
+            return Some(Self::Global(HOST_GLOBALS[i]));
+        }
+        let j = i - HOST_VOICES_AT;
+        let (v, p) = (j / HOST_VOICE.len(), j % HOST_VOICE.len());
+        Some(Self::Voice(*Voice::ALL.get(v)?, HOST_VOICE[p]))
+    }
+
+    /// Its index among the parameters; `None` for a kit's control.
+    #[must_use]
+    pub const fn index(self) -> Option<ParamIndex> {
+        match self {
+            Self::Global(g) => match GLOBAL_HOST[g.position()] {
+                Some(i) => Some(ParamIndex(i as u32)),
+                None => None,
+            },
+            Self::Voice(v, p) => match VOICE_HOST[p.position()] {
+                #[allow(clippy::cast_possible_truncation)]
+                Some(i) => Some(ParamIndex(
+                    (HOST_VOICES_AT + v.position() * HOST_VOICE.len() + i as usize) as u32,
+                )),
+                None => None,
+            },
+        }
+    }
+
+    /// Its slot among the controls: where the engine keeps its value.
+    #[must_use]
+    pub const fn slot(self) -> usize {
+        match self {
+            Self::Global(g) => g.position(),
+            Self::Voice(v, p) => VOICES_AT + v.position() * VoiceParam::ALL.len() + p.position(),
+        }
+    }
+
+    /// Whether a kit sets it.
+    #[must_use]
+    pub const fn is_kit(self) -> bool {
+        match self {
+            Self::Global(g) => g.is_kit(),
+            Self::Voice(_, p) => p.is_kit(),
+        }
+    }
+}
+";
+
+/// Which controls are kits', and the arithmetic from parameters to
+/// controls: for [`typed`].
+fn host_tables(count: usize) -> String {
+    let mut s = String::new();
+    let host_globals: Vec<&str> = GLOBAL.iter().filter(|p| !p.kit).map(|p| p.key).collect();
+    let host_voice: Vec<&str> = VOICE.iter().filter(|p| !p.kit).map(|p| p.key).collect();
+    let kit_of = |list: &[Param], name: &str| {
+        let mut s = format!(
+            "impl {name} {{\n    /// Whether a kit sets it (ADR 0002 §3): then it's no parameter.\n    #[must_use]\n    pub const fn is_kit(self) -> bool {{\n        matches!(self, "
+        );
+        let kits: Vec<String> = list
+            .iter()
+            .filter(|p| p.kit)
+            .map(|p| format!("Self::{}", camel(p.key)))
+            .collect();
+        if kits.is_empty() {
+            s.push_str("_ if false");
+        } else {
+            s.push_str(&kits.join(" | "));
+        }
+        s.push_str(")\n    }\n}\n\n");
+        s
+    };
+    s.push_str(&kit_of(VOICE, "VoiceParam"));
+    s.push_str(&kit_of(GLOBAL, "Global"));
+    let host_pos = |list: &[Param]| {
+        let mut n = 0u16;
+        list.iter()
+            .map(|p| {
+                if p.kit {
+                    "None".to_owned()
+                } else {
+                    n += 1;
+                    format!("Some({})", n - 1)
+                }
+            })
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    let _ = writeln!(
+        s,
+        "/// How many controls in all: the engine's slots.\npub const COUNT: usize = {};\n\
+         /// How many parameters: what hosts see.\npub const HOST_COUNT: usize = {};\n\
+         /// Where the voices' controls start, by slot.\nconst VOICES_AT: usize = {};\n\
+         /// Where the voices' parameters start, by index.\nconst HOST_VOICES_AT: usize = {};\n\
+         /// Each global's place among the parameters, if it is one.\n\
+         const GLOBAL_HOST: [Option<u16>; {}] = [{}];\n\
+         /// Each voice control's place among a voice's parameters, if it is one.\n\
+         const VOICE_HOST: [Option<u16>; {}] = [{}];\n\
+         /// The globals that are parameters, in index order.\n\
+         const HOST_GLOBALS: [Global; {}] = [{}];\n\
+         /// The voice controls that are parameters, in index order.\n\
+         const HOST_VOICE: [VoiceParam; {}] = [{}];\n",
+        count,
+        host_globals.len() + VOICES.len() * host_voice.len(),
+        GLOBAL.len(),
+        host_globals.len(),
+        GLOBAL.len(),
+        host_pos(GLOBAL),
+        VOICE.len(),
+        host_pos(VOICE),
+        host_globals.len(),
+        host_globals
+            .iter()
+            .map(|k| format!("Global::{}", camel(k)))
+            .collect::<Vec<_>>()
+            .join(", "),
+        host_voice.len(),
+        host_voice
+            .iter()
+            .map(|k| format!("VoiceParam::{}", camel(k)))
+            .collect::<Vec<_>>()
+            .join(", "),
+    );
+    s
+}
+
 /// The typed side, for `vxn3-params`' lib: `Voice`, `VoiceParam`,
 /// `Global` and `Param`, with indices both ways.
 ///
@@ -265,55 +538,29 @@ pub fn typed() -> Result<String, String> {
         "A parameter of the whole machine.",
         &globals,
     );
+    s.push_str(&host_tables(rows.len()));
+    s.push_str(PARAM_IMPL);
+    let kits = kit_values()?;
+    let array = |values: &[f32]| {
+        values
+            .iter()
+            .map(|&x| lit(x))
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
     let _ = writeln!(
         s,
-        "/// How many parameters in all.\npub const COUNT: usize = {};\n\
-         /// Where the voices' parameters start.\nconst VOICES_AT: usize = {};\n",
-        rows.len(),
-        GLOBAL.len()
-    );
-    s.push_str(
-        "/// A parameter, typed: what the engine matches on.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum Param {
-    /// One of the machine's.
-    Global(Global),
-    /// One of a voice's.
-    Voice(Voice, VoiceParam),
-}
-
-impl Param {
-    /// The parameter at `index`, if there is one: arithmetic, no table.
-    #[must_use]
-    pub fn from_index(index: ParamIndex) -> Option<Self> {
-        let i = index.0 as usize;
-        if i < VOICES_AT {
-            return Some(Self::Global(Global::ALL[i]));
-        }
-        let j = i - VOICES_AT;
-        let (v, p) = (j / VoiceParam::ALL.len(), j % VoiceParam::ALL.len());
-        Some(Self::Voice(*Voice::ALL.get(v)?, VoiceParam::ALL[p]))
-    }
-
-    /// Its index in the table.
-    #[must_use]
-    #[allow(clippy::cast_possible_truncation)]
-    pub const fn index(self) -> ParamIndex {
-        ParamIndex(match self {
-            Self::Global(g) => g.position(),
-            Self::Voice(v, p) => VOICES_AT + v.position() * VoiceParam::ALL.len() + p.position(),
-        } as u32)
-    }
-}
-",
-    );
-    let _ = writeln!(
-        s,
-        "\n/// Every parameter's default, by index: what the engine starts from.\n\
+        "\n/// Every control's starting value, by slot: the default kit's.\n\
          #[allow(clippy::unreadable_literal)]\n\
-         pub const DEFAULTS: [f32; COUNT] = [{}];",
-        rows.iter()
-            .map(|r| lit(default_of(r.kind)))
+         pub const DEFAULTS: [f32; COUNT] = [{}];\n\n\
+         /// Each kit's value for every control, by slot, in [`def::YEARS`]' order\n\
+         /// (ADR 0002 §1); a parameter's is its default.\n\
+         #[allow(clippy::unreadable_literal)]\n\
+         pub const KIT_VALUES: [[f32; COUNT]; {}] = [{}];",
+        array(&kits[DEFAULT_KIT]),
+        kits.len(),
+        kits.iter()
+            .map(|k| format!("[{}]", array(k)))
             .collect::<Vec<_>>()
             .join(", ")
     );
@@ -408,9 +655,9 @@ pub fn table() -> Result<String, String> {
     let _ = writeln!(
         s,
         "/// The parameter table: index `i` is `ParamIndex(i)`, as\n/// [`vxn3_params::Param::index`] gives it.\npub static PARAMS: [ParamSpec; {}] = [",
-        rows.len()
+        rows.iter().filter(|r| !r.param.kit).count()
     );
-    for r in &rows {
+    for r in rows.iter().filter(|r| !r.param.kit) {
         let _ = writeln!(s, "    {},", spec(r));
     }
     s.push_str("];\n");
@@ -479,7 +726,7 @@ pub fn markdown() -> Result<String, String> {
          (`VXN3_BLESS=1 cargo test -p vxn3-params` rewrites it). Ids are what hosts and \
          presets store, and never change.\n\n## Globals\n\n| id | name | range | default |\n|---:|---|---|---|\n",
     );
-    for r in rows.iter().take(GLOBAL.len()) {
+    for r in rows.iter().take(GLOBAL.len()).filter(|r| !r.param.kit) {
         let (range, default) = describe(r.kind, r.param.unit);
         let auto = if r.param.automatable {
             ""
@@ -496,10 +743,39 @@ pub fn markdown() -> Result<String, String> {
         let _ = writeln!(s, "| {} | {} |", v.name, v.base);
     }
     s.push_str("\n| offset | name | range | default |\n|---:|---|---|---|\n");
-    for p in VOICE {
+    for p in VOICE.iter().filter(|p| !p.kit) {
         let (range, default) = describe(p.kind, p.unit);
         let auto = if p.automatable { "" } else { " (patch state)" };
         let _ = writeln!(s, "| {} | {}{auto} | {range} | {default} |", p.id, p.name);
+    }
+    s.push_str(
+        "\n## Set by the kits\n\nNot parameters (ADR 0002 §3): a voice's Kit sets its own, the \
+         machine's Kit the globals. Their ids are reserved, never reissued.\n\n\
+         | id or offset | name | range | default |\n|---:|---|---|---|\n",
+    );
+    for p in GLOBAL.iter().chain(VOICE).filter(|p| p.kit) {
+        let (range, default) = describe(p.kind, p.unit);
+        let _ = writeln!(s, "| {} | {} | {range} | {default} |", p.id, p.name);
+    }
+    s.push_str("\n## The kits\n\nWhat each sets, over the voices' own defaults below.\n\n");
+    for kit in KITS {
+        let show = |list: &[Param], key: &str, value: f32| {
+            list.iter().find(|p| p.key == key).map_or_else(
+                || format!("{key} {value}"),
+                |p| {
+                    let (_, shown) = describe(with_value(p.kind, value), p.unit);
+                    format!("{} {shown}", p.name)
+                },
+            )
+        };
+        let mut line: Vec<String> = kit.all.iter().map(|(k, x)| show(VOICE, k, *x)).collect();
+        for (voice, list) in kit.voices {
+            for (k, x) in *list {
+                line.push(format!("{voice}: {}", show(VOICE, k, *x)));
+            }
+        }
+        line.extend(kit.globals.iter().map(|(k, x)| show(GLOBAL, k, *x)));
+        let _ = writeln!(s, "- **{}**: {}.", kit.year, line.join(", "));
     }
     s.push_str(
         "\n## Voices' own defaults\n\nWhere a voice's default differs from the table above.\n\n",

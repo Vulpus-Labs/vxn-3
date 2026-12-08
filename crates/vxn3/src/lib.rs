@@ -17,7 +17,7 @@ use silkscreen::{
     ParamDropDown, ParamFader, ParamKnob, ParamSelector, ParamSpec, ParamToggle, PluginUi,
     PresetButton, PresetCommand, SyncedKnob, TabButton, Unbound,
 };
-use vxn3_params::{DIVISION_BEATS, LAST_NOTE_VALUE, meters};
+use vxn3_params::{DIVISION_BEATS, LAST_NOTE_VALUE, ParamIndex, meters};
 pub use vxn3_params::{Global, Param, Voice, VoiceParam};
 
 pub use gr::GainReduction;
@@ -35,6 +35,15 @@ mod table {
     include!(concat!(env!("OUT_DIR"), "/params.rs"));
 }
 pub use table::PARAMS;
+
+/// A faceplate control's parameter index. The layout binds only
+/// parameters (a kit's control fails its build), so this never panics.
+const fn host(param: Param) -> ParamIndex {
+    match param.index() {
+        Some(i) => i,
+        None => panic!("a kit's control on the faceplate"),
+    }
+}
 
 include!(concat!(env!("OUT_DIR"), "/bindings.rs"));
 

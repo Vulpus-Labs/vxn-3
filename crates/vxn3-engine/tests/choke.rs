@@ -23,16 +23,10 @@ fn run(e: &mut Drums, len: usize) -> Vec<f32> {
 /// level so only the open hat is heard; or without the closed hat.
 fn open_hat(choked: bool, at: usize, len: usize) -> Vec<f32> {
     let mut e = Drums::loaded(SR);
-    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
-    e.set_param(Param::Global(Global::ReturnLevel).index(), -60.0);
-    e.set_param(
-        Param::Voice(Voice::OpenHat, VoiceParam::BodyDecay).index(),
-        2_000.0,
-    );
-    e.set_param(
-        Param::Voice(Voice::ClosedHat, VoiceParam::Level).index(),
-        -60.0,
-    );
+    e.set(Param::Global(Global::BusMix), 0.0);
+    e.set(Param::Global(Global::ReturnLevel), -60.0);
+    e.set(Param::Voice(Voice::OpenHat, VoiceParam::BodyDecay), 2_000.0);
+    e.set(Param::Voice(Voice::ClosedHat, VoiceParam::Level), -60.0);
     e.hit(Voice::OpenHat, 1.0);
     let mut out = run(&mut e, at);
     if choked {
@@ -84,7 +78,7 @@ fn a_closed_hat_chokes_a_ringing_open_hat_without_a_click() {
 #[test]
 fn the_fade_takes_3_ms() {
     let mut e = Drums::loaded(SR);
-    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
+    e.set(Param::Global(Global::BusMix), 0.0);
     e.hit(Voice::OpenHat, 1.0);
     run(&mut e, 4_800);
     e.hit(Voice::ClosedHat, 1.0);
@@ -101,7 +95,7 @@ fn the_fade_takes_3_ms() {
 #[test]
 fn a_voice_doesnt_choke_itself() {
     let mut e = Drums::loaded(SR);
-    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
+    e.set(Param::Global(Global::BusMix), 0.0);
     e.hit(Voice::OpenHat, 1.0);
     run(&mut e, 4_800);
     e.hit(Voice::OpenHat, 1.0);
@@ -116,16 +110,16 @@ fn a_voice_doesnt_choke_itself() {
 fn only_its_group() {
     // The open hat out of the hats' group: the closed hat leaves it.
     let mut e = Drums::loaded(SR);
-    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
-    e.set_param(Param::Voice(Voice::OpenHat, VoiceParam::Choke).index(), 0.0);
+    e.set(Param::Global(Global::BusMix), 0.0);
+    e.set(Param::Voice(Voice::OpenHat, VoiceParam::Choke), 0.0);
     e.hit(Voice::OpenHat, 1.0);
     e.hit(Voice::ClosedHat, 1.0);
     assert_eq!(e.slots(Voice::OpenHat)[0].state, SlotState::Sounding);
     // Snare and clap put in group 2: they choke each other, not the hats.
     let mut e = Drums::loaded(SR);
-    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
+    e.set(Param::Global(Global::BusMix), 0.0);
     for v in [Voice::Snare, Voice::Clap] {
-        e.set_param(Param::Voice(v, VoiceParam::Choke).index(), 2.0);
+        e.set(Param::Voice(v, VoiceParam::Choke), 2.0);
     }
     e.hit(Voice::OpenHat, 1.0);
     e.hit(Voice::Snare, 1.0);

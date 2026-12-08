@@ -19,7 +19,7 @@
 
 use std::fmt::Write as _;
 use vxn3_params::codegen::camel;
-use vxn3_params::def::{self, Body, Kind, Voice};
+use vxn3_params::def::{self, Kind, Voice};
 
 const W: f32 = 1120.0;
 const H: f32 = 640.0;
@@ -67,17 +67,27 @@ fn ctl_of(kind: Kind) -> Ctl {
 }
 
 fn voice_param(key: &str) -> &'static def::Param {
-    def::VOICE
+    let p = def::VOICE
         .iter()
         .find(|p| p.key == key)
-        .unwrap_or_else(|| panic!("no voice parameter `{key}` in vxn3-params' def.rs"))
+        .unwrap_or_else(|| panic!("no voice parameter `{key}` in vxn3-params' def.rs"));
+    assert!(
+        !p.kit,
+        "`{key}` is set by the voice's kit (ADR 0002 §3), not a parameter: take it off the faceplate"
+    );
+    p
 }
 
 fn global_param(key: &str) -> &'static def::Param {
-    def::GLOBAL
+    let p = def::GLOBAL
         .iter()
         .find(|p| p.key == key)
-        .unwrap_or_else(|| panic!("no global parameter `{key}` in vxn3-params' def.rs"))
+        .unwrap_or_else(|| panic!("no global parameter `{key}` in vxn3-params' def.rs"));
+    assert!(
+        !p.kit,
+        "`{key}` is set by the machine's kit (ADR 0002 §3), not a parameter: take it off the faceplate"
+    );
+    p
 }
 
 /// A short legend for a stepped parameter's position.
@@ -370,7 +380,7 @@ impl Item {
 fn voice_index(voice: &Voice, key: &str) -> String {
     voice_param(key);
     format!(
-        "Param::Voice(Voice::{}, VoiceParam::{}).index()",
+        "host(Param::Voice(Voice::{}, VoiceParam::{}))",
         camel(voice.key),
         camel(key)
     )
@@ -379,7 +389,7 @@ fn voice_index(voice: &Voice, key: &str) -> String {
 /// A global's index, as a Rust expression.
 fn global_index(key: &str) -> String {
     global_param(key);
-    format!("Param::Global(Global::{}).index()", camel(key))
+    format!("host(Param::Global(Global::{}))", camel(key))
 }
 
 fn v(voice: &Voice, prefix: &str, key: &str, label: &'static str) -> Item {
@@ -499,13 +509,13 @@ fn header(p: &mut Plate) {
         p.bind(name, format!("Box::new({binding})"));
     }
 
-    // Master, at the header's right.
+    // The machine's kit and master, at the header's right.
     p.grid(
-        &[g("master", "MASTER")],
-        RX + RW - 60.0,
+        &[g("kit", "KIT").dropdown().wide(56.0), g("master", "MASTER")],
+        RX + RW - 130.0,
         8.0,
-        1,
-        60.0,
+        2,
+        65.0,
         60.0,
         28.0,
     );
@@ -530,10 +540,7 @@ fn column(p: &mut Plate) {
             },
             g("gate_sync", "SYNC"),
             g("gate_release", "RELEASE"),
-            g("gate_comp", "PRE-COMP"),
-            g("reverb_shape", "SHAPE"),
             g("reverb_density", "DENSITY"),
-            g("accent_hold", "ACC HOLD"),
         ],
         RX,
         y + 28.0,
@@ -545,16 +552,7 @@ fn column(p: &mut Plate) {
     y += 30.0 + 2.0 * ch + 8.0;
     p.section(RX, y, RW, 30.0 + 2.0 * ch, "RETURN", REVERB);
     p.grid(
-        &[
-            g("return_hp", "HP"),
-            g("return_lp", "LP"),
-            g("return_width", "WIDTH"),
-            g("return_level", "LEVEL"),
-            g("return_degrade", "DAC"),
-            g("return_clock", "CLOCK"),
-            g("return_dac_bits", "BITS"),
-            g("return_law", "LAW"),
-        ],
+        &[g("return_hp", "HP"), g("return_level", "LEVEL")],
         RX,
         y + 28.0,
         5,
@@ -577,11 +575,7 @@ fn column(p: &mut Plate) {
         &[
             g("clip_drive", "CLIP"),
             g("glue_threshold", "THRESH"),
-            g("glue_ratio", "RATIO"),
-            g("glue_attack", "ATTACK"),
-            g("glue_release", "RELEASE"),
             g("glue_makeup", "MAKEUP"),
-            g("bus_mix", "MIX"),
         ],
         RX,
         y + 28.0,
@@ -714,131 +708,22 @@ fn voice_page(p: &mut Plate, n: usize, voice: &Voice) {
     p.page = Some(n);
     page_ground(p);
     let (k, ch) = (34.0, 70.0);
-    let lw = (PW - 16.0) / 3.0;
-    let top = PY;
-    let lh = 184.0;
-    let bursts = voice.body == Body::None;
-
-    // The three layers' synthesis; whether each goes through the DAC is
-    // the DAC section's.
-    let layer = |p: &mut Plate, x: f32, title: &str, accent: &str, synth: &[Item]| {
-        p.section(x, top, lw, lh, title, accent);
-        p.grid(synth, x, top + 26.0, 4, lw / 4.0, ch, k);
-    };
-
-    let body: Vec<Item> = match voice.body {
-        Body::Kick => vec![
-            v(voice, "", "body_level", "LEVEL"),
-            v(voice, "", "body_tune", "TUNE"),
-            v(voice, "", "body_decay", "DECAY"),
-            v(voice, "", "body_wave", "WAVE"),
-            v(voice, "", "body_bend", "BEND"),
-            v(voice, "", "body_bend_time", "BEND TIME"),
-        ],
-        Body::BridgedT => vec![
-            v(voice, "", "body_level", "LEVEL"),
-            v(voice, "", "body_tune", "TUNE"),
-            v(voice, "", "body_decay", "DECAY"),
-            v(voice, "", "body_detune", "DETUNE"),
-            v(voice, "", "body_bend", "BEND"),
-            v(voice, "", "body_bend_time", "BEND TIME"),
-        ],
-        Body::Metal => vec![
-            v(voice, "", "body_level", "LEVEL"),
-            v(voice, "", "body_tune", "TUNE"),
-            v(voice, "", "body_decay", "DECAY"),
-            v(voice, "", "body_detune", "SPREAD"),
-        ],
-        Body::None => vec![],
-    };
-    let title = match voice.body {
-        Body::Kick => "BODY · SWEEP",
-        Body::BridgedT => "BODY · BRIDGED-T",
-        Body::Metal => "BODY · METAL",
-        Body::None => "BODY",
-    };
-    if body.is_empty() {
-        p.section(PX, top, lw, lh, title, BODY);
-        p.text(
-            PX + lw / 2.0,
-            top + lh / 2.0,
-            9.0,
-            LABEL,
-            "middle",
-            1.5,
-            "NOISE AND PCM ONLY",
-        );
-    } else {
-        layer(p, PX, title, BODY, &body);
-    }
-
-    let mut noise = vec![
-        v(voice, "", "noise_level", "LEVEL"),
-        v(voice, "", "noise_tune", "FREQ"),
-        v(voice, "", "noise_decay", "DECAY"),
-        v(voice, "", "noise_filter", "FILTER"),
-        v(voice, "", "noise_resonance", "RES"),
-        v(voice, "", "snappy", "SNAPPY"),
-    ];
-    if bursts {
-        noise.push(v(voice, "", "noise_bursts", "BURSTS"));
-        noise.push(v(voice, "", "noise_spacing", "SPACING"));
-    }
-    layer(p, PX + lw + 8.0, "NOISE", NOISE, &noise);
-
-    let pcm = [
-        v(voice, "", "pcm_level", "LEVEL"),
-        v(voice, "", "pcm_tune", "TUNE"),
-        v(voice, "", "pcm_decay", "DECAY"),
-        v(voice, "", "pcm_hit", "HIT").wide(58.0),
-        v(voice, "", "velocity_pcm", "VEL > PCM"),
-    ];
-    layer(p, PX + 2.0 * (lw + 8.0), "PCM", PCM, &pcm);
-
-    // The voice's DAC, chain and own controls along the bottom.
-    let by = top + lh + 8.0;
-    let bh = PY + PH - by;
+    // The voice's kit voices its layers and DAC (ADR 0002); what's left
+    // to play is its kit, its length, its chain and the voice's own.
+    // A first cut: 0039 redraws the page.
+    let by = PY;
+    let bh = PH;
     let dw = 236.0;
-    p.section(PX, by, dw, bh, "DAC", DAC);
-    // The voice's: its machine's clock, bits and pitching, and which
-    // layers go through.
-    let mut own = vec![
-        v(voice, "", "dac_clock", "CLOCK").wide(62.0),
-        v(voice, "", "dac_bits", "BITS"),
-        v(voice, "", "pitch", "PITCH"),
-    ];
-    if !body.is_empty() {
-        own.push(v(voice, "", "body_degrade", "BODY"));
-    }
-    own.push(v(voice, "", "noise_degrade", "NOISE"));
-    own.push(v(voice, "", "pcm_degrade", "PCM"));
-    p.grid(&own, PX, by + 26.0, 3, dw / 3.0, ch, k);
-    // The machine's, shared by every voice: on each voice's page, so
-    // each control named for the page.
-    let shared = |key: &str, label: &'static str| Item {
-        name: format!("{}_{key}", voice.key),
-        ..g(key, label)
-    };
-    let my = by + 26.0 + 2.0 * ch + 4.0;
-    let _ = writeln!(
-        p.art(),
-        "  <rect x=\"{}\" y=\"{my}\" width=\"{}\" height=\"{}\" rx=\"4\" fill=\"#202226\" stroke=\"{EDGE}\"/>",
-        PX + 6.0,
-        dw - 12.0,
-        2.0 * ch + 18.0
-    );
-    p.text(PX + 14.0, my + 13.0, 7.5, DAC, "start", 1.5, "EVERY VOICE");
+    p.section(PX, by, dw, bh, "KIT", DAC);
     p.grid(
         &[
-            shared("dac_law", "LAW"),
-            shared("dac_recon", "RECON"),
-            shared("dac_envelope", "ENV"),
-            shared("dac_input", "INPUT"),
+            v(voice, "", "kit", "KIT").wide(62.0),
+            v(voice, "", "decay", "DECAY"),
         ],
-        PX + 6.0,
-        my + 16.0,
+        PX,
+        by + 26.0,
         2,
-        (dw - 12.0) / 2.0,
+        dw / 2.0,
         ch,
         k,
     );
@@ -919,9 +804,11 @@ fn voice_page(p: &mut Plate, n: usize, voice: &Voice) {
         &format!("{}_out", voice.key),
         &voice_meter(voice),
         vx + vw - 24.0,
-        by + 140.0,
+        // Low, clear of the mixer's knobs: a live widget on a hidden
+        // page repaints through to the shown one (silkscreen 0031).
+        PY + PH - 220.0,
         12.0,
-        bh - 162.0,
+        198.0,
         "OUT",
     );
     p.page = None;

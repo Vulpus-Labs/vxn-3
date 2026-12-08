@@ -68,6 +68,9 @@ pub struct Param {
     pub decimals: u8,
     /// Offered to hosts for automation (false: patch state).
     pub automatable: bool,
+    /// Set by the voice's kit (ADR 0002 §3), not a parameter: no host
+    /// sees it, and only [`KITS`] give it values other than its default.
+    pub kit: bool,
 }
 
 impl Param {
@@ -80,6 +83,7 @@ impl Param {
             unit: "",
             decimals: 2,
             automatable: true,
+            kit: false,
         }
     }
     const fn unit(mut self, unit: &'static str, decimals: u8) -> Self {
@@ -89,6 +93,10 @@ impl Param {
     }
     const fn patch_state(mut self) -> Self {
         self.automatable = false;
+        self
+    }
+    const fn kit(mut self) -> Self {
+        self.kit = true;
         self
     }
 }
@@ -138,6 +146,12 @@ const LAW: &[&str] = &["Linear", "µ-law"];
 const ENV_AT: &[&str] = &["Degrade, then envelope", "Envelope, then degrade"];
 /// How Tune pitches a voice against its DAC.
 const PITCH: &[&str] = &["Clock", "Resample"];
+/// The kits (ADR 0002 §1), by year: [`KITS`]' order.
+pub const YEARS: &[&str] = &["1980", "1982", "1984", "1987", "1988"];
+/// The kit a voice and the machine start at: 1984.
+pub const DEFAULT_KIT: usize = 2;
+/// A reconstruction filter's poles.
+const RECON: &[&str] = &["Off", "2-pole", "4-pole", "6-pole"];
 
 /// Every voice's parameters (ADR 0001 §3–§5, §8). Offsets are stable ids
 /// within a voice: leave gaps, never renumber.
@@ -159,60 +173,86 @@ pub const VOICE: &[Param] = &[
         .patch_state(),
     Param::new("send", "Reverb Send", 6, lin(0.0, 1.0, 0.0)),
     // body
-    Param::new("body_level", "Body Level", 10, LEVEL).unit("dB", 1),
+    Param::new("body_level", "Body Level", 10, LEVEL)
+        .unit("dB", 1)
+        .kit(),
     // an offset from the voice's own pitch, which the engine knows
-    Param::new("body_tune", "Body Tune", 11, SEMIS).unit("st", 2),
-    Param::new("body_decay", "Body Decay", 12, DECAY).unit("ms", 0),
-    Param::new("body_bend", "Body Pitch Env", 13, lin(0.0, 48.0, 0.0)).unit("st", 1),
+    Param::new("body_tune", "Body Tune", 11, SEMIS)
+        .unit("st", 2)
+        .kit(),
+    Param::new("body_decay", "Body Decay", 12, DECAY)
+        .unit("ms", 0)
+        .kit(),
+    Param::new("body_bend", "Body Pitch Env", 13, lin(0.0, 48.0, 0.0))
+        .unit("st", 1)
+        .kit(),
     Param::new(
         "body_bend_time",
         "Body Pitch Time",
         14,
         exp(1.0, 30.0, 500.0, 30.0),
     )
-    .unit("ms", 0),
+    .unit("ms", 0)
+    .kit(),
     Param::new(
         "body_wave",
         "Body Wave",
         15,
         steps(&["Sine", "Triangle"], 0),
-    ),
-    Param::new("body_detune", "Body Detune", 16, lin(1.0, 3.0, 1.6)).unit("×", 2),
+    )
+    .kit(),
+    Param::new("body_detune", "Body Detune", 16, lin(1.0, 3.0, 1.6))
+        .unit("×", 2)
+        .kit(),
     // noise
-    Param::new("noise_level", "Noise Level", 20, LEVEL).unit("dB", 1),
+    Param::new("noise_level", "Noise Level", 20, LEVEL)
+        .unit("dB", 1)
+        .kit(),
     Param::new(
         "noise_tune",
         "Noise Tune",
         21,
         exp(200.0, 3000.0, 16000.0, 3000.0),
     )
-    .unit("Hz", 0),
-    Param::new("noise_decay", "Noise Decay", 22, DECAY).unit("ms", 0),
+    .unit("Hz", 0)
+    .kit(),
+    Param::new("noise_decay", "Noise Decay", 22, DECAY)
+        .unit("ms", 0)
+        .kit(),
     Param::new(
         "noise_filter",
         "Noise Filter",
         23,
         steps(&["Band-pass", "High-pass"], 0),
-    ),
-    Param::new("noise_resonance", "Noise Resonance", 24, lin(0.0, 1.0, 0.2)),
-    Param::new("snappy", "Snappy", 25, lin(0.0, 1.0, 0.5)),
+    )
+    .kit(),
+    Param::new("noise_resonance", "Noise Resonance", 24, lin(0.0, 1.0, 0.2)).kit(),
+    Param::new("snappy", "Snappy", 25, lin(0.0, 1.0, 0.5)).kit(),
     Param::new(
         "noise_bursts",
         "Noise Bursts",
         26,
         steps(&["1", "2", "3", "4", "5", "6"], 0),
-    ),
+    )
+    .kit(),
     Param::new(
         "noise_spacing",
         "Burst Spacing",
         27,
         exp(2.0, 10.0, 40.0, 10.0),
     )
-    .unit("ms", 1),
+    .unit("ms", 1)
+    .kit(),
     // pcm
-    Param::new("pcm_level", "PCM Level", 30, LEVEL).unit("dB", 1),
-    Param::new("pcm_tune", "PCM Tune", 31, SEMIS).unit("st", 2),
-    Param::new("pcm_decay", "PCM Decay", 32, DECAY).unit("ms", 0),
+    Param::new("pcm_level", "PCM Level", 30, LEVEL)
+        .unit("dB", 1)
+        .kit(),
+    Param::new("pcm_tune", "PCM Tune", 31, SEMIS)
+        .unit("st", 2)
+        .kit(),
+    Param::new("pcm_decay", "PCM Decay", 32, DECAY)
+        .unit("ms", 0)
+        .kit(),
     Param::new(
         "pcm_hit",
         "PCM Hit",
@@ -223,11 +263,12 @@ pub const VOICE: &[Param] = &[
             ],
             1,
         ),
-    ),
+    )
+    .kit(),
     // degradation, per layer: through the voice's DAC or past it
-    Param::new("body_degrade", "Body DAC", 45, toggle(false)),
-    Param::new("noise_degrade", "Noise DAC", 50, toggle(false)),
-    Param::new("pcm_degrade", "PCM DAC", 55, toggle(true)),
+    Param::new("body_degrade", "Body DAC", 45, toggle(false)).kit(),
+    Param::new("noise_degrade", "Noise DAC", 50, toggle(false)).kit(),
+    Param::new("pcm_degrade", "PCM DAC", 55, toggle(true)).kit(),
     // the chain
     Param::new("drive", "Drive", 60, lin(0.0, 1.0, 0.0)),
     Param::new("tilt", "Tilt", 61, bip(12.0)).unit("dB", 1),
@@ -235,16 +276,37 @@ pub const VOICE: &[Param] = &[
     // performance (ADR 0001 §8): from identical hits to a player's
     Param::new("variation", "Variation", 63, lin(0.0, 100.0, 0.0)).unit("%", 0),
     // how far velocity moves the PCM layer's velocity layer (ADR 0001 §8)
-    Param::new("velocity_pcm", "Velocity to PCM", 64, lin(0.0, 100.0, 0.0)).unit("%", 0),
+    Param::new("velocity_pcm", "Velocity to PCM", 64, lin(0.0, 100.0, 0.0))
+        .unit("%", 0)
+        .kit(),
     // the mixer (ADR 0001 §9): a voice is heard unless muted, or while
     // any voice is soloed, unless soloed itself
     Param::new("mute", "Mute", 65, toggle(false)),
     Param::new("solo", "Solo", 66, toggle(false)),
     // the voice's DAC (ADR 0001 §5, 0033): a machine's clock, its bits,
     // and whether Tune moves the clock or resamples before it
-    Param::new("dac_clock", "Clock", 67, steps(CLOCKS, 0)),
-    Param::new("dac_bits", "Bits", 68, steps(BITS, 1)),
-    Param::new("pitch", "Pitch", 69, steps(PITCH, 0)),
+    Param::new("dac_clock", "Clock", 67, steps(CLOCKS, 0)).kit(),
+    Param::new("dac_bits", "Bits", 68, steps(BITS, 1)).kit(),
+    Param::new("pitch", "Pitch", 69, steps(PITCH, 0)).kit(),
+    // the DAC's design, the voice's machine's (ADR 0002 §2; were the
+    // machine's globals, ADR 0001 §5)
+    Param::new("dac_law", "DAC Law", 70, steps(LAW, 1)).kit(),
+    Param::new("dac_recon", "DAC Reconstruction", 71, steps(RECON, 2)).kit(),
+    Param::new("dac_envelope", "DAC Envelope", 72, steps(ENV_AT, 0)).kit(),
+    Param::new("dac_input", "DAC Input Filter", 73, lin(0.0, 1.0, 0.0)).kit(),
+    // the reconstruction left at the base clock's cutoff, not tracking a
+    // retuned clock: a pitched-down hit's images pass (0034, 0036)
+    Param::new(
+        "dac_recon_fixed",
+        "DAC Fixed Reconstruction",
+        74,
+        toggle(false),
+    )
+    .kit(),
+    // the voice's kit (ADR 0002 §2), and its layers' decays together, in
+    // octaves of time
+    Param::new("kit", "Kit", 75, steps(YEARS, DEFAULT_KIT)),
+    Param::new("decay", "Decay", 76, bip(2.0)).unit("oct", 2),
 ];
 
 /// Divisions for a tempo-synced gate hold.
@@ -277,15 +339,16 @@ pub const GLOBAL: &[Param] = &[
         exp(1.0, 30.0, 500.0, 30.0),
     )
     .unit("ms", 0),
-    Param::new("gate_comp", "Pre-gate Compression", 105, lin(0.0, 1.0, 0.3)),
+    Param::new("gate_comp", "Pre-gate Compression", 105, lin(0.0, 1.0, 0.3)).kit(),
     Param::new(
         "reverb_shape",
         "Reverb Envelope",
         106,
         steps(&["Flat", "Rising"], 0),
-    ),
+    )
+    .kit(),
     Param::new("reverb_density", "Reverb Density", 107, lin(0.0, 1.0, 0.7)),
-    Param::new("accent_hold", "Accent to Hold", 108, lin(0.0, 1.0, 0.3)),
+    Param::new("accent_hold", "Accent to Hold", 108, lin(0.0, 1.0, 0.3)).kit(),
     Param::new(
         "return_hp",
         "Return High-pass",
@@ -299,19 +362,21 @@ pub const GLOBAL: &[Param] = &[
         111,
         exp(1000.0, 6000.0, 20000.0, 9000.0),
     )
-    .unit("Hz", 0),
-    Param::new("return_width", "Return Width", 112, lin(0.0, 2.0, 1.0)),
+    .unit("Hz", 0)
+    .kit(),
+    Param::new("return_width", "Return Width", 112, lin(0.0, 2.0, 1.0)).kit(),
     Param::new("return_level", "Return Level", 113, LEVEL).unit("dB", 1),
-    Param::new("return_degrade", "Return Degrade", 114, toggle(true)),
+    Param::new("return_degrade", "Return Degrade", 114, toggle(true)).kit(),
     Param::new(
         "return_clock",
         "Return Clock",
         115,
         exp(4000.0, 16000.0, 48000.0, 24000.0),
     )
-    .unit("Hz", 0),
-    Param::new("return_law", "Return Law", 117, steps(LAW, 0)),
-    Param::new("return_dac_bits", "Return Bits", 118, steps(BITS, 0)),
+    .unit("Hz", 0)
+    .kit(),
+    Param::new("return_law", "Return Law", 117, steps(LAW, 0)).kit(),
+    Param::new("return_dac_bits", "Return Bits", 118, steps(BITS, 0)).kit(),
     // bus
     Param::new("clip_drive", "Clip Drive", 200, lin(0.0, 24.0, 0.0)).unit("dB", 1),
     Param::new(
@@ -321,31 +386,28 @@ pub const GLOBAL: &[Param] = &[
         lin(-40.0, 0.0, -12.0),
     )
     .unit("dB", 1),
-    Param::new("glue_ratio", "Glue Ratio", 202, exp(1.0, 2.0, 10.0, 2.0)).unit(":1", 1),
-    Param::new("glue_attack", "Glue Attack", 203, exp(0.1, 3.0, 30.0, 10.0)).unit("ms", 1),
+    Param::new("glue_ratio", "Glue Ratio", 202, exp(1.0, 2.0, 10.0, 2.0))
+        .unit(":1", 1)
+        .kit(),
+    Param::new("glue_attack", "Glue Attack", 203, exp(0.1, 3.0, 30.0, 10.0))
+        .unit("ms", 1)
+        .kit(),
     Param::new(
         "glue_release",
         "Glue Release",
         204,
         exp(50.0, 200.0, 1200.0, 200.0),
     )
-    .unit("ms", 0),
+    .unit("ms", 0)
+    .kit(),
     Param::new("glue_makeup", "Glue Makeup", 205, lin(0.0, 18.0, 0.0)).unit("dB", 1),
-    Param::new("bus_mix", "Bus Mix", 206, lin(0.0, 1.0, 1.0)),
+    Param::new("bus_mix", "Bus Mix", 206, lin(0.0, 1.0, 1.0)).kit(),
     // macros
     Param::new("weight", "Snare Weight", 300, bip(1.0)),
     Param::new("crack", "Snare Crack", 301, bip(1.0)),
     Param::new("size", "Snare Size", 302, bip(1.0)),
-    // the voices' DAC design, one for the machine (ADR 0001 §5, 0033)
-    Param::new("dac_law", "DAC Law", 400, steps(LAW, 1)),
-    Param::new(
-        "dac_recon",
-        "DAC Reconstruction",
-        401,
-        steps(&["Off", "2-pole", "4-pole", "6-pole"], 2),
-    ),
-    Param::new("dac_envelope", "DAC Envelope", 402, steps(ENV_AT, 0)),
-    Param::new("dac_input", "DAC Input Filter", 403, lin(0.0, 1.0, 0.0)),
+    // the machine's kit (ADR 0002 §2): the kit-wide controls' values
+    Param::new("kit", "Kit", 500, steps(YEARS, DEFAULT_KIT)),
 ];
 
 /// A voice's body model (ADR 0001 §3).
@@ -577,5 +639,108 @@ pub const VOICES: &[Voice] = &[
             ("noise_decay", 250.0),
             ("pcm_hit", 7.0),
         ],
+    },
+];
+
+/// A kit (ADR 0002 §1): a machine's voicing, labelled by its year. It
+/// sets only controls marked `kit`; the rest are parameters.
+#[derive(Clone, Copy, Debug)]
+pub struct Kit {
+    /// Its label: [`YEARS`] in order.
+    pub year: &'static str,
+    /// Every voice's, over the voices' own defaults.
+    pub all: &'static [(&'static str, f32)],
+    /// A voice's own, by voice key, over `all`.
+    pub voices: &'static [(&'static str, &'static [(&'static str, f32)])],
+    /// The kit-wide globals', set by the machine's Kit.
+    pub globals: &'static [(&'static str, f32)],
+}
+
+/// Every layer through the DAC.
+const ALL_THROUGH: [(&str, f32); 3] = [
+    ("body_degrade", 1.0),
+    ("noise_degrade", 1.0),
+    ("pcm_degrade", 1.0),
+];
+
+/// The kits, a first voicing from the voices' defaults (ADR 0002 §1;
+/// voiced by ear in 0040). Clock positions: 25, 26.04, 28, 35, 40 kHz;
+/// Bits: 12, 8, 4.
+pub const KITS: &[Kit] = &[
+    // Analogue: synthesised layers only, no DAC.
+    Kit {
+        year: "1980",
+        all: &[
+            ("pcm_level", -60.0),
+            ("body_degrade", 0.0),
+            ("noise_degrade", 0.0),
+            ("pcm_degrade", 0.0),
+        ],
+        voices: &[],
+        globals: &[("return_degrade", 0.0)],
+    },
+    // An early ROM machine: 8-bit µ-law at 25 kHz, Tune moving the
+    // clock, a reconstruction filter that stays put.
+    Kit {
+        year: "1982",
+        all: &[
+            ALL_THROUGH[0],
+            ALL_THROUGH[1],
+            ALL_THROUGH[2],
+            ("dac_clock", 0.0),
+            ("dac_bits", 1.0),
+            ("dac_law", 1.0),
+            ("pitch", 0.0),
+            ("dac_recon_fixed", 1.0),
+        ],
+        voices: &[],
+        globals: &[("return_dac_bits", 1.0)],
+    },
+    // A ROM machine at 35 kHz, 8-bit µ-law, and the gated room.
+    Kit {
+        year: "1984",
+        all: &[
+            ALL_THROUGH[0],
+            ALL_THROUGH[1],
+            ALL_THROUGH[2],
+            ("dac_clock", 3.0),
+            ("dac_bits", 1.0),
+            ("dac_law", 1.0),
+            ("pitch", 0.0),
+        ],
+        voices: &[],
+        globals: &[("gate_comp", 0.5)],
+    },
+    // A 12-bit sampler at 26.04 kHz, read as a sampler at Resample.
+    Kit {
+        year: "1987",
+        all: &[
+            ALL_THROUGH[0],
+            ALL_THROUGH[1],
+            ALL_THROUGH[2],
+            ("dac_clock", 1.0),
+            ("dac_bits", 0.0),
+            ("dac_law", 0.0),
+            ("pitch", 1.0),
+            ("dac_recon", 1.0),
+        ],
+        voices: &[],
+        globals: &[],
+    },
+    // A 12-bit sampler at 40 kHz.
+    Kit {
+        year: "1988",
+        all: &[
+            ALL_THROUGH[0],
+            ALL_THROUGH[1],
+            ALL_THROUGH[2],
+            ("dac_clock", 4.0),
+            ("dac_bits", 0.0),
+            ("dac_law", 0.0),
+            ("pitch", 1.0),
+            ("dac_recon", 3.0),
+        ],
+        voices: &[],
+        globals: &[],
     },
 ];

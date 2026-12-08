@@ -12,32 +12,16 @@ Generated from `crates/vxn3-params/src/def.rs` by its tests (`VXN3_BLESS=1 cargo
 | 102 | Gate Sync | Off / On | Off |
 | 103 | Gate Division | 1/32 / 1/16 / 1/8T / 1/8 / 1/4T / 1/4 / 1/2 / 1/1 | 1/8 |
 | 104 | Gate Release | 1 ms .. 500 ms, exp (mid 30 ms) | 30 ms |
-| 105 | Pre-gate Compression | 0 .. 1 | 0.3 |
-| 106 | Reverb Envelope | Flat / Rising | Flat |
 | 107 | Reverb Density | 0 .. 1 | 0.7 |
-| 108 | Accent to Hold | 0 .. 1 | 0.3 |
 | 110 | Return High-pass | 20 Hz .. 2000 Hz, exp (mid 200 Hz) | 100 Hz |
-| 111 | Return Low-pass | 1000 Hz .. 20000 Hz, exp (mid 6000 Hz) | 9000 Hz |
-| 112 | Return Width | 0 .. 2 | 1 |
 | 113 | Return Level | -60 dB .. 6 dB | 0 dB |
-| 114 | Return Degrade | Off / On | On |
-| 115 | Return Clock | 4000 Hz .. 48000 Hz, exp (mid 16000 Hz) | 24000 Hz |
-| 117 | Return Law | Linear / µ-law | Linear |
-| 118 | Return Bits | 12 / 8 / 4 | 12 |
 | 200 | Clip Drive | 0 dB .. 24 dB | 0 dB |
 | 201 | Glue Threshold | -40 dB .. 0 dB | -12 dB |
-| 202 | Glue Ratio | 1:1 .. 10:1, exp (mid 2:1) | 2:1 |
-| 203 | Glue Attack | 0.1 ms .. 30 ms, exp (mid 3 ms) | 10 ms |
-| 204 | Glue Release | 50 ms .. 1200 ms, exp (mid 200 ms) | 200 ms |
 | 205 | Glue Makeup | 0 dB .. 18 dB | 0 dB |
-| 206 | Bus Mix | 0 .. 1 | 1 |
 | 300 | Snare Weight | -1 .. 1, bipolar | 0 |
 | 301 | Snare Crack | -1 .. 1, bipolar | 0 |
 | 302 | Snare Size | -1 .. 1, bipolar | 0 |
-| 400 | DAC Law | Linear / µ-law | µ-law |
-| 401 | DAC Reconstruction | Off / 2-pole / 4-pole / 6-pole | 4-pole |
-| 402 | DAC Envelope | Degrade, then envelope / Envelope, then degrade | Degrade, then envelope |
-| 403 | DAC Input Filter | 0 .. 1 | 0 |
+| 500 | Kit | 1980 / 1982 / 1984 / 1987 / 1988 | 1984 |
 
 ## Every voice's
 
@@ -69,6 +53,34 @@ A voice's parameter's id is the voice's base plus the offset; its name is the vo
 | 4 | Choke Group (patch state) | None / 1 / 2 / 3 | None |
 | 5 | Note (patch state) | 0 .. 127 | 60 |
 | 6 | Reverb Send | 0 .. 1 | 0 |
+| 60 | Drive | 0 .. 1 | 0 |
+| 61 | Tilt | -12 dB .. 12 dB, bipolar | 0 dB |
+| 62 | Transient | -1 .. 1, bipolar | 0 |
+| 63 | Variation | 0 % .. 100 % | 0 % |
+| 65 | Mute | Off / On | Off |
+| 66 | Solo | Off / On | Off |
+| 75 | Kit | 1980 / 1982 / 1984 / 1987 / 1988 | 1984 |
+| 76 | Decay | -2 oct .. 2 oct, bipolar | 0 oct |
+
+## Set by the kits
+
+Not parameters (ADR 0002 §3): a voice's Kit sets its own, the machine's Kit the globals. Their ids are reserved, never reissued.
+
+| id or offset | name | range | default |
+|---:|---|---|---|
+| 105 | Pre-gate Compression | 0 .. 1 | 0.3 |
+| 106 | Reverb Envelope | Flat / Rising | Flat |
+| 108 | Accent to Hold | 0 .. 1 | 0.3 |
+| 111 | Return Low-pass | 1000 Hz .. 20000 Hz, exp (mid 6000 Hz) | 9000 Hz |
+| 112 | Return Width | 0 .. 2 | 1 |
+| 114 | Return Degrade | Off / On | On |
+| 115 | Return Clock | 4000 Hz .. 48000 Hz, exp (mid 16000 Hz) | 24000 Hz |
+| 117 | Return Law | Linear / µ-law | Linear |
+| 118 | Return Bits | 12 / 8 / 4 | 12 |
+| 202 | Glue Ratio | 1:1 .. 10:1, exp (mid 2:1) | 2:1 |
+| 203 | Glue Attack | 0.1 ms .. 30 ms, exp (mid 3 ms) | 10 ms |
+| 204 | Glue Release | 50 ms .. 1200 ms, exp (mid 200 ms) | 200 ms |
+| 206 | Bus Mix | 0 .. 1 | 1 |
 | 10 | Body Level | -60 dB .. 6 dB | 0 dB |
 | 11 | Body Tune | -24 st .. 24 st, bipolar | 0 st |
 | 12 | Body Decay | 5 ms .. 5000 ms, exp (mid 250 ms) | 250 ms |
@@ -91,16 +103,25 @@ A voice's parameter's id is the voice's base plus the offset; its name is the vo
 | 45 | Body DAC | Off / On | Off |
 | 50 | Noise DAC | Off / On | Off |
 | 55 | PCM DAC | Off / On | On |
-| 60 | Drive | 0 .. 1 | 0 |
-| 61 | Tilt | -12 dB .. 12 dB, bipolar | 0 dB |
-| 62 | Transient | -1 .. 1, bipolar | 0 |
-| 63 | Variation | 0 % .. 100 % | 0 % |
 | 64 | Velocity to PCM | 0 % .. 100 % | 0 % |
-| 65 | Mute | Off / On | Off |
-| 66 | Solo | Off / On | Off |
 | 67 | Clock | 25 kHz / 26.04 kHz / 28 kHz / 35 kHz / 40 kHz | 25 kHz |
 | 68 | Bits | 12 / 8 / 4 | 8 |
 | 69 | Pitch | Clock / Resample | Clock |
+| 70 | DAC Law | Linear / µ-law | µ-law |
+| 71 | DAC Reconstruction | Off / 2-pole / 4-pole / 6-pole | 4-pole |
+| 72 | DAC Envelope | Degrade, then envelope / Envelope, then degrade | Degrade, then envelope |
+| 73 | DAC Input Filter | 0 .. 1 | 0 |
+| 74 | DAC Fixed Reconstruction | Off / On | Off |
+
+## The kits
+
+What each sets, over the voices' own defaults below.
+
+- **1980**: PCM Level -60 dB, Body DAC Off, Noise DAC Off, PCM DAC Off, Return Degrade Off.
+- **1982**: Body DAC On, Noise DAC On, PCM DAC On, Clock 25 kHz, Bits 8, DAC Law µ-law, Pitch Clock, DAC Fixed Reconstruction On, Return Bits 8.
+- **1984**: Body DAC On, Noise DAC On, PCM DAC On, Clock 35 kHz, Bits 8, DAC Law µ-law, Pitch Clock, Pre-gate Compression 0.5.
+- **1987**: Body DAC On, Noise DAC On, PCM DAC On, Clock 26.04 kHz, Bits 12, DAC Law Linear, Pitch Resample, DAC Reconstruction 2-pole.
+- **1988**: Body DAC On, Noise DAC On, PCM DAC On, Clock 40 kHz, Bits 12, DAC Law Linear, Pitch Resample, DAC Reconstruction 6-pole.
 
 ## Voices' own defaults
 

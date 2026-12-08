@@ -36,7 +36,7 @@ pub struct Return {
 impl Return {
     /// At rest, its settings from `values`.
     pub fn new(values: &[f32], sample_rate: f32) -> Self {
-        let get = |g: Global| values[Param::Global(g).index().0 as usize];
+        let get = |g: Global| values[Param::Global(g).slot()];
         let clock = get(Global::ReturnClock);
         let mut r = Self {
             sample_rate,
@@ -68,7 +68,7 @@ impl Return {
 
     /// A global changed; those not the return's are ignored.
     pub fn set(&mut self, global: Global, value: f32, values: &[f32]) {
-        let get = |g: Global| values[Param::Global(g).index().0 as usize];
+        let get = |g: Global| values[Param::Global(g).slot()];
         let sr = self.sample_rate;
         match global {
             Global::ReturnHp => {
@@ -152,7 +152,7 @@ mod tests {
     fn ret(globals: &[(Global, f32)]) -> (Return, StepTable) {
         let mut values = DEFAULTS;
         for &(g, x) in globals {
-            values[Param::Global(g).index().0 as usize] = x;
+            values[Param::Global(g).slot()] = x;
         }
         (Return::new(&values, SR), StepTable::for_rate(SR))
     }

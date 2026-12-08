@@ -20,15 +20,15 @@ const SR: f32 = 48_000.0;
 /// alone, undegraded and dry, at `settings`.
 fn noise_only(settings: &[(VoiceParam, f32)]) -> Drums {
     let mut e = Drums::loaded(SR);
-    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
-    let p = |v| Param::Voice(Voice::Snare, v).index();
-    e.set_param(p(VoiceParam::BodyLevel), -60.0);
-    e.set_param(p(VoiceParam::PcmLevel), -60.0);
-    e.set_param(p(VoiceParam::NoiseLevel), 0.0);
-    e.set_param(p(VoiceParam::NoiseDegrade), 0.0);
-    e.set_param(p(VoiceParam::Send), 0.0);
+    e.set(Param::Global(Global::BusMix), 0.0);
+    let p = |v| Param::Voice(Voice::Snare, v);
+    e.set(p(VoiceParam::BodyLevel), -60.0);
+    e.set(p(VoiceParam::PcmLevel), -60.0);
+    e.set(p(VoiceParam::NoiseLevel), 0.0);
+    e.set(p(VoiceParam::NoiseDegrade), 0.0);
+    e.set(p(VoiceParam::Send), 0.0);
     for &(v, x) in settings {
-        e.set_param(p(v), x);
+        e.set(p(v), x);
     }
     e
 }
@@ -190,11 +190,11 @@ fn a_layer_off_at_the_strike_is_silent_for_the_hit() {
 fn the_clap_and_tambourine_burst_at_their_spacing_then_tail() {
     for (voice, key) in [(Voice::Clap, 39), (Voice::Tambourine, 54)] {
         let mut e = Drums::loaded(SR);
-        e.set_param(Param::Global(Global::BusMix).index(), 0.0);
-        let p = |v| Param::Voice(voice, v).index();
-        e.set_param(p(VoiceParam::PcmLevel), -60.0);
-        e.set_param(p(VoiceParam::NoiseDegrade), 0.0);
-        e.set_param(p(VoiceParam::Send), 0.0);
+        e.set(Param::Global(Global::BusMix), 0.0);
+        let p = |v| Param::Voice(voice, v);
+        e.set(p(VoiceParam::PcmLevel), -60.0);
+        e.set(p(VoiceParam::NoiseDegrade), 0.0);
+        e.set(p(VoiceParam::Send), 0.0);
         let bursts = e.value(Param::Voice(voice, VoiceParam::NoiseBursts)) as usize + 1;
         let ms = e.value(Param::Voice(voice, VoiceParam::NoiseSpacing));
         let decay = e.value(Param::Voice(voice, VoiceParam::NoiseDecay));

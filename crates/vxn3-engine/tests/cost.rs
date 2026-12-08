@@ -80,15 +80,15 @@ fn measure(changes: &[(VoiceParam, f32)], mode: f32) -> f64 {
         (Global::ReverbMode, mode),
         (Global::BusMix, BUS_MIX.with(std::cell::Cell::get)),
         (Global::ClipDrive, 12.0),
-        (Global::DacRecon, 3.0),
     ] {
-        e.set_param(Param::Global(g).index(), x);
+        e.set(Param::Global(g), x);
     }
     for v in Voice::ALL {
-        let p = |q| Param::Voice(v, q).index();
+        let p = |q| Param::Voice(v, q);
         // The worst case: every layer on and degraded, the chain busy.
         for (q, x) in [
             (VoiceParam::BodyDegrade, 1.0),
+            (VoiceParam::DacRecon, 3.0),
             (VoiceParam::NoiseDegrade, 1.0),
             (VoiceParam::PcmDegrade, 1.0),
             (VoiceParam::NoiseLevel, -12.0),
@@ -102,10 +102,10 @@ fn measure(changes: &[(VoiceParam, f32)], mode: f32) -> f64 {
             (VoiceParam::Variation, 50.0),
             (VoiceParam::Send, 0.3),
         ] {
-            e.set_param(p(q), x);
+            e.set(p(q), x);
         }
         for &(q, x) in changes {
-            e.set_param(p(q), x);
+            e.set(p(q), x);
         }
     }
     let notes: Vec<u8> = Voice::ALL

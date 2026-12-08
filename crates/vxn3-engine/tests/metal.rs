@@ -16,11 +16,11 @@ use vxn3_params::{Global, Param, Voice, VoiceParam};
 /// body alone, dry.
 fn body_only() -> Drums {
     let mut e = Drums::loaded(SR);
-    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
+    e.set(Param::Global(Global::BusMix), 0.0);
     for v in Voice::ALL {
-        e.set_param(Param::Voice(v, VoiceParam::NoiseLevel).index(), -60.0);
-        e.set_param(Param::Voice(v, VoiceParam::PcmLevel).index(), -60.0);
-        e.set_param(Param::Voice(v, VoiceParam::Send).index(), 0.0);
+        e.set(Param::Voice(v, VoiceParam::NoiseLevel), -60.0);
+        e.set(Param::Voice(v, VoiceParam::PcmLevel), -60.0);
+        e.set(Param::Voice(v, VoiceParam::Send), 0.0);
     }
     e
 }
@@ -80,7 +80,7 @@ fn each_sounds_in_its_band_and_decays_as_set() {
     for (voice, key, band) in VOICES {
         let mut e = body_only();
         // Body alone, at 0 dB, a decay long enough to measure.
-        let set = |e: &mut Drums, p, v| e.set_param(Param::Voice(voice, p).index(), v);
+        let set = |e: &mut Drums, p, v| e.set(Param::Voice(voice, p), v);
         set(&mut e, VoiceParam::BodyLevel, 0.0);
         let decay = 400.0;
         set(&mut e, VoiceParam::BodyDecay, decay);
@@ -116,7 +116,7 @@ fn tune_moves_the_squares() {
     // and nothing left at 800.
     let play_at = |tune: f32| {
         let mut e = body_only();
-        let set = |e: &mut Drums, p, v| e.set_param(Param::Voice(Voice::Cowbell, p).index(), v);
+        let set = |e: &mut Drums, p, v| e.set(Param::Voice(Voice::Cowbell, p), v);
         set(&mut e, VoiceParam::BodyDecay, 5_000.0);
         set(&mut e, VoiceParam::Tune, tune);
         play(&mut e, 56, 48_000)[4_800..4_800 + 38_400].to_vec()

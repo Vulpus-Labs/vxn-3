@@ -1,0 +1,140 @@
+//! Kits (ADR 0002 §1–2, ticket 0036): a voice's Kit plays its kit's
+//! values through the voice's kit controls and leaves the other voices
+//! alone; the machine's Kit sets the kit-wide ones; a change mid-note
+//! doesn't click; Decay scales the layers' decays together.
+
+#![allow(clippy::cast_precision_loss)]
+
+use silkscreen_bridge::Engine;
+use vxn3_engine::Drums;
+use vxn3_params::{DEFAULTS, Global, KIT_VALUES, Param, Voice, VoiceParam};
+
+const SR: f32 = 48_000.0;
+const KIT_1980: f32 = 0.0;
+const KIT_1987: f32 = 3.0;
+
+#[test]
+fn a_voices_kit_sets_its_own_kit_controls_and_no_one_elses() {
+    let mut e = Drums::loaded(SR);
+    e.set(Param::Voice(Voice::Snare, VoiceParam::Kit), KIT_1987);
+    for v in Voice::ALL {
+        for q in VoiceParam::ALL.into_iter().filter(|q| q.is_kit()) {
+            let p = Param::Voice(v, q);
+            let want = if v == Voice::Snare {
+                KIT_VALUES[3][p.slot()]
+            } else {
+                DEFAULTS[p.slot()]
+            };
+            assert_eq!(e.value(p).to_bits(), want.to_bits(), "{p:?}");
+        }
+    }
+    // The machine's Kit sets the kit-wide controls, no voice's.
+    e.set(Param::Global(Global::Kit), KIT_1980);
+    for g in Global::ALL.into_iter().filter(|g| g.is_kit()) {
+        let p = Param::Global(g);
+        assert_eq!(
+            e.value(p).to_bits(),
+            KIT_VALUES[0][p.slot()].to_bits(),
+            "{p:?}"
+        );
+    }
+    let clock = Param::Voice(Voice::Snare, VoiceParam::DacClock);
+    assert_eq!(
+        e.value(clock).to_bits(),
+        KIT_VALUES[3][clock.slot()].to_bits()
+    );
+}
+
+#[test]
+fn every_kit_sounds_and_each_differs_from_the_next() {
+    let render = |kit: f32| {
+        let mut e = Drums::loaded(SR);
+        e.set(Param::Global(Global::BusMix), 0.0);
+        e.set(Param::Voice(Voice::Snare, VoiceParam::Kit), kit);
+        e.hit(Voice::Snare, 1.0);
+        let (mut l, mut r) = (vec![0.0f32; 12_000], vec![0.0f32; 12_000]);
+        for (a, b) in l.chunks_mut(64).zip(r.chunks_mut(64)) {
+            e.process(&mut [a, b]);
+        }
+        l
+    };
+    let kits: Vec<Vec<f32>> = (0..KIT_VALUES.len()).map(|k| render(k as f32)).collect();
+    for (k, x) in kits.iter().enumerate() {
+        let energy: f32 = x.iter().map(|v| v * v).sum();
+        assert!(energy > 1.0, "kit {k}: {energy}");
+    }
+    for (k, pair) in kits.windows(2).enumerate() {
+        assert!(
+            pair[0]
+                .iter()
+                .zip(&pair[1])
+                .any(|(a, b)| a.to_bits() != b.to_bits()),
+            "kits {k} and {} sound the same",
+            k + 1
+        );
+    }
+}
+
+/// The largest sample-to-sample step in `x[from..to]`.
+fn largest_step(x: &[f32], from: usize, to: usize) -> f32 {
+    x[from..to]
+        .windows(2)
+        .map(|w| (w[1] - w[0]).abs())
+        .fold(0.0, f32::max)
+}
+
+#[test]
+fn a_kit_change_mid_note_does_not_click() {
+    // A long open hat, its kit moved from 1984 to 1980 (out of the DAC,
+    // the PCM off) and to 1987 at 100 ms: the steps around the change no
+    // larger than the note's own.
+    let render = |to: Option<f32>| {
+        let mut e = Drums::loaded(SR);
+        e.set(Param::Global(Global::BusMix), 0.0);
+        e.hit(Voice::OpenHat, 1.0);
+        let (mut l, mut r) = (vec![0.0f32; 9_600], vec![0.0f32; 9_600]);
+        for (k, (a, b)) in l.chunks_mut(64).zip(r.chunks_mut(64)).enumerate() {
+            if k == 75
+                && let Some(kit) = to
+            {
+                e.set(Param::Voice(Voice::OpenHat, VoiceParam::Kit), kit);
+            }
+            e.process(&mut [a, b]);
+        }
+        l
+    };
+    let steady = largest_step(&render(None), 4_000, 6_000);
+    for kit in [KIT_1980, KIT_1987] {
+        let moved = largest_step(&render(Some(kit)), 4_000, 6_000);
+        println!("to kit {kit}: largest step {moved:.4}, steady {steady:.4}");
+        assert!(moved < 1.5 * steady, "{moved} against {steady}");
+    }
+}
+
+#[test]
+fn decay_scales_every_layers_decay_together() {
+    // The kick's tail, Decay +1 (an octave of time): it falls 40 dB in
+    // about twice the time.
+    let fall = |decay: f32| {
+        let mut e = Drums::loaded(SR);
+        e.set(Param::Global(Global::BusMix), 0.0);
+        e.set(Param::Voice(Voice::Kick, VoiceParam::Decay), decay);
+        e.hit(Voice::Kick, 1.0);
+        let n = 96_000;
+        let (mut l, mut r) = (vec![0.0f32; n], vec![0.0f32; n]);
+        for (a, b) in l.chunks_mut(64).zip(r.chunks_mut(64)) {
+            e.process(&mut [a, b]);
+        }
+        // 10 ms envelope peaks.
+        let env: Vec<f32> = l
+            .chunks(480)
+            .map(|c| c.iter().fold(0.0f32, |m, v| m.max(v.abs())))
+            .collect();
+        let peak = env.iter().copied().fold(0.0, f32::max);
+        env.iter().rposition(|&v| v > peak * 0.01).unwrap_or(0) as f32 * 10.0
+    };
+    let (as_set, longer) = (fall(0.0), fall(1.0));
+    println!("40 dB down: {as_set} ms at Decay 0, {longer} ms at +1");
+    let ratio = longer / as_set;
+    assert!((1.6..2.4).contains(&ratio), "{ratio}");
+}
