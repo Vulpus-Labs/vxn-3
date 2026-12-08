@@ -60,10 +60,10 @@ KNOB_RING = 4.5
 PAD_RING = 3.0
 
 # The faceplate's palette (layout.rs).
-WELL = "#17181b"
-EDGE = "#3b3e45"
-PANEL = "#26282d"
-MIXER = "#1c1d21"
+WELL = "#08090a"
+EDGE = "#25272c"
+PANEL = "#111215"
+MIXER = "#0c0d0f"
 
 # The lamps (src/pad.rs).
 SELECTED = (226, 58, 46)
@@ -209,8 +209,15 @@ def pad_material(name, color, strength):
     return m
 
 
+def matte(m):
+    """Paint, not gloss: the plate and its printing (0049). Dark paint
+    at the default specular level mirrors the lights grey."""
+    m.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.1
+    return m
+
+
 def ink(color):
-    return principled(f"ink {color}", color, rough=0.6)
+    return matte(principled(f"ink {color}", color, rough=0.6))
 
 
 def glow(color, strength):
@@ -473,7 +480,7 @@ KEYS = []  # each key's SVG rect and its top, for legends printed on it
 def plate_body(e):
     x, y, w, h = mm_rect(num(e, "x"), num(e, "y"), num(e, "width"), num(e, "height"))
     r = num(e, "rx") * K
-    prism(geo(principled("plate", "#2b2d32", rough=0.45, metal=0.0, bump=0.04), bevel=0.5),
+    prism(geo(matte(principled("plate", "#131417", rough=0.45, metal=0.0, bump=0.04)), bevel=0.5),
           rrect(x, y, w, h, r * 2), -1.6, 0.0)
     prism(geo(principled("chassis", "#0d0e10", rough=0.35, coat=0.3), bevel=1.5),
           rrect(x - 2.5, y - 2.5, w + 5, h + 5, r * 2 + 2.5), -34.0, -1.6)
@@ -694,12 +701,61 @@ def control_key(e, o, lit=None):
     key(name, sx, sy, sw, sh, lit=lit, height=1.8 if kind == "action" else 2.2, layer=layer)
 
 
+def paddle(name, sx, sy, sw, sh, up, layer="paddle"):
+    """A paddle switch (0049): a raised black bezel with a slot, on the
+    plate, and a black plastic paddle tilted on its pivot, up or down."""
+    x, y, w, h = mm_rect(sx, sy, sw, sh)
+    FOOT.append((name, x, y, x + w, y + h, None))
+    cx, cy = x + w / 2, y + h / 2
+    # A dark grey bezel, so the black paddle reads against it.
+    bezel = matte(principled("paddle bezel", "#2a2b30", rough=0.55))
+    prism(geo(bezel, bevel=0.3), rrect(x + 0.3, y + 0.3, w - 0.6, h - 0.6, 0.8), 0.0, 0.9)
+    flat(geo(principled("slot", "#030303", rough=0.9), recalc=False),
+         rrect(cx - w * 0.22, cy - h * 0.3, w * 0.44, h * 0.6, 0.4), 0.92)
+    # The paddle: a slab from the pivot, tilted 28 degrees towards its
+    # end, its tip rounded.
+    # Black plastic: a sheen, not a mirror. Tilted at the front key,
+    # its face would throw that light straight up into the camera.
+    plastic = principled("paddle", "#050506", rough=0.5)
+    plastic.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.08
+    pw, length, thick = w * 0.52, h * 0.55, 1.3
+    tilt = math.radians(28.0) * (1 if up else -1)
+    pivot_z = 0.9
+
+    def place(px, along, z):
+        # `along` from the pivot towards the tip, `z` above the slab's
+        # mid-plane, turned by the tilt about the x axis.
+        return (cx + px, cy + along * math.sin(math.pi / 2 - abs(tilt)) * (1 if up else -1)
+                + 0.0, pivot_z + along * math.cos(math.pi / 2 - abs(tilt)) + z)
+
+    outline = rrect(-pw / 2, 0.0, pw, length, min(pw / 2 - 0.05, 0.9), seg=6)
+    n = len(outline)
+    verts = [place(px, al, thick / 2) for px, al in outline] + \
+            [place(px, al, -thick / 2) for px, al in outline]
+    faces = [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))]
+    for i in range(n):
+        j = (i + 1) % n
+        faces.append((n + i, n + j, j, i))
+    geo(plastic, bevel=0.25, layer=layer).add(verts, faces)
+    # The collar it turns in.
+    lathe(geo(principled("collar", "#2a2a2e", rough=0.35, metal=0.6), layer=layer), cx, cy,
+          [(0.0, 1.5), (w * 0.2, 1.5), (w * 0.24, 1.2), (w * 0.24, 0.9), (0.0, 0.9)], n=32)
+
+
+def control_paddle(e, o, up=False):
+    _, _, name = e.get("id", "").partition(".")
+    paddle(name, num(e, "x"), num(e, "y"), num(e, "width"), num(e, "height"), up,
+           layer="paddle" if o.bake else "plate")
+
+
 def controls(plate, o):
     # Keys first, so legends on them sit on their tops.
     for e in plate.controls:
         cid = e.get("id", "")
         kind, _, name = cid.partition(".")
         if kind not in ("button", "action", "toggle") and not (kind == "tab" and name.startswith("fx.")):
+            continue
+        if e.get("data-skin") == "paddle":
             continue
         lit = None
         if kind == "tab":
@@ -713,6 +769,9 @@ def controls(plate, o):
         kind, _, name = cid.partition(".")
         if kind == "knob":
             knob(name, num(e, "cx"), num(e, "cy"), num(e, "r"), o)
+            continue
+        if e.get("data-skin") == "paddle":
+            control_paddle(e, o, up=False)
             continue
         sx, sy, sw, sh = num(e, "x"), num(e, "y"), num(e, "width"), num(e, "height")
         if kind == "tab" and name.startswith("voice."):
@@ -1043,7 +1102,7 @@ def bake_job(o, out, job):
     if href.endswith("plate.png"):
         report_overlaps()
     hide(layers.get("knob", []) + layers.get("key", []), camera=True)
-    hide(layers.get("pointer", []) + layers.get("cap", []))
+    hide(layers.get("pointer", []) + layers.get("cap", []) + layers.get("paddle", []))
     render_rect(os.path.join(out, os.path.basename(href)), r)
 
 
@@ -1074,6 +1133,20 @@ def bake_skin(o, out, skin, e):
         layers = build_groups()
         hide(layers.get("plate", []) + layers.get("pointer", []))
         render_rect(frame(1), box, transparent=True)
+    elif skin == "paddle":
+        # Down then up, a frame per position, over a shadow catcher;
+        # the bezel is the plate's.
+        box = (num(e, "x"), num(e, "y"), num(e, "width"), num(e, "height"))
+        for i, up in enumerate((False, True)):
+            fresh()
+            control_paddle(e, o, up)
+            layers = build_groups()
+            hide(layers.get("plate", []))
+            x, y, w, h = box
+            X, Y = mm(x + w / 2, y + h / 2)
+            bpy.ops.mesh.primitive_plane_add(size=0.05, location=(X * 0.001, Y * 0.001, 0.0009))
+            bpy.context.object.is_shadow_catcher = True
+            render_rect(frame(i), box, transparent=True)
     elif kind in ("button", "toggle", "tab"):
         box = (num(e, "x"), num(e, "y"), num(e, "width"), num(e, "height"))
         for i, lit in enumerate((None, KEY_LIT.get(skin, RING))):

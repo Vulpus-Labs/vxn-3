@@ -23,3 +23,4 @@ Decisions: ADR 0001 §9.
 | 0046 | The header in one row, the machine in the bus, and MODERN |
 | 0047 | The faceplate in Blender, and room in the strips |
 | 0048 | The rendered faceplate in the editor |
+| 0049 | A dark matte plate, and the reverb mode a paddle switch |

@@ -37,9 +37,11 @@ const RW: f32 = 288.0;
 const FONT: &str = "font-family=\"'Jost*'\" font-weight=\"500\"";
 const INK: &str = "#e9e6df";
 const LABEL: &str = "#a9a69e";
-const PANEL: &str = "#26282d";
-const EDGE: &str = "#3b3e45";
-const WELL: &str = "#17181b";
+const PANEL: &str = "#111215";
+const EDGE: &str = "#25272c";
+const WELL: &str = "#08090a";
+/// The mixer's panel.
+const MIXER: &str = "#0c0d0f";
 
 const BODY: &str = "#e0a24a";
 const NOISE: &str = "#7fb7c9";
@@ -281,6 +283,10 @@ impl Plate {
                     unreachable!()
                 };
                 let legends: Vec<String> = labels.iter().map(|l| abbrev(l)).collect();
+                if let [low, high] = &legends[..] {
+                    self.paddle(it, cx, y, low, high);
+                    return;
+                }
                 let longest = legends.iter().map(|l| l.chars().count()).max().unwrap_or(1);
                 let step = (4.6 * longest as f32 + 4.0).max(11.0);
                 let w = step * labels.len() as f32;
@@ -310,6 +316,25 @@ impl Plate {
                 self.text(cx, ty + h + 15.0, 8.0, LABEL, "middle", 1.0, label);
             }
         }
+    }
+
+    /// A two-position switch (0049): a black paddle thrown up and down,
+    /// a toggle skinned a frame per position (down, then up) and bound
+    /// with `ParamSelector`, which picks a position by height. The
+    /// upper position's legend over it, the lower's under it.
+    fn paddle(&mut self, it: &Item, cx: f32, y: f32, low: &str, high: &str) {
+        let (w, h) = (14.0, 20.0);
+        let (x, ty) = (cx - w / 2.0, y + 12.0);
+        self.well(x, ty, w, h);
+        self.text(cx, ty - 4.0, 6.5, LABEL, "middle", 0.0, high);
+        self.text(cx, ty + h + 9.0, 6.5, LABEL, "middle", 0.0, low);
+        let skin = self.skin("paddle", 2);
+        self.marker(&format!(
+            "<rect id=\"toggle.{}\" x=\"{x}\" y=\"{ty}\" width=\"{w}\" height=\"{h}\" data-skin=\"{skin}\" fill=\"#ff00ff\"/>",
+            it.name
+        ));
+        self.bind(&it.name, it.binding("ParamSelector"));
+        self.text(cx, y + 53.0, 8.0, LABEL, "middle", 1.0, it.label);
     }
 
     /// A meter: its well, its marker, and its label under it.
@@ -535,7 +560,7 @@ fn short(voice: &Voice) -> (&'static str, &'static str) {
 fn header(p: &mut Plate) {
     let _ = writeln!(
         p.art(),
-        "  <defs>\n    <linearGradient id=\"plate\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#34363c\"/>\n      <stop offset=\"1\" stop-color=\"#1f2024\"/>\n    </linearGradient>\n  </defs>\n  <rect width=\"{W}\" height=\"{H}\" fill=\"#111214\"/>\n  <rect x=\"4\" y=\"4\" width=\"{}\" height=\"{}\" rx=\"7\" fill=\"url(#plate)\" stroke=\"#4a4c53\"/>",
+        "  <defs>\n    <linearGradient id=\"plate\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      <stop offset=\"0\" stop-color=\"#1a1b1f\"/>\n      <stop offset=\"1\" stop-color=\"#0e0f11\"/>\n    </linearGradient>\n  </defs>\n  <rect width=\"{W}\" height=\"{H}\" fill=\"#111214\"/>\n  <rect x=\"4\" y=\"4\" width=\"{}\" height=\"{}\" rx=\"7\" fill=\"url(#plate)\" stroke=\"#4a4c53\"/>",
         W - 8.0,
         H - 8.0
     );
@@ -779,7 +804,7 @@ const VPH: f32 = 236.0;
 fn mixer(p: &mut Plate) {
     let _ = writeln!(
         p.art(),
-        "  <rect x=\"{PX}\" y=\"{PY}\" width=\"{PW}\" height=\"{PH}\" rx=\"5\" fill=\"#1c1d21\" stroke=\"{EDGE}\"/>"
+        "  <rect x=\"{PX}\" y=\"{PY}\" width=\"{PW}\" height=\"{PH}\" rx=\"5\" fill=\"{MIXER}\" stroke=\"{EDGE}\"/>"
     );
     for (i, voice) in def::VOICES.iter().enumerate() {
         let x = PX + SW * i as f32;

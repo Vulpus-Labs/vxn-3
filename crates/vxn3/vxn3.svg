@@ -3,737 +3,737 @@
        vxn3-params' declaration: edit the layout, then VXN3_BLESS=1 cargo test -p vxn3. -->
   <defs>
     <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#34363c"/>
-      <stop offset="1" stop-color="#1f2024"/>
+      <stop offset="0" stop-color="#1a1b1f"/>
+      <stop offset="1" stop-color="#0e0f11"/>
     </linearGradient>
   </defs>
   <rect width="1120" height="640" fill="#111214"/>
   <rect x="4" y="4" width="1112" height="632" rx="7" fill="url(#plate)" stroke="#4a4c53"/>
   <text x="24" y="35" font-size="24" fill="#e9e6df" text-anchor="start" letter-spacing="6" font-family="'Jost*'" font-weight="500">VXN-3</text>
   <text x="140" y="35" font-size="8" fill="#a9a69e" text-anchor="start" letter-spacing="2.5" font-family="'Jost*'" font-weight="500">DRUM MACHINE</text>
-  <rect x="378" y="14" width="204" height="22" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="590" y="16" width="56" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="378" y="14" width="204" height="22" rx="3" fill="#08090a" stroke="#25272c"/>
+  <rect x="590" y="16" width="56" height="18" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="618" y="28" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SAVE</text>
-  <rect x="650" y="16" width="56" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="650" y="16" width="56" height="18" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="678" y="28" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SAVE AS</text>
-  <rect x="710" y="16" width="56" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="710" y="16" width="56" height="18" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="738" y="28" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">INIT</text>
-  <rect x="816" y="292" width="288" height="178" rx="5" fill="#26282d" stroke="#3b3e45"/>
-  <rect x="824" y="300" width="20" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="816" y="292" width="288" height="178" rx="5" fill="#111215" stroke="#25272c"/>
+  <rect x="824" y="300" width="20" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="850" y="313" font-size="10" fill="#8fa3d9" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">GATED REVERB</text>
-  <rect x="970" y="300" width="20" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="970" y="300" width="20" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="313" font-size="10" fill="#d9c88f" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">TAPE ECHO</text>
-  <rect x="816" y="478" width="288" height="146" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="816" y="478" width="288" height="146" rx="5" fill="#111215" stroke="#25272c"/>
   <rect x="826" y="497" width="18" height="2" fill="#d98f6a"/>
   <text x="850" y="499" font-size="10" fill="#d98f6a" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">BUS</text>
-  <circle cx="841" cy="524" r="18" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="841" cy="524" r="18" fill="#08090a" stroke="#25272c"/>
   <text x="841" y="553" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CLIP</text>
-  <circle cx="891" cy="524" r="18" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="891" cy="524" r="18" fill="#08090a" stroke="#25272c"/>
   <text x="891" y="553" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">THRESH</text>
-  <circle cx="941" cy="524" r="18" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="941" cy="524" r="18" fill="#08090a" stroke="#25272c"/>
   <text x="941" y="553" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">MAKEUP</text>
-  <rect x="822" y="573" width="60" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="822" y="573" width="60" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="606" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <rect x="901" y="574" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="901" y="574" width="38" height="18" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="920" y="603" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">MODERN</text>
-  <circle cx="981" cy="580" r="18" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="981" cy="580" r="18" fill="#08090a" stroke="#25272c"/>
   <text x="981" y="609" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">MASTER</text>
-  <rect x="1022" y="510" width="16" height="92" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="1022" y="510" width="16" height="92" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="1030" y="613" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">IN</text>
-  <rect x="1048" y="510" width="16" height="92" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="1048" y="510" width="16" height="92" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="1056" y="613" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">GR</text>
-  <rect x="1074" y="510" width="16" height="92" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="1074" y="510" width="16" height="92" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="1082" y="613" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">OUT</text>
-  <rect x="16" y="48" width="784" height="576" rx="5" fill="#1c1d21" stroke="#3b3e45"/>
+  <rect x="16" y="48" width="784" height="576" rx="5" fill="#0c0d0f" stroke="#25272c"/>
   <text x="44" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KICK</text>
-  <rect x="20" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="44" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="20" y="70" width="48" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
+  <circle cx="44" cy="113" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="44" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="44" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="44" cy="171" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="44" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="44" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="44" cy="229" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="44" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="44" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="44" cy="287" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="44" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="44" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="44" cy="345" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="44" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="44" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="44" cy="403" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="44" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="21" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="21" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="32" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="45" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="45" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="56" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="24" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="50" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="24" y="496" width="24" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
+  <rect x="50" y="496" width="14" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="44" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
-  <rect x="72" y="56" width="1" height="560" fill="#3b3e45"/>
+  <rect x="72" y="56" width="1" height="560" fill="#25272c"/>
   <text x="100" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SNARE</text>
-  <rect x="76" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="100" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="76" y="70" width="48" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
+  <circle cx="100" cy="113" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="100" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="100" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="100" cy="171" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="100" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="100" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="100" cy="229" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="100" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="100" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="100" cy="287" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="100" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="100" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="100" cy="345" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="100" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="100" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="100" cy="403" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="100" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="77" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="77" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="88" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="101" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="101" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="112" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="80" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="106" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="80" y="496" width="24" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
+  <rect x="106" y="496" width="14" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="100" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
-  <rect x="128" y="56" width="1" height="560" fill="#3b3e45"/>
+  <rect x="128" y="56" width="1" height="560" fill="#25272c"/>
   <text x="156" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">RIM</text>
-  <rect x="132" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="156" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="132" y="70" width="48" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
+  <circle cx="156" cy="113" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="156" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="156" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="156" cy="171" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="156" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="156" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="156" cy="229" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="156" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="156" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="156" cy="287" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="156" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="156" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="156" cy="345" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="156" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="156" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="156" cy="403" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="156" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="133" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="133" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="144" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="157" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="157" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="168" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="136" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="162" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="136" y="496" width="24" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
+  <rect x="162" y="496" width="14" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="156" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
-  <rect x="184" y="56" width="1" height="560" fill="#3b3e45"/>
+  <rect x="184" y="56" width="1" height="560" fill="#25272c"/>
   <text x="212" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CLAP</text>
-  <rect x="188" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="212" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="188" y="70" width="48" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
+  <circle cx="212" cy="113" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="212" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="212" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="212" cy="171" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="212" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="212" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="212" cy="229" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="212" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="212" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="212" cy="287" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="212" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="212" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="212" cy="345" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="212" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="212" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="212" cy="403" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="212" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="189" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="189" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="200" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="213" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="213" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="224" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="192" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="218" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="192" y="496" width="24" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
+  <rect x="218" y="496" width="14" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="212" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
-  <rect x="240" y="56" width="1" height="560" fill="#3b3e45"/>
+  <rect x="240" y="56" width="1" height="560" fill="#25272c"/>
   <text x="268" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LO TOM</text>
-  <rect x="244" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="268" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="244" y="70" width="48" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
+  <circle cx="268" cy="113" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="268" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="268" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="268" cy="171" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="268" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="268" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="268" cy="229" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="268" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="268" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="268" cy="287" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="268" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="268" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="268" cy="345" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="268" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="268" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="268" cy="403" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="268" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="245" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="245" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="256" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="269" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="269" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="280" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="248" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="274" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="248" y="496" width="24" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
+  <rect x="274" y="496" width="14" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="268" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
-  <rect x="296" y="56" width="1" height="560" fill="#3b3e45"/>
+  <rect x="296" y="56" width="1" height="560" fill="#25272c"/>
   <text x="324" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">MID TOM</text>
-  <rect x="300" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="324" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="300" y="70" width="48" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
+  <circle cx="324" cy="113" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="324" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="324" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="324" cy="171" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="324" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="324" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="324" cy="229" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="324" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="324" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="324" cy="287" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="324" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="324" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="324" cy="345" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="324" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="324" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="324" cy="403" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="324" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="301" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="301" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="312" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="325" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="325" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="336" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="304" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="330" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="304" y="496" width="24" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
+  <rect x="330" y="496" width="14" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="324" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
-  <rect x="352" y="56" width="1" height="560" fill="#3b3e45"/>
+  <rect x="352" y="56" width="1" height="560" fill="#25272c"/>
   <text x="380" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">HI TOM</text>
-  <rect x="356" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="380" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="356" y="70" width="48" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
+  <circle cx="380" cy="113" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="380" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="380" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="380" cy="171" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="380" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="380" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="380" cy="229" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="380" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="380" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="380" cy="287" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="380" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="380" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="380" cy="345" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="380" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="380" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="380" cy="403" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="380" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="357" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="357" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="368" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="381" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="381" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="392" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="360" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="386" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="360" y="496" width="24" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
+  <rect x="386" y="496" width="14" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="380" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
-  <rect x="408" y="56" width="1" height="560" fill="#3b3e45"/>
+  <rect x="408" y="56" width="1" height="560" fill="#25272c"/>
   <text x="436" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CL HAT</text>
-  <rect x="412" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="436" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="412" y="70" width="48" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
+  <circle cx="436" cy="113" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="436" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="436" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="436" cy="171" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="436" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="436" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="436" cy="229" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="436" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="436" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="436" cy="287" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="436" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="436" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="436" cy="345" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="436" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="436" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="436" cy="403" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="436" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="413" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="413" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="424" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="437" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="437" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="448" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="416" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="442" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="416" y="496" width="24" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
+  <rect x="442" y="496" width="14" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="436" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
-  <rect x="464" y="56" width="1" height="560" fill="#3b3e45"/>
+  <rect x="464" y="56" width="1" height="560" fill="#25272c"/>
   <text x="492" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">OP HAT</text>
-  <rect x="468" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="492" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="468" y="70" width="48" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
+  <circle cx="492" cy="113" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="492" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="492" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="492" cy="171" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="492" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="492" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="492" cy="229" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="492" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="492" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="492" cy="287" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="492" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="492" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="492" cy="345" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="492" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="492" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="492" cy="403" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="492" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="469" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="469" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="480" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="493" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="493" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="504" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="472" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="498" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="472" y="496" width="24" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
+  <rect x="498" y="496" width="14" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="492" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
-  <rect x="520" y="56" width="1" height="560" fill="#3b3e45"/>
+  <rect x="520" y="56" width="1" height="560" fill="#25272c"/>
   <text x="548" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CRASH</text>
-  <rect x="524" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="548" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="524" y="70" width="48" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
+  <circle cx="548" cy="113" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="548" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="548" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="548" cy="171" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="548" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="548" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="548" cy="229" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="548" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="548" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="548" cy="287" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="548" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="548" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="548" cy="345" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="548" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="548" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="548" cy="403" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="548" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="525" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="525" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="536" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="549" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="549" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="560" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="528" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="554" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="528" y="496" width="24" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
+  <rect x="554" y="496" width="14" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="548" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
-  <rect x="576" y="56" width="1" height="560" fill="#3b3e45"/>
+  <rect x="576" y="56" width="1" height="560" fill="#25272c"/>
   <text x="604" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">RIDE</text>
-  <rect x="580" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="604" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="580" y="70" width="48" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
+  <circle cx="604" cy="113" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="604" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="604" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="604" cy="171" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="604" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="604" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="604" cy="229" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="604" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="604" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="604" cy="287" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="604" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="604" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="604" cy="345" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="604" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="604" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="604" cy="403" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="604" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="581" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="581" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="592" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="605" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="605" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="616" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="584" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="610" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="584" y="496" width="24" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
+  <rect x="610" y="496" width="14" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="604" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
-  <rect x="632" y="56" width="1" height="560" fill="#3b3e45"/>
+  <rect x="632" y="56" width="1" height="560" fill="#25272c"/>
   <text x="660" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">C.BELL</text>
-  <rect x="636" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="660" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="636" y="70" width="48" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
+  <circle cx="660" cy="113" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="660" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="660" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="660" cy="171" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="660" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="660" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="660" cy="229" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="660" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="660" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="660" cy="287" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="660" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="660" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="660" cy="345" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="660" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="660" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="660" cy="403" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="660" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="637" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="637" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="648" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="661" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="661" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="672" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="640" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="666" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="640" y="496" width="24" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
+  <rect x="666" y="496" width="14" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="660" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
-  <rect x="688" y="56" width="1" height="560" fill="#3b3e45"/>
+  <rect x="688" y="56" width="1" height="560" fill="#25272c"/>
   <text x="716" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CLAVES</text>
-  <rect x="692" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="716" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="692" y="70" width="48" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
+  <circle cx="716" cy="113" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="716" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="716" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="716" cy="171" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="716" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="716" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="716" cy="229" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="716" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="716" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="716" cy="287" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="716" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="716" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="716" cy="345" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="716" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="716" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="716" cy="403" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="716" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="693" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="693" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="704" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="717" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="717" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="728" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="696" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="722" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="696" y="496" width="24" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
+  <rect x="722" y="496" width="14" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="716" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
-  <rect x="744" y="56" width="1" height="560" fill="#3b3e45"/>
+  <rect x="744" y="56" width="1" height="560" fill="#25272c"/>
   <text x="772" y="66" font-size="8.5" fill="#e9e6df" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TAMB</text>
-  <rect x="748" y="70" width="48" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <circle cx="772" cy="113" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="748" y="70" width="48" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
+  <circle cx="772" cy="113" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="772" y="141" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TUNE</text>
-  <circle cx="772" cy="171" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="772" cy="171" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="772" y="199" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SENS</text>
-  <circle cx="772" cy="229" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="772" cy="229" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="772" y="257" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">VARY</text>
-  <circle cx="772" cy="287" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="772" cy="287" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="772" y="315" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">REVERB</text>
-  <circle cx="772" cy="345" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="772" cy="345" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="772" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">ECHO</text>
-  <circle cx="772" cy="403" r="17" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="772" cy="403" r="17" fill="#08090a" stroke="#25272c"/>
   <text x="772" y="431" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PAN</text>
-  <rect x="749" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="749" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="760" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">M</text>
-  <rect x="773" y="448" width="22" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="773" y="448" width="22" height="16" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="784" y="473" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">S</text>
-  <rect x="752" y="496" width="24" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <rect x="778" y="496" width="14" height="100" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="752" y="496" width="24" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
+  <rect x="778" y="496" width="14" height="100" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="772" y="611" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
   <image href="render/plate.png" x="0" y="0" width="1120" height="640"/>
 <g id="page.fx.0">
-  <rect x="818" y="319" width="284" height="149" fill="#26282d"/>
-  <rect x="825" y="336" width="39.6" height="16" rx="3" fill="#17181b" stroke="#3b3e45"/>
-  <text x="835.9" y="334" font-size="6.5" fill="#a9a69e" text-anchor="middle" letter-spacing="0" font-family="'Jost*'" font-weight="500">NL</text>
-  <text x="853.7" y="334" font-size="6.5" fill="#a9a69e" text-anchor="middle" letter-spacing="0" font-family="'Jost*'" font-weight="500">PLT</text>
-  <text x="844.8" y="365" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">MODE</text>
-  <circle cx="902.39996" cy="342" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="818" y="319" width="284" height="149" fill="#111215"/>
+  <rect x="835.8" y="330" width="18" height="24" rx="3" fill="#08090a" stroke="#25272c"/>
+  <text x="844.8" y="328" font-size="6.5" fill="#a9a69e" text-anchor="middle" letter-spacing="0" font-family="'Jost*'" font-weight="500">PLT</text>
+  <text x="844.8" y="361" font-size="6.5" fill="#a9a69e" text-anchor="middle" letter-spacing="0" font-family="'Jost*'" font-weight="500">NL</text>
+  <text x="844.8" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">MODE</text>
+  <circle cx="902.39996" cy="342" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="902.39996" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">HOLD</text>
-  <rect x="945" y="334" width="30" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="945" y="334" width="30" height="18" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="960" y="365" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SYNC</text>
-  <circle cx="1017.6" cy="342" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="1017.6" cy="342" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="1017.6" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">RELEASE</text>
-  <circle cx="1075.2001" cy="342" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="1075.2001" cy="342" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="1075.2001" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DENSITY</text>
-  <circle cx="844.8" cy="416" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="844.8" cy="416" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="844.8" y="447" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">RET HP</text>
-  <circle cx="902.39996" cy="416" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="902.39996" cy="416" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="902.39996" y="447" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">RETURN</text>
-  <rect x="1067.2" y="398" width="16" height="48" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="1067.2" y="398" width="16" height="48" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="1075.2" y="457" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">OUT</text>
   <image href="render/page.fx.0.png" x="818" y="319" width="284" height="149"/>
 </g>
 <g id="page.fx.1">
-  <rect x="818" y="319" width="284" height="149" fill="#26282d"/>
-  <circle cx="844.8" cy="342" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="818" y="319" width="284" height="149" fill="#111215"/>
+  <circle cx="844.8" cy="342" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="844.8" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TIME</text>
-  <rect x="887.39996" y="334" width="30" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="887.39996" y="334" width="30" height="18" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="902.39996" y="365" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SYNC</text>
-  <circle cx="960" cy="342" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="960" cy="342" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="960" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">FEEDBACK</text>
-  <circle cx="1017.6" cy="342" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="1017.6" cy="342" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="1017.6" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TONE</text>
-  <circle cx="1075.2001" cy="342" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="1075.2001" cy="342" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="1075.2001" y="373" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">WOW</text>
-  <circle cx="844.8" cy="416" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="844.8" cy="416" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="844.8" y="447" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="902.39996" cy="416" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="902.39996" cy="416" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="902.39996" y="447" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
-  <rect x="1067.2" y="398" width="16" height="48" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="1067.2" y="398" width="16" height="48" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="1075.2" y="457" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">OUT</text>
   <image href="render/page.fx.1.png" x="818" y="319" width="284" height="149"/>
 </g>
 <g id="page.voice.0">
-  <rect x="816" y="48" width="288" height="236" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="816" y="48" width="288" height="236" rx="5" fill="#111215" stroke="#25272c"/>
   <rect x="826" y="67" width="18" height="2" fill="#e9e6df"/>
   <text x="850" y="69" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">KICK</text>
-  <rect x="819" y="87" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="819" y="87" width="66" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="120" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="924" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <circle cx="996" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SWEEP</text>
-  <circle cx="1068" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="1068" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="852" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="852" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="924" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="996" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="187" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
-  <rect x="825" y="223" width="54" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="825" y="223" width="54" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="256" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
   <image href="render/page.voice.0.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.1">
-  <rect x="816" y="48" width="288" height="236" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="816" y="48" width="288" height="236" rx="5" fill="#111215" stroke="#25272c"/>
   <rect x="826" y="67" width="18" height="2" fill="#e9e6df"/>
   <text x="850" y="69" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">SNARE</text>
-  <rect x="819" y="87" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="819" y="87" width="66" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="120" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="924" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <circle cx="996" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">BODY·NOISE</text>
-  <circle cx="1068" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="1068" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="852" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="852" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="924" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="996" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="187" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
-  <rect x="825" y="223" width="54" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="825" y="223" width="54" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="256" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
-  <circle cx="924" cy="232" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="232" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="263" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">WEIGHT</text>
-  <circle cx="996" cy="232" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="232" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="263" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CRACK</text>
-  <circle cx="1068" cy="232" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="1068" cy="232" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="263" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SIZE</text>
   <image href="render/page.voice.1.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.2">
-  <rect x="816" y="48" width="288" height="236" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="816" y="48" width="288" height="236" rx="5" fill="#111215" stroke="#25272c"/>
   <rect x="826" y="67" width="18" height="2" fill="#e9e6df"/>
   <text x="850" y="69" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">RIM</text>
-  <rect x="819" y="87" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="819" y="87" width="66" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="120" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="924" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <circle cx="996" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SWEEP</text>
-  <circle cx="1068" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="1068" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="852" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="852" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="924" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="996" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="187" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
-  <rect x="825" y="223" width="54" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="825" y="223" width="54" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="256" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
   <image href="render/page.voice.2.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.3">
-  <rect x="816" y="48" width="288" height="236" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="816" y="48" width="288" height="236" rx="5" fill="#111215" stroke="#25272c"/>
   <rect x="826" y="67" width="18" height="2" fill="#e9e6df"/>
   <text x="850" y="69" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CLAP</text>
-  <rect x="819" y="87" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="819" y="87" width="66" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="120" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="924" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <circle cx="996" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SNAP</text>
-  <circle cx="1068" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="1068" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="852" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="852" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="924" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="996" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="187" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
-  <rect x="825" y="223" width="54" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="825" y="223" width="54" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="256" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
   <image href="render/page.voice.3.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.4">
-  <rect x="816" y="48" width="288" height="236" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="816" y="48" width="288" height="236" rx="5" fill="#111215" stroke="#25272c"/>
   <rect x="826" y="67" width="18" height="2" fill="#e9e6df"/>
   <text x="850" y="69" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">LOW TOM</text>
-  <rect x="819" y="87" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="819" y="87" width="66" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="120" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="924" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <circle cx="996" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SWEEP</text>
-  <circle cx="1068" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="1068" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="852" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="852" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="924" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="996" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="187" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
-  <rect x="825" y="223" width="54" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="825" y="223" width="54" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="256" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
   <image href="render/page.voice.4.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.5">
-  <rect x="816" y="48" width="288" height="236" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="816" y="48" width="288" height="236" rx="5" fill="#111215" stroke="#25272c"/>
   <rect x="826" y="67" width="18" height="2" fill="#e9e6df"/>
   <text x="850" y="69" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">MID TOM</text>
-  <rect x="819" y="87" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="819" y="87" width="66" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="120" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="924" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <circle cx="996" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SWEEP</text>
-  <circle cx="1068" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="1068" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="852" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="852" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="924" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="996" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="187" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
-  <rect x="825" y="223" width="54" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="825" y="223" width="54" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="256" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
   <image href="render/page.voice.5.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.6">
-  <rect x="816" y="48" width="288" height="236" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="816" y="48" width="288" height="236" rx="5" fill="#111215" stroke="#25272c"/>
   <rect x="826" y="67" width="18" height="2" fill="#e9e6df"/>
   <text x="850" y="69" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">HIGH TOM</text>
-  <rect x="819" y="87" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="819" y="87" width="66" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="120" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="924" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <circle cx="996" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SWEEP</text>
-  <circle cx="1068" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="1068" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="852" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="852" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="924" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="996" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="187" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
-  <rect x="825" y="223" width="54" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="825" y="223" width="54" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="256" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
   <image href="render/page.voice.6.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.7">
-  <rect x="816" y="48" width="288" height="236" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="816" y="48" width="288" height="236" rx="5" fill="#111215" stroke="#25272c"/>
   <rect x="826" y="67" width="18" height="2" fill="#e9e6df"/>
   <text x="850" y="69" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CLOSED HAT</text>
-  <rect x="819" y="87" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="819" y="87" width="66" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="120" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="924" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <circle cx="996" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">BODY·NOISE</text>
-  <circle cx="1068" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="1068" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="852" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="852" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="924" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="996" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="187" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
-  <rect x="825" y="223" width="54" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="825" y="223" width="54" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="256" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
   <image href="render/page.voice.7.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.8">
-  <rect x="816" y="48" width="288" height="236" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="816" y="48" width="288" height="236" rx="5" fill="#111215" stroke="#25272c"/>
   <rect x="826" y="67" width="18" height="2" fill="#e9e6df"/>
   <text x="850" y="69" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">OPEN HAT</text>
-  <rect x="819" y="87" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="819" y="87" width="66" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="120" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="924" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <circle cx="996" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">BODY·NOISE</text>
-  <circle cx="1068" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="1068" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="852" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="852" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="924" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="996" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="187" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
-  <rect x="825" y="223" width="54" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="825" y="223" width="54" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="256" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
   <image href="render/page.voice.8.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.9">
-  <rect x="816" y="48" width="288" height="236" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="816" y="48" width="288" height="236" rx="5" fill="#111215" stroke="#25272c"/>
   <rect x="826" y="67" width="18" height="2" fill="#e9e6df"/>
   <text x="850" y="69" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CRASH</text>
-  <rect x="819" y="87" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="819" y="87" width="66" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="120" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="924" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <circle cx="996" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">BODY·NOISE</text>
-  <circle cx="1068" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="1068" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="852" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="852" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="924" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="996" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="187" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
-  <rect x="825" y="223" width="54" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="825" y="223" width="54" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="256" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
   <image href="render/page.voice.9.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.10">
-  <rect x="816" y="48" width="288" height="236" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="816" y="48" width="288" height="236" rx="5" fill="#111215" stroke="#25272c"/>
   <rect x="826" y="67" width="18" height="2" fill="#e9e6df"/>
   <text x="850" y="69" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">RIDE</text>
-  <rect x="819" y="87" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="819" y="87" width="66" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="120" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="924" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <circle cx="996" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">BODY·PCM</text>
-  <circle cx="1068" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="1068" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="852" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="852" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="924" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="996" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="187" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
-  <rect x="825" y="223" width="54" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="825" y="223" width="54" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="256" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
   <image href="render/page.voice.10.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.11">
-  <rect x="816" y="48" width="288" height="236" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="816" y="48" width="288" height="236" rx="5" fill="#111215" stroke="#25272c"/>
   <rect x="826" y="67" width="18" height="2" fill="#e9e6df"/>
   <text x="850" y="69" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">COWBELL</text>
-  <rect x="819" y="87" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="819" y="87" width="66" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="120" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="924" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <circle cx="996" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">BAND</text>
-  <circle cx="1068" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="1068" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="852" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="852" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="924" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="996" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="187" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
-  <rect x="825" y="223" width="54" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="825" y="223" width="54" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="256" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
   <image href="render/page.voice.11.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.12">
-  <rect x="816" y="48" width="288" height="236" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="816" y="48" width="288" height="236" rx="5" fill="#111215" stroke="#25272c"/>
   <rect x="826" y="67" width="18" height="2" fill="#e9e6df"/>
   <text x="850" y="69" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CLAVES</text>
-  <rect x="819" y="87" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="819" y="87" width="66" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="120" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="924" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <circle cx="996" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SWEEP</text>
-  <circle cx="1068" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="1068" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="852" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="852" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="924" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="996" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="187" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
-  <rect x="825" y="223" width="54" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="825" y="223" width="54" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="256" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
   <image href="render/page.voice.12.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.13">
-  <rect x="816" y="48" width="288" height="236" rx="5" fill="#26282d" stroke="#3b3e45"/>
+  <rect x="816" y="48" width="288" height="236" rx="5" fill="#111215" stroke="#25272c"/>
   <rect x="826" y="67" width="18" height="2" fill="#e9e6df"/>
   <text x="850" y="69" font-size="10" fill="#e9e6df" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">TAMBOURINE</text>
-  <rect x="819" y="87" width="66" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="819" y="87" width="66" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="120" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <circle cx="924" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
-  <circle cx="996" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SNAP</text>
-  <circle cx="1068" cy="96" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="1068" cy="96" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="127" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
-  <circle cx="852" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="852" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
-  <circle cx="924" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="924" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="924" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TILT</text>
-  <circle cx="996" cy="164" r="20" fill="#17181b" stroke="#3b3e45"/>
+  <circle cx="996" cy="164" r="20" fill="#08090a" stroke="#25272c"/>
   <text x="996" y="195" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TRANSIENT</text>
-  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="1049" y="158" width="38" height="18" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="1068" y="187" font-size="7" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
-  <rect x="825" y="223" width="54" height="20" rx="3" fill="#17181b" stroke="#3b3e45"/>
+  <rect x="825" y="223" width="54" height="20" rx="3" fill="#08090a" stroke="#25272c"/>
   <text x="852" y="256" font-size="8" fill="#a9a69e" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
   <image href="render/page.voice.13.png" x="815" y="47" width="290" height="238"/>
 </g>
@@ -908,7 +908,7 @@
     <rect id="fader.mix_tambourine_level" x="754" y="498" width="20" height="96" data-skin="fader" fill="#ff00ff"/>
     <rect id="meter.mix_tambourine_out" x="780" y="498" width="10" height="96" fill="#ff00ff"/>
   <g data-page="fx.0">
-    <rect id="selector.reverb_mode" x="827" y="338" width="35.6" height="12" fill="#ff00ff"/>
+    <rect id="toggle.reverb_mode" x="837.8" y="332" width="14" height="20" data-skin="paddle" fill="#ff00ff"/>
     <circle id="knob.gate_hold" cx="902.39996" cy="342" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
     <rect id="toggle.gate_sync" x="947" y="336" width="26" height="14" data-skin="key_toggle" fill="#ff00ff"/>
     <circle id="knob.gate_release" cx="1017.6" cy="342" r="20.5" data-skin="knob_32" fill="#ff00ff"/>

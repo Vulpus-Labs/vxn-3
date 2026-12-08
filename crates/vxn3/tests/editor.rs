@@ -339,3 +339,19 @@ fn the_modern_button_latches_modern() {
     h.click(ids::MODERN).advance(16.0);
     assert!(h.model().get(modern) < 0.5);
 }
+
+/// The reverb's mode is a paddle switch (0049): a click on its upper
+/// half throws it up, to Plate; on its lower half, down, to Non-linear.
+#[test]
+fn the_reverb_mode_paddle_throws_up_and_down() {
+    let mode = Param::Global(Global::ReverbMode).index().unwrap();
+    let mut h = Harness::new(vxn3::editor, 1.0);
+    assert!(h.model().get_normalized(mode) < 0.5, "Non-linear to start");
+    let c = h.centre(ids::REVERB_MODE);
+    h.click_at(silkscreen::core::Point::new(c.x, c.y - 6.0))
+        .advance(16.0);
+    assert!(h.model().get_normalized(mode) > 0.5, "up: Plate");
+    h.click_at(silkscreen::core::Point::new(c.x, c.y + 6.0))
+        .advance(16.0);
+    assert!(h.model().get_normalized(mode) < 0.5, "down: Non-linear");
+}
