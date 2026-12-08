@@ -1,10 +1,11 @@
 //! The pads (ADR 0001 §9): each is the tab of its voice's page in the
 //! voice panel, so a press selects the voice, and plays it through the engine
 //! (`UiRequest::Action`, `vxn3_params::actions`). Shift plays it
-//! accented. Its lamp flashes on every hit the engine plays
-//! ([`PadLamp`]).
+//! accented. Each sits in its voice's mixer strip, with two lamps
+//! ([`PadLamp`]): selected, and every hit the engine plays.
 
-use silkscreen::core::tiny_skia::{Color, PixmapMut, Transform};
+use silkscreen::core::tiny_skia::{Color, FillRule, Paint, PixmapMut, Transform};
+use silkscreen::core::widget::rounded_rect;
 use silkscreen::core::{ControlEvent, ControlSpec, Layout, Rect, Tab, Widget, WidgetState};
 use silkscreen::model::{Edit, Model, UiRequest};
 use silkscreen::{Binding, EditorState, EditorWidget, ParamIndex, ParamSpec, TabButton};
@@ -78,19 +79,25 @@ const _: () = assert!(
         < silkscreen::bridge::telemetry::ENGINE_VALUES
 );
 
-/// How bright a muted voice's flash is, between the lamp off (0) and
-/// lit (1).
-pub const UNHEARD_FLASH: f32 = 0.35;
+/// A pad's lamps, off and lit: the selected voice's (red), and the
+/// hit's (green, or amber for a hit the voice doesn't sound: muted, or
+/// left out by solo).
+pub const SELECTED: [u8; 3] = [226, 58, 46];
+/// A heard hit's lamp.
+pub const HIT: [u8; 3] = [92, 214, 92];
+/// An unheard hit's lamp.
+pub const UNHEARD: [u8; 3] = [240, 166, 40];
+/// A lamp off.
+pub const OFF: [u8; 3] = [56, 56, 62];
 
-/// A voice tab's widget: silkscreen's tab, its lamp lit for
-/// [`FLASH_MS`] after each hit the engine reports (`hits_value`), from
-/// a note, the pad or the host alike; duller while mute or solo keep
-/// the voice from being heard.
+/// A pad's widget (in its strip, the tab of its voice's page): its body,
+/// raised while selected, and two lamps at its right: red while the
+/// voice is selected, and for [`FLASH_MS`] after each hit the engine
+/// reports (`hits_value`), from a note, the pad or the host alike,
+/// green, or amber while mute or solo keep the voice from being heard.
 pub struct PadLamp {
     voice: Voice,
     tab: Tab,
-    /// The tab, its lamp the dull flash.
-    dull: Tab,
     heard: bool,
     /// The hit count last seen; none before the first look.
     seen: Option<f32>,
@@ -100,32 +107,22 @@ pub struct PadLamp {
 }
 
 impl PadLamp {
-    /// The lamp for `voice`'s tab.
+    /// The lamps for `voice`'s pad.
     #[must_use]
     pub fn new(voice: Voice) -> Self {
-        let tab = Tab::default();
-        let mix = |off: f32, on: f32| off + (on - off) * UNHEARD_FLASH;
-        let (off, on) = (tab.lamp_off, tab.lamp_on);
-        let dull_on = Color::from_rgba(
-            mix(off.red(), on.red()),
-            mix(off.green(), on.green()),
-            mix(off.blue(), on.blue()),
-            1.0,
-        )
-        .unwrap_or(off);
         Self {
             voice,
-            dull: Tab {
-                lamp_on: dull_on,
-                ..tab.clone()
-            },
-            tab,
+            tab: Tab::default(),
             heard: true,
             seen: None,
             lit_until: f64::NEG_INFINITY,
             lit: false,
         }
     }
+}
+
+fn color([r, g, b]: [u8; 3]) -> Color {
+    Color::from_rgba8(r, g, b, 255)
 }
 
 impl EditorWidget for PadLamp {
@@ -157,9 +154,40 @@ impl EditorWidget for PadLamp {
         transform: Transform,
         state: &WidgetState,
     ) {
-        let mut state = *state;
-        state.value = if self.lit { 1.0 } else { 0.0 };
-        let tab = if self.heard { &self.tab } else { &self.dull };
-        tab.draw(canvas, rect, transform, &state);
+        // The body as silkscreen's tab draws it, its own lamp hidden.
+        let off = color(OFF);
+        let body = Tab {
+            lamp_off: if state.selected {
+                self.tab.selected
+            } else {
+                self.tab.body
+            },
+            ..self.tab.clone()
+        };
+        let mut plain = *state;
+        plain.value = 0.0;
+        body.draw(canvas, rect, transform, &plain);
+        let hit = if !self.lit {
+            off
+        } else if self.heard {
+            color(HIT)
+        } else {
+            color(UNHEARD)
+        };
+        let selected = if state.selected { color(SELECTED) } else { off };
+        let d = rect.h * 0.3;
+        let mut paint = Paint {
+            anti_alias: true,
+            ..Paint::default()
+        };
+        for (n, lamp) in [selected, hit].into_iter().enumerate() {
+            #[allow(clippy::cast_precision_loss)]
+            let x = rect.right() - d * (3.6 - 1.6 * n as f32);
+            let r = Rect::new(x, rect.center().y - d / 2.0, d, d);
+            if let Some(path) = rounded_rect(r, d / 2.0) {
+                paint.set_color(lamp);
+                canvas.fill_path(&path, &paint, FillRule::Winding, transform, None);
+            }
+        }
     }
 }

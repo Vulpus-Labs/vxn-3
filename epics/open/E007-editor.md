@@ -19,3 +19,4 @@ Decisions: ADR 0001 §9.
 | 0027 | Editor: voice pages, audition pads, learn |
 | 0033 | The DAC as a machine's controls |
 | 0028 | A factory kit, and the first listening review |
+| 0044 | The pads in the strips, with a selected lamp and a hit lamp |

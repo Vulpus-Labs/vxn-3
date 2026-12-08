@@ -489,37 +489,9 @@ fn header(p: &mut Plate) {
     p.text(24.0, 40.0, 24.0, INK, "start", 6.0, "VXN-3");
     p.text(24.0, 56.0, 8.0, LABEL, "start", 2.5, "DRUM MACHINE");
 
-    // The pads: a press plays the voice and selects it, showing its
-    // controls at the right (the tabs of page group `voice`); each lamp
-    // flashes on its hits. The pad widget is opaque, so each legend sits
-    // above it.
-    let (pad_y, pad_h) = (32.0, 20.0);
-    let mut x = 172.0;
-    for (i, voice) in def::VOICES.iter().enumerate() {
-        let (name, w) = (format!("voice_{i}"), 34.0);
-        p.well(x, pad_y, w, pad_h);
-        p.text(
-            x + w / 2.0,
-            pad_y - 8.0,
-            9.0,
-            INK,
-            "middle",
-            1.0,
-            short(voice).1,
-        );
-        p.marker(&format!(
-            "<rect id=\"tab.voice.{i}\" x=\"{x}\" y=\"{pad_y}\" width=\"{w}\" height=\"{pad_h}\" fill=\"#ff00ff\"/>"
-        ));
-        let voice_name = camel(voice.key);
-        p.bind(&name, format!("Box::new(Pad::new(Voice::{voice_name}))"));
-        p.widgets
-            .push((name, format!("Box::new(PadLamp::new(Voice::{voice_name}))")));
-        x += 38.0;
-    }
-
-    // Presets, between the pads and master: the name (‹ › step, a click
-    // browses), then save, save as and init.
-    let (px, pw) = (x + 18.0, 176.0);
+    // Presets, mid-header: the name (‹ › step, a click browses), then
+    // save, save as and init.
+    let (px, pw) = (464.0, 176.0);
     p.well(px, 12.0, pw, 18.0);
     p.marker(&format!(
         "<rect id=\"preset.program\" x=\"{px}\" y=\"12\" width=\"{pw}\" height=\"18\" fill=\"#ff00ff\"/>"
@@ -749,7 +721,20 @@ fn mixer(p: &mut Plate) {
                 PH - 16.0
             );
         }
-        p.text(cx, PY + 22.0, 8.5, INK, "middle", 1.0, short(voice).0);
+        p.text(cx, PY + 18.0, 8.5, INK, "middle", 1.0, short(voice).0);
+        // The pad: a press plays the voice and selects it, showing its
+        // controls at the right (the tabs of page group `voice`). Its
+        // lamps: selected, and each hit (src/pad.rs).
+        let (pw, ph, py) = (44.0, 16.0, PY + 24.0);
+        let px = cx - pw / 2.0;
+        p.well(px, py, pw, ph);
+        p.marker(&format!(
+            "<rect id=\"tab.voice.{i}\" x=\"{px}\" y=\"{py}\" width=\"{pw}\" height=\"{ph}\" fill=\"#ff00ff\"/>"
+        ));
+        let (name, voice_name) = (format!("voice_{i}"), camel(voice.key));
+        p.bind(&name, format!("Box::new(Pad::new(Voice::{voice_name}))"));
+        p.widgets
+            .push((name, format!("Box::new(PadLamp::new(Voice::{voice_name}))")));
         let items = [
             v(voice, "mix_", "tune", "TUNE"),
             v(voice, "mix_", "accent", "ACCENT"),
@@ -758,10 +743,10 @@ fn mixer(p: &mut Plate) {
             v(voice, "mix_", "echo_send", "ECHO"),
             v(voice, "mix_", "pan", "PAN"),
         ];
-        let row = 52.0;
-        p.grid(&items, x, PY + 30.0, 1, SW, row, 28.0);
+        let row = 48.0;
+        p.grid(&items, x, PY + 42.0, 1, SW, row, 26.0);
         // Mute and solo, side by side over the fader: lit buttons.
-        let (bw, bh, by) = (18.0, 12.0, PY + 30.0 + 6.0 * row + 6.0);
+        let (bw, bh, by) = (18.0, 12.0, PY + 42.0 + 6.0 * row + 6.0);
         for (n, (key, legend)) in [("mute", "M"), ("solo", "S")].into_iter().enumerate() {
             let bx = cx - bw - 3.0 + n as f32 * (bw + 6.0);
             p.well(bx, by, bw, bh);

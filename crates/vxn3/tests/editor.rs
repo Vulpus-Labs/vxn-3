@@ -126,7 +126,7 @@ fn a_hit_flashes_its_pads_lamp() {
     // And goes out after the flash.
     h.advance(vxn3::pad::FLASH_MS + 50.0);
     assert_eq!(h.snapshot().data(), &dark[..], "out again");
-    // Muted, the snare still flashes, duller.
+    // Muted, the snare still flashes, amber.
     h.click(ids::MIX_SNARE_MUTE)
         .move_to(silkscreen::core::Point::new(0.0, 0.0));
     h.advance(vxn3::pad::FLASH_MS + 50.0);
