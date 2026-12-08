@@ -90,6 +90,42 @@ only: the declaration gains a way to give a parameter to named voices,
 checked at build time, rather than declaring 28 dead host parameters on
 the other ten. On the faceplate in the voice panel (0041) of those four.
 
+### 6. As built (0052)
+
+- `def::Param::only` names the voices a voice parameter is theirs. Every
+  voice keeps a slot for it (the engine's arithmetic is unchanged; a
+  voice without it holds its default, Pitch Channel Off), but only the
+  named voices have an id, a ledger line and a host parameter. Those
+  come after every voice's block, voice by voice (`HOST_EXTRAS`), so
+  `Param::index` and `from_index` stay arithmetic and a table read.
+  `Voice::has` says which. A voice's default for a parameter it doesn't
+  have, an `.only` on a global or on a kit's control, and an unknown
+  voice key each fail the build.
+- The note map keeps a voice mask per channel beside its mask per
+  note; a note-on whose channel has voices plays them pitched and skips
+  the note map.
+- A pitched hit's ratio is `2^((n − Tune − Body Tune) / 12)`, `n` the
+  note in semitones from the voice's own pitch clamped to ±24, taken at
+  the strike. The body's pitch is `own · 2^((Tune + Body Tune) / 12)`
+  smoothed, so moving Tune while a pitched hit sounds moves it, as it
+  moves any hit; the next hit lands on its note again.
+- Mono is the choke's own fade (`VoiceState::choke`) on the voice's
+  sounding hits; the new hit then takes a free slot as any hit does.
+- Glide is an offset in semitones on the slot, stepped a sample; the
+  DAC's clock follows it a block (64 samples) at a time. The noise's
+  cutoff, now carried further than Variation's ±15 cents, is held below
+  0.45 of the host's rate.
+- Measured (`tests/pitched.rs`, 48 kHz): the kick at E1 and the low tom
+  at A1, Tune +5 and Body Tune −3, settle within 0.02 cents of the note
+  on all five kits; notes 127 and 0 play the kick at 200.000 and
+  12.500 Hz; A1 to A2 over 200 ms averages 2.98 semitones up 25–75 ms
+  in and is on A2 after it. At 96 kHz, G0 on the kick at Pitch: Clock
+  puts the 25 kHz clock's first image at 12 225 Hz (−54 dB against the
+  tone; −146 dB at 24 976 Hz), at Resample at 24 976 Hz (−60.5; −116 at
+  12 225). The kit's cost (`tests/cost.rs`, three runs each against the
+  parent): 2,398–2,688 ns a sample against 2,589–2,687: in the noise.
+  The goldens didn't move.
+
 ## Consequences
 
 - An instance plays drums and an 808 bass, or melodic toms, from one
@@ -101,5 +137,6 @@ the other ten. On the faceplate in the voice panel (0041) of those four.
 ## Open questions
 
 - Whether a tom's second resonator (Body Detune) should keep its ratio
-  to the note or be tuned to an interval: settle by ear (0052).
+  to the note or be tuned to an interval: settle by ear (0040). As
+  built it keeps the kit's ratio.
 - Pitch bend on a pitched channel: not now.

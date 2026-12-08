@@ -17,6 +17,8 @@ their years and count settled. Takes over 0028's kit list.
 - [ ] Each kit voiced; the user has played them; follow-ups are
       tickets.
 - [ ] ADR 0002 §1 updated with the set.
+- [ ] The toms' Body Detune heard under pitched notes (ADR 0004, open
+      questions): the kit's ratio to the note, or an interval.
 
 ## Progress (2026-12-08)
 

@@ -16,5 +16,6 @@ The kick's and toms' Pitch Channel and Glide in their voice panels
 
 - [ ] CH (a stepped control, Off and 1–16) and GLIDE in the kick's and
       toms' voice panels; absent from the other ten.
+- [ ] The faceplate test's `awaiting` exemption (0052) removed.
 - [ ] `vxn3.svg` updated, the Blender bake rerun, no legend overlapping
       a control; snapshots re-blessed and inspected.

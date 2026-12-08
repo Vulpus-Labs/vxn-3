@@ -7,8 +7,9 @@
 //! then each voice in [`VOICES`]' order, its controls in [`VOICE`]'s.
 //! The engine keeps its values by slot. The parameters, what hosts see,
 //! are the controls not set by a kit (ADR 0002 §3), indexed in the same
-//! order with the kit's left out. Ids, not indices, are what hosts
-//! store, so the layout may change; ids may not.
+//! order with the kit's left out, and those only a few voices have
+//! (`.only`, ADR 0004 §5) after every voice's, voice by voice. Ids, not
+//! indices, are what hosts store, so the layout may change; ids may not.
 
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
@@ -30,6 +31,9 @@ pub struct Row {
     pub kind: Kind,
     /// The declaration it came from.
     pub param: Param,
+    /// Whether it exists, with an id: false for a voice's slot of a
+    /// parameter only other voices have (`.only`).
+    pub issued: bool,
 }
 
 /// `body_tune` → `BodyTune`.
@@ -193,12 +197,22 @@ fn check_kind(p: &Param) -> Result<(), String> {
 /// One voice's rows, its defaults applied.
 fn voice_rows(v: &Voice) -> Result<Vec<Row>, String> {
     for (key, _) in v.defaults {
-        if !VOICE.iter().any(|p| p.key == *key) {
-            return Err(format!(
-                "voice `{}` overrides the default of `{key}`, which no voice parameter is called; \
-                 fix the key in its `defaults` (def.rs)",
-                v.key
-            ));
+        match VOICE.iter().find(|p| p.key == *key) {
+            None => {
+                return Err(format!(
+                    "voice `{}` overrides the default of `{key}`, which no voice parameter is \
+                     called; fix the key in its `defaults` (def.rs)",
+                    v.key
+                ));
+            }
+            Some(p) if !has(v, p) => {
+                return Err(format!(
+                    "voice `{}` overrides the default of `{key}`, which only {:?} have; drop it \
+                     from its `defaults` or add the voice to the parameter's `.only` (def.rs)",
+                    v.key, p.only
+                ));
+            }
+            Some(_) => {}
         }
     }
     VOICE
@@ -224,12 +238,18 @@ fn voice_rows(v: &Voice) -> Result<Vec<Row>, String> {
                 },
                 kind,
                 param: *p,
+                issued: has(v, p),
             })
         })
         .collect()
 }
 
-/// Every row, in index order, after checking the declaration: keys
+/// Whether voice `v` has voice parameter `p`.
+fn has(v: &Voice, p: &Param) -> bool {
+    p.only.is_empty() || p.only.contains(&v.key)
+}
+
+/// Every control's row, in slot order, after checking the declaration: keys
 /// unique, voice offsets under 100, globals' ids under 1000, ids unique.
 ///
 /// # Errors
@@ -262,6 +282,26 @@ pub fn rows() -> Result<Vec<Row>, String> {
     for p in GLOBAL.iter().chain(VOICE) {
         check_kind(p).map_err(|e| format!("`{}`: {e}; fix it in def.rs", p.key))?;
     }
+    if let Some(p) = GLOBAL.iter().find(|p| !p.only.is_empty()) {
+        return Err(format!(
+            "global `{}` is `.only` some voices; only a voice parameter can be (def.rs)",
+            p.key
+        ));
+    }
+    for p in VOICE.iter().filter(|p| !p.only.is_empty()) {
+        if p.kit {
+            return Err(format!(
+                "`{}` is both a kit's and `.only` some voices; a kit sets every voice's (def.rs)",
+                p.key
+            ));
+        }
+        if let Some(k) = p.only.iter().find(|k| !VOICES.iter().any(|v| v.key == **k)) {
+            return Err(format!(
+                "`{}` is `.only` voice `{k}`, which no voice is called; fix the key (def.rs)",
+                p.key
+            ));
+        }
+    }
     let mut rows: Vec<Row> = GLOBAL
         .iter()
         .map(|p| Row {
@@ -270,13 +310,14 @@ pub fn rows() -> Result<Vec<Row>, String> {
             name: p.name.to_owned(),
             kind: p.kind,
             param: *p,
+            issued: true,
         })
         .collect();
     for v in VOICES {
         rows.extend(voice_rows(v)?);
     }
     let mut by_id: HashMap<u32, &str> = HashMap::new();
-    for r in &rows {
+    for r in rows.iter().filter(|r| r.issued) {
         if let Some(other) = by_id.insert(r.id, &r.key) {
             return Err(format!(
                 "`{other}` and `{}` both have id {}; give one another id (def.rs)",
@@ -377,12 +418,17 @@ impl Param {
         if i < HOST_VOICES_AT {
             return Some(Self::Global(HOST_GLOBALS[i]));
         }
+        if i >= HOST_EXTRAS_AT {
+            let (v, p) = *HOST_EXTRAS.get(i - HOST_EXTRAS_AT)?;
+            return Some(Self::Voice(v, p));
+        }
         let j = i - HOST_VOICES_AT;
         let (v, p) = (j / HOST_VOICE.len(), j % HOST_VOICE.len());
         Some(Self::Voice(*Voice::ALL.get(v)?, HOST_VOICE[p]))
     }
 
-    /// Its index among the parameters; `None` for a kit's control.
+    /// Its index among the parameters; `None` for a kit's control, and
+    /// for a voice's slot of a parameter only other voices have.
     #[must_use]
     pub const fn index(self) -> Option<ParamIndex> {
         match self {
@@ -395,7 +441,11 @@ impl Param {
                 Some(i) => Some(ParamIndex(
                     (HOST_VOICES_AT + v.position() * HOST_VOICE.len() + i as usize) as u32,
                 )),
-                None => None,
+                None => match EXTRA_HOST[v.position()][p.position()] {
+                    #[allow(clippy::cast_possible_truncation)]
+                    Some(i) => Some(ParamIndex((HOST_EXTRAS_AT + i as usize) as u32)),
+                    None => None,
+                },
             },
         }
     }
@@ -418,6 +468,15 @@ impl Param {
         }
     }
 }
+
+impl Voice {
+    /// Whether it has `param`: every voice has every voice parameter
+    /// but those only a few have (ADR 0004 §5).
+    #[must_use]
+    pub const fn has(self, param: VoiceParam) -> bool {
+        !param.is_only() || EXTRA_HOST[self.position()][param.position()].is_some()
+    }
+}
 ";
 
 /// Which controls are kits', and the arithmetic from parameters to
@@ -425,7 +484,12 @@ impl Param {
 fn host_tables(count: usize) -> String {
     let mut s = String::new();
     let host_globals: Vec<&str> = GLOBAL.iter().filter(|p| !p.kit).map(|p| p.key).collect();
-    let host_voice: Vec<&str> = VOICE.iter().filter(|p| !p.kit).map(|p| p.key).collect();
+    let host_voice: Vec<&str> = VOICE
+        .iter()
+        .filter(|p| !p.kit && p.only.is_empty())
+        .map(|p| p.key)
+        .collect();
+    let extras = extras();
     let kit_of = |list: &[Param], name: &str| {
         let mut s = format!(
             "impl {name} {{\n    /// Whether a kit sets it (ADR 0002 §3): then it's no parameter.\n    #[must_use]\n    pub const fn is_kit(self) -> bool {{\n        matches!(self, "
@@ -449,7 +513,7 @@ fn host_tables(count: usize) -> String {
         let mut n = 0u16;
         list.iter()
             .map(|p| {
-                if p.kit {
+                if p.kit || !p.only.is_empty() {
                     "None".to_owned()
                 } else {
                     n += 1;
@@ -474,7 +538,7 @@ fn host_tables(count: usize) -> String {
          /// The voice controls that are parameters, in index order.\n\
          const HOST_VOICE: [VoiceParam; {}] = [{}];\n",
         count,
-        host_globals.len() + VOICES.len() * host_voice.len(),
+        host_globals.len() + VOICES.len() * host_voice.len() + extras.len(),
         GLOBAL.len(),
         host_globals.len(),
         GLOBAL.len(),
@@ -494,7 +558,74 @@ fn host_tables(count: usize) -> String {
             .collect::<Vec<_>>()
             .join(", "),
     );
+    s.push_str(&extra_tables(
+        &extras,
+        host_globals.len() + VOICES.len() * host_voice.len(),
+    ));
     s
+}
+
+/// Each parameter only a few voices have, as (voice, parameter) keys in
+/// index order: voice by voice.
+fn extras() -> Vec<(&'static str, &'static str)> {
+    VOICES
+        .iter()
+        .flat_map(|v| {
+            VOICE
+                .iter()
+                .filter(move |p| !p.only.is_empty() && has(v, p))
+                .map(move |p| (v.key, p.key))
+        })
+        .collect()
+}
+
+/// The parameters only a few voices have (ADR 0004 §5), indexed from
+/// `at`: for [`host_tables`].
+fn extra_tables(extras: &[(&str, &str)], at: usize) -> String {
+    let only: Vec<String> = VOICE
+        .iter()
+        .filter(|p| !p.only.is_empty())
+        .map(|p| format!("Self::{}", camel(p.key)))
+        .collect();
+    let rows: Vec<String> = VOICES
+        .iter()
+        .map(|v| {
+            let row: Vec<String> = VOICE
+                .iter()
+                .map(|p| {
+                    extras
+                        .iter()
+                        .position(|e| *e == (v.key, p.key))
+                        .map_or_else(|| "None".to_owned(), |i| format!("Some({i})"))
+                })
+                .collect();
+            format!("[{}]", row.join(", "))
+        })
+        .collect();
+    format!(
+        "impl VoiceParam {{\n    /// Whether only a few voices have it (ADR 0004 §5).\n    #[must_use]\n    \
+         pub const fn is_only(self) -> bool {{\n        matches!(self, {})\n    }}\n}}\n\n\
+         /// Where the parameters only a few voices have start, by index.\n\
+         const HOST_EXTRAS_AT: usize = {at};\n\
+         /// Those parameters, in index order.\n\
+         const HOST_EXTRAS: [(Voice, VoiceParam); {}] = [{}];\n\
+         /// Each voice's place among them for each voice control, if it has one.\n\
+         const EXTRA_HOST: [[Option<u16>; {}]; {}] = [{}];\n",
+        if only.is_empty() {
+            "_ if false".to_owned()
+        } else {
+            only.join(" | ")
+        },
+        extras.len(),
+        extras
+            .iter()
+            .map(|(v, p)| format!("(Voice::{}, VoiceParam::{})", camel(v), camel(p)))
+            .collect::<Vec<_>>()
+            .join(", "),
+        VOICE.len(),
+        VOICES.len(),
+        rows.join(", "),
+    )
 }
 
 /// The typed side, for `vxn3-params`' lib: `Voice`, `VoiceParam`,
@@ -660,9 +791,14 @@ pub fn table() -> Result<String, String> {
     let _ = writeln!(
         s,
         "/// The parameter table: index `i` is `ParamIndex(i)`, as\n/// [`vxn3_params::Param::index`] gives it.\npub static PARAMS: [ParamSpec; {}] = [",
-        rows.iter().filter(|r| !r.param.kit).count()
+        rows.iter().filter(|r| !r.param.kit && r.issued).count()
     );
-    for r in rows.iter().filter(|r| !r.param.kit) {
+    // Every voice's, then those a few voices have, voice by voice.
+    let every = rows
+        .iter()
+        .filter(|r| !r.param.kit && r.param.only.is_empty());
+    let few = rows.iter().filter(|r| !r.param.only.is_empty() && r.issued);
+    for r in every.chain(few) {
         let _ = writeln!(s, "    {},", spec(r));
     }
     s.push_str("];\n");
@@ -748,10 +884,30 @@ pub fn markdown() -> Result<String, String> {
         let _ = writeln!(s, "| {} | {} |", v.name, v.base);
     }
     s.push_str("\n| offset | name | range | default |\n|---:|---|---|---|\n");
-    for p in VOICE.iter().filter(|p| !p.kit) {
+    for p in VOICE.iter().filter(|p| !p.kit && p.only.is_empty()) {
         let (range, default) = describe(p.kind, p.unit);
         let auto = if p.automatable { "" } else { " (patch state)" };
         let _ = writeln!(s, "| {} | {}{auto} | {range} | {default} |", p.id, p.name);
+    }
+    s.push_str(
+        "\n## A few voices'\n\nAs above, on the voices named only.\n\n\
+         | offset | name | voices | range | default |\n|---:|---|---|---|---|\n",
+    );
+    for p in VOICE.iter().filter(|p| !p.only.is_empty()) {
+        let (range, default) = describe(p.kind, p.unit);
+        let auto = if p.automatable { "" } else { " (patch state)" };
+        let names: Vec<&str> = VOICES
+            .iter()
+            .filter(|v| has(v, p))
+            .map(|v| v.name)
+            .collect();
+        let _ = writeln!(
+            s,
+            "| {} | {}{auto} | {} | {range} | {default} |",
+            p.id,
+            p.name,
+            names.join(", ")
+        );
     }
     s.push_str(
         "\n## Set by the kits\n\nNot parameters (ADR 0002 §3): a voice's Kit sets its own, the \
@@ -822,7 +978,7 @@ pub fn ledger(text: &str) -> Result<String, String> {
         known.insert(id, key);
     }
     let mut errors = Vec::new();
-    for r in rows()? {
+    for r in rows()?.into_iter().filter(|r| r.issued) {
         match known.get(&r.id) {
             Some(k) if *k != r.key => errors.push(format!(
                 "id {} was issued to `{k}` and is now `{}`'s. Hosts and presets saved with it \

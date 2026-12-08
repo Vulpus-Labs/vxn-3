@@ -39,8 +39,10 @@ const FRAME: usize = 960;
 const VELOCITY: f32 = 0.8;
 
 /// Parameters that route or vary rather than shape a hit: not scored.
-const UNSCORED: [VoiceParam; 6] = [
+const UNSCORED: [VoiceParam; 8] = [
     VoiceParam::Note,
+    VoiceParam::PitchChannel,
+    VoiceParam::Glide,
     VoiceParam::Choke,
     VoiceParam::Mute,
     VoiceParam::Solo,

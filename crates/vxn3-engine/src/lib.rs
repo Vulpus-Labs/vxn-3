@@ -188,7 +188,9 @@ impl Drums {
                 self.kit(v, value);
                 self.voices[v.position()].set_kit(value);
             }
-            Param::Voice(_, VoiceParam::Note) => self.notes.rebuild(&self.values),
+            Param::Voice(_, VoiceParam::Note | VoiceParam::PitchChannel) => {
+                self.notes.rebuild(&self.values);
+            }
             Param::Voice(_, VoiceParam::Mute | VoiceParam::Solo) => self.hear(),
             // A parameter a snare macro moves plays as set plus the offset.
             Param::Voice(v, vp)
@@ -246,6 +248,17 @@ impl Drums {
 
     /// Play `voice` at `velocity` (`0..=1`), as a note mapped to it would.
     pub fn hit(&mut self, voice: Voice, velocity: f32) {
+        self.strike(voice, velocity, None);
+    }
+
+    /// Play `voice` at `velocity` with its body at MIDI note `key`'s
+    /// pitch, as a note on its Pitch Channel would (ADR 0004).
+    pub fn pitched(&mut self, voice: Voice, velocity: f32, key: u8) {
+        self.strike(voice, velocity, Some(key));
+    }
+
+    /// Play `voice`, pitched to `key` if given.
+    fn strike(&mut self, voice: Voice, velocity: f32, key: Option<u8>) {
         // It chokes the other voices in its group, never itself.
         let group = self.voices[voice.position()].group();
         if group != 0 {
@@ -256,7 +269,10 @@ impl Drums {
             }
         }
         let v = &mut self.voices[voice.position()];
-        v.hit(velocity);
+        match key {
+            Some(key) => v.pitched(velocity, key),
+            None => v.hit(velocity),
+        }
         // A voice that sends keys the gate, which opens with its sound.
         if v.sends() {
             self.reverb.trigger(VOICES_LATENCY, v.softness());
@@ -349,12 +365,25 @@ impl Engine for Drums {
     }
 
     fn note(&mut self, event: NoteEvent) {
-        if let NoteEvent::On { key, velocity, .. } = event {
+        if let NoteEvent::On {
+            channel,
+            key,
+            velocity,
+        } = event
+        {
             // Learn hears every note, the map's or not.
             self.last_note.on(key);
             let notes = self.notes;
-            for v in notes.voices(key) {
-                self.hit(v, velocity);
+            // A pitched channel plays its voices at the note's pitch, and
+            // nothing from the map (ADR 0004 §1).
+            if notes.is_pitched(channel) {
+                for v in notes.pitched(channel) {
+                    self.pitched(v, velocity, key);
+                }
+            } else {
+                for v in notes.voices(key) {
+                    self.hit(v, velocity);
+                }
             }
         }
     }

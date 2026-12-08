@@ -1,6 +1,10 @@
 //! The note map (ADR 0001 §8): which voices a MIDI note plays. Each
 //! voice's Note parameter names its note; notes no voice has are
 //! ignored. Two voices may share a note; both play.
+//!
+//! A pitched voice's Pitch Channel (ADR 0004 §1) takes its channel from
+//! the map: any note on it plays the voices pitched there, at the note's
+//! pitch, and no other.
 
 use vxn3_params::{Param, Voice, VoiceParam};
 
@@ -9,6 +13,8 @@ use vxn3_params::{Param, Voice, VoiceParam};
 #[derive(Clone, Copy, Debug)]
 pub struct NoteMap {
     voices: [u16; 128],
+    /// For each MIDI channel (0-based), the voices pitched on it.
+    channels: [u16; 16],
 }
 
 const _: () = assert!(Voice::ALL.len() <= 16, "a voice's bit must fit in u16");
@@ -17,27 +23,61 @@ impl NoteMap {
     /// The map the parameter `values` (indexed by `ParamIndex`) describe.
     #[must_use]
     pub fn new(values: &[f32]) -> Self {
-        let mut map = Self { voices: [0; 128] };
+        let mut map = Self {
+            voices: [0; 128],
+            channels: [0; 16],
+        };
         map.rebuild(values);
         map
     }
 
-    /// Rebuild from the parameter `values`: after any voice's Note
-    /// changes. Fourteen reads; no allocation.
+    /// Rebuild from the parameter `values`: after any voice's Note or
+    /// Pitch Channel changes. Twenty-eight reads; no allocation.
     pub fn rebuild(&mut self, values: &[f32]) {
         self.voices = [0; 128];
+        self.channels = [0; 16];
         for v in Voice::ALL {
             let i = Param::Voice(v, VoiceParam::Note).slot();
             self.voices[note_of(values[i])] |= 1 << v.position();
+            let c = Param::Voice(v, VoiceParam::PitchChannel).slot();
+            if let Some(channel) = channel_of(values[c]) {
+                self.channels[channel] |= 1 << v.position();
+            }
         }
     }
 
     /// The voices `key` plays.
     pub fn voices(&self, key: u8) -> impl Iterator<Item = Voice> {
-        let bits = self.voices[usize::from(key & 0x7F)];
-        Voice::ALL
-            .into_iter()
-            .filter(move |v| bits & (1 << v.position()) != 0)
+        members(self.voices[usize::from(key & 0x7F)])
+    }
+
+    /// The voices pitched on MIDI `channel` (0-based); none if no voice
+    /// is, when the note map plays.
+    pub fn pitched(&self, channel: u8) -> impl Iterator<Item = Voice> {
+        members(self.channels[usize::from(channel & 0x0F)])
+    }
+
+    /// Whether any voice is pitched on MIDI `channel`.
+    #[must_use]
+    pub fn is_pitched(&self, channel: u8) -> bool {
+        self.channels[usize::from(channel & 0x0F)] != 0
+    }
+}
+
+/// The voices whose bits are set in `bits`.
+fn members(bits: u16) -> impl Iterator<Item = Voice> {
+    Voice::ALL
+        .into_iter()
+        .filter(move |v| bits & (1 << v.position()) != 0)
+}
+
+/// A Pitch Channel's plain value as a 0-based MIDI channel; `None` for
+/// Off (position 0).
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+fn channel_of(value: f32) -> Option<usize> {
+    match value.round().clamp(0.0, 16.0) as usize {
+        0 => None,
+        p => Some(p - 1),
     }
 }
 
@@ -61,6 +101,18 @@ mod tests {
         assert_eq!(one(42), [Voice::ClosedHat]);
         assert_eq!(one(75), [Voice::Claves]);
         assert!(one(60).is_empty());
+    }
+
+    #[test]
+    fn the_kick_and_toms_are_pitched_on_channels_two_to_five() {
+        let map = NoteMap::new(&DEFAULTS);
+        let on = |c| map.pitched(c).collect::<Vec<_>>();
+        assert_eq!(on(1), [Voice::Kick]);
+        assert_eq!(on(2), [Voice::LowTom]);
+        assert_eq!(on(3), [Voice::MidTom]);
+        assert_eq!(on(4), [Voice::HighTom]);
+        assert!(!map.is_pitched(0));
+        assert!(!map.is_pitched(9));
     }
 
     #[test]

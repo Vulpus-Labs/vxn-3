@@ -3,8 +3,9 @@
 //! can include this file as it is.
 //!
 //! A voice parameter is declared once and exists for each of the fourteen
-//! voices; its id is the voice's base plus its `offset`. A global's id is
-//! its own. Ids are what hosts and presets store: never change one, and
+//! voices; its id is the voice's base plus its `offset`. One a few voices
+//! have (`.only`) still has a slot on every voice, but is a parameter,
+//! with an id, only on those. A global's id is its own. Ids are what hosts and presets store: never change one, and
 //! never give a retired one to another parameter (`ids.ledger` checks).
 //! Table order is free.
 
@@ -71,6 +72,9 @@ pub struct Param {
     /// Set by the voice's kit (ADR 0002 §3), not a parameter: no host
     /// sees it, and only [`KITS`] give it values other than its default.
     pub kit: bool,
+    /// The voices that have it, by key (ADR 0004 §5); empty for every
+    /// voice. A voice parameter's only.
+    pub only: &'static [&'static str],
 }
 
 impl Param {
@@ -84,6 +88,7 @@ impl Param {
             decimals: 2,
             automatable: true,
             kit: false,
+            only: &[],
         }
     }
     const fn unit(mut self, unit: &'static str, decimals: u8) -> Self {
@@ -97,6 +102,10 @@ impl Param {
     }
     const fn kit(mut self) -> Self {
         self.kit = true;
+        self
+    }
+    const fn only(mut self, voices: &'static [&'static str]) -> Self {
+        self.only = voices;
         self
     }
 }
@@ -312,6 +321,22 @@ pub const VOICE: &[Param] = &[
     Param::new("character", "Character", 77, bip(1.0)),
     // the tape echo's send (ADR 0003), after the voice's level
     Param::new("echo_send", "Echo Send", 78, lin(0.0, 1.0, 0.0)),
+    // played at a note's pitch (ADR 0004): any note on this channel sets
+    // the body's pitch; a pitched hit glides from the one still sounding
+    Param::new("pitch_channel", "Pitch Channel", 80, steps(CHANNELS, 0))
+        .patch_state()
+        .only(PITCHED),
+    Param::new("glide", "Glide", 81, lin(0.0, 500.0, 0.0))
+        .unit("ms", 0)
+        .only(PITCHED),
+];
+
+/// The voices a note can pitch (ADR 0004).
+const PITCHED: &[&str] = &["kick", "low_tom", "mid_tom", "high_tom"];
+/// Pitch Channel's positions: Off, then MIDI channels 1–16 (position
+/// `c + 1` is the 0-based channel `c`).
+const CHANNELS: &[&str] = &[
+    "Off", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16",
 ];
 
 /// Divisions for a tempo-synced gate hold or echo: triplet, straight and
@@ -555,6 +580,7 @@ pub const VOICES: &[Voice] = &[
         base: 1000,
         body: Body::Kick,
         defaults: &[
+            ("pitch_channel", 2.0),
             ("note", 36.0),
             ("body_decay", 400.0),
             ("body_bend", 24.0),
@@ -617,6 +643,7 @@ pub const VOICES: &[Voice] = &[
         base: 1400,
         body: Body::BridgedT,
         defaults: &[
+            ("pitch_channel", 3.0),
             ("note", 41.0),
             ("body_decay", 400.0),
             ("noise_level", -30.0),
@@ -631,6 +658,7 @@ pub const VOICES: &[Voice] = &[
         base: 1500,
         body: Body::BridgedT,
         defaults: &[
+            ("pitch_channel", 4.0),
             ("note", 45.0),
             ("body_decay", 350.0),
             ("noise_level", -30.0),
@@ -645,6 +673,7 @@ pub const VOICES: &[Voice] = &[
         base: 1600,
         body: Body::BridgedT,
         defaults: &[
+            ("pitch_channel", 5.0),
             ("note", 48.0),
             ("body_decay", 300.0),
             ("noise_level", -30.0),

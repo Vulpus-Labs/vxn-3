@@ -168,7 +168,8 @@ impl NoiseHit {
         } else if self.amp <= SILENT {
             return 0.0;
         }
-        let cutoff = ctl.cutoff[i] * pitch;
+        // A pitched hit may carry it far (ADR 0004): it stays below Nyquist.
+        let cutoff = (ctl.cutoff[i] * pitch).min(0.45 * ctl.sample_rate);
         if cutoff.to_bits() != self.cutoff.to_bits() || ctl.q.to_bits() != self.q.to_bits() {
             self.cutoff = cutoff;
             self.q = ctl.q;

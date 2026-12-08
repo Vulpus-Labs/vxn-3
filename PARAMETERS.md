@@ -73,6 +73,15 @@ A voice's parameter's id is the voice's base plus the offset; its name is the vo
 | 77 | Character | -1 .. 1, bipolar | 0 |
 | 78 | Echo Send | 0 .. 1 | 0 |
 
+## A few voices'
+
+As above, on the voices named only.
+
+| offset | name | voices | range | default |
+|---:|---|---|---|---|
+| 80 | Pitch Channel (patch state) | Kick, Low Tom, Mid Tom, High Tom | Off / 1 / 2 / 3 / 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11 / 12 / 13 / 14 / 15 / 16 | Off |
+| 81 | Glide | Kick, Low Tom, Mid Tom, High Tom | 0 ms .. 500 ms | 0 ms |
+
 ## Set by the kits
 
 Not parameters (ADR 0002 §3): a voice's Kit sets its own, the machine's Kit the globals. Their ids are reserved, never reissued.
@@ -138,13 +147,13 @@ What each sets, over the voices' own defaults below.
 
 Where a voice's default differs from the table above.
 
-- **Kick**: Note 36, Body Decay 400 ms, Body Pitch Env 24 st, Noise Level -24 dB, Noise Decay 10 ms, PCM Level -60 dB, PCM Hit Kick.
+- **Kick**: Pitch Channel 2, Note 36, Body Decay 400 ms, Body Pitch Env 24 st, Noise Level -24 dB, Noise Decay 10 ms, PCM Level -60 dB, PCM Hit Kick.
 - **Snare**: Note 38, Body Decay 120 ms, Noise Decay 180 ms, PCM Level -18 dB, Reverb Send 0.3.
 - **Rim**: Note 37, Body Decay 25 ms, Body Detune 1×, Noise Level -30 dB, Noise Decay 8 ms, PCM Level -18 dB, PCM Hit Rim.
 - **Clap**: Note 39, Body Level -60 dB, Noise Decay 200 ms, Noise Bursts 4, PCM Level -18 dB, PCM Hit Clap, Reverb Send 0.2.
-- **Low Tom**: Note 41, Body Decay 400 ms, Noise Level -30 dB, PCM Level -60 dB, PCM Hit Tom.
-- **Mid Tom**: Note 45, Body Decay 350 ms, Noise Level -30 dB, PCM Level -60 dB, PCM Hit Tom.
-- **High Tom**: Note 48, Body Decay 300 ms, Noise Level -30 dB, PCM Level -60 dB, PCM Hit Tom.
+- **Low Tom**: Pitch Channel 3, Note 41, Body Decay 400 ms, Noise Level -30 dB, PCM Level -60 dB, PCM Hit Tom.
+- **Mid Tom**: Pitch Channel 4, Note 45, Body Decay 350 ms, Noise Level -30 dB, PCM Level -60 dB, PCM Hit Tom.
+- **High Tom**: Pitch Channel 5, Note 48, Body Decay 300 ms, Noise Level -30 dB, PCM Level -60 dB, PCM Hit Tom.
 - **Closed Hat**: Note 42, Choke Group 1, Body Decay 50 ms, Noise Filter High-pass, Noise Tune 7000 Hz, Noise Decay 50 ms, PCM Level -60 dB.
 - **Open Hat**: Note 46, Choke Group 1, Body Decay 450 ms, Noise Filter High-pass, Noise Tune 7000 Hz, Noise Decay 450 ms, PCM Level -60 dB.
 - **Crash**: Note 49, Body Level -12 dB, Body Decay 1500 ms, Noise Filter High-pass, Noise Tune 5000 Hz, Noise Decay 1500 ms, PCM Hit Crash, PCM Decay 2000 ms.

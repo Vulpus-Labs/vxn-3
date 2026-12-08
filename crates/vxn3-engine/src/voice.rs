@@ -10,6 +10,11 @@
 //! Each slot plays a hit's three layers: its body (0005–0007), its noise
 //! (0008, 0009) and its PCM sound (0010). A hit ends when all three
 //! have.
+//!
+//! A pitched hit (ADR 0004) lands its body on a MIDI note: one ratio on
+//! the whole hit, as Variation's jitter is, and the DAC's clock with it
+//! at Pitch: Clock. It fades the voice's sounding hits, and may glide
+//! from the note the last one was heading to.
 
 use crate::body::{self, Body, BodyCtl, Strike};
 use crate::chain::Chain;
@@ -29,8 +34,13 @@ pub const SLOTS: usize = 3;
 /// How long a stolen slot takes to fade out.
 const FADE_MS: f32 = 2.0;
 
-/// A choke's fade (ADR 0001 §8).
+/// A choke's fade (ADR 0001 §8), and a pitched hit's of the voice's
+/// sounding hits (ADR 0004 §3).
 const CHOKE_MS: f32 = 3.0;
+
+/// How far a note may move a voice's body from its own pitch, in
+/// semitones: Tune's range (ADR 0004 §2).
+const NOTE_REACH: f32 = 24.0;
 
 /// How fast level and pan glide.
 const SMOOTH_MS: f32 = 5.0;
@@ -133,8 +143,13 @@ struct Slot {
     hit: u32,
     velocity: f32,
     body: Body,
-    /// The hit's pitch offset, a ratio (Variation's jitter; 1 at 0).
+    /// The hit's pitch offset, a ratio: its note's (ADR 0004) and
+    /// Variation's jitter; 1 for an unpitched hit at Variation 0.
     pitch: f32,
+    /// Glide's offset from `pitch` still to slide, in semitones, and its
+    /// step a sample (ADR 0004 §4); 0 when not gliding.
+    glide: f32,
+    glide_step: f32,
     /// The hit's decay time's scale (Variation's jitter; 1 at 0).
     decay_scale: f32,
     /// The hit's noise.
@@ -156,6 +171,8 @@ impl Slot {
         velocity: 0.0,
         body: Body::None,
         pitch: 1.0,
+        glide: 0.0,
+        glide_step: 0.0,
         decay_scale: 1.0,
         noise: NoiseHit::IDLE,
         pcm: PcmHit::IDLE,
@@ -190,7 +207,7 @@ impl Slot {
                 decay.powf(1.0 / self.decay_scale)
             }
         };
-        let strike = Strike {
+        let mut strike = Strike {
             pitch: self.pitch,
             decay: scale(ctl.decay),
         };
@@ -199,6 +216,13 @@ impl Slot {
         for i in 0..n {
             if self.state == SlotState::Idle {
                 return;
+            }
+            // Glide: the offset slides to 0, and the hit's pitch with it.
+            if self.glide == 0.0 {
+                strike.pitch = self.pitch;
+            } else {
+                strike.pitch = self.pitch * (self.glide / 12.0).exp2();
+                self.glide = toward_zero(self.glide, self.glide_step);
             }
             // Each layer's envelope and level, for a quantiser placed
             // before the envelope: the loudest slot's.
@@ -212,10 +236,10 @@ impl Slot {
                 e[i] = e[i].max(v * g);
             }
             layers[0][i] += self.body.tick(ctl, i, strike) * g[0];
-            layers[1][i] += self.noise.tick(nctl, i, self.pitch, noise_decay) * g[1];
+            layers[1][i] += self.noise.tick(nctl, i, strike.pitch, noise_decay) * g[1];
             // A PCM layer strikes only once the ROM is loaded.
             if let Some(rom) = rom {
-                layers[2][i] += self.pcm.tick(pctl, &rom.reader, i, self.pitch, pcm_decay) * g[2];
+                layers[2][i] += self.pcm.tick(pctl, &rom.reader, i, strike.pitch, pcm_decay) * g[2];
             }
             if self.state == SlotState::Fading {
                 self.fade -= self.step;
@@ -322,6 +346,16 @@ pub struct VoiceState {
     rng: u32,
     /// The voice's clock's scale from the last hit's jitter.
     clock_scale: f32,
+    /// The last hit's note's ratio, which the clock follows at Pitch:
+    /// Clock (1 for an unpitched hit), and the clock's glide still to
+    /// slide, in semitones, with its step a sample (ADR 0004 §2, §4).
+    note_ratio: f32,
+    clock_glide: (f32, f32),
+    /// The last hit's note, in semitones from the voice's own pitch, if
+    /// it was pitched: where a pitched hit glides from.
+    last_note: Option<f32>,
+    /// Glide, in ms.
+    glide_ms: f32,
     /// A metal voice's bank, band-pass and settings.
     metal: Option<(body::Metal, SquareBank, Svf)>,
     prefilters: [OnePole; LAYERS],
@@ -441,6 +475,10 @@ impl VoiceState {
             variation: get(VoiceParam::Variation) / 100.0,
             rng: seed(voice),
             clock_scale: 1.0,
+            note_ratio: 1.0,
+            clock_glide: (0.0, 0.0),
+            last_note: None,
+            glide_ms: get(VoiceParam::Glide),
             metal: body::metal(voice).map(|m| {
                 let band = Svf::new(m.band, m.q, sample_rate);
                 (m, SquareBank::new(m.count, BANK_PHASES), band)
@@ -479,12 +517,19 @@ impl VoiceState {
     fn retune(&mut self) {
         let sr = self.sample_rate;
         // The clock tracks the voice's Tune (not a layer's own tune).
-        let octaves = if self.dac.tracks {
-            self.tunes.0 / 12.0
+        // A pitched hit's note moves it too, gliding as the hit does.
+        let (octaves, note) = if self.dac.tracks {
+            let glide = self.clock_glide.0;
+            let note = if glide == 0.0 {
+                self.note_ratio
+            } else {
+                self.note_ratio * (glide / 12.0).exp2()
+            };
+            (self.tunes.0 / 12.0, note)
         } else {
-            0.0
+            (0.0, 1.0)
         };
-        self.dac.running = self.dac.clock * octaves.exp2() * self.clock_scale;
+        self.dac.running = self.dac.clock * octaves.exp2() * self.clock_scale * note;
         self.hold.set_clock(self.dac.running, sr);
         if self.dac.prefilter > 0.0 {
             let cutoff = self.dac.prefilter_cutoff();
@@ -518,7 +563,9 @@ impl VoiceState {
             }
             // The engine hears mute and solo across the kit
             // (`set_heard`), and plays a kit's values through the rest.
-            VoiceParam::Mute | VoiceParam::Solo | VoiceParam::Kit => {}
+            // The engine routes a pitched voice's channel (the note map).
+            VoiceParam::Mute | VoiceParam::Solo | VoiceParam::Kit | VoiceParam::PitchChannel => {}
+            VoiceParam::Glide => self.glide_ms = value,
             VoiceParam::Pan => self.pan.set(value),
             VoiceParam::Send => self.send.set(value),
             VoiceParam::EchoSend => self.echo.set(value),
@@ -742,9 +789,45 @@ impl VoiceState {
         }
     }
 
-    /// Play a hit at `velocity`, reading the voice's parameters from
-    /// `values`.
+    /// Play a hit at `velocity`, at the voice's own pitch.
     pub fn hit(&mut self, velocity: f32) {
+        self.strike(velocity, None);
+    }
+
+    /// Play a hit at `velocity` with its body at MIDI note `key`'s pitch
+    /// (ADR 0004): mono, gliding from a sounding pitched hit.
+    pub fn pitched(&mut self, velocity: f32, key: u8) {
+        self.strike(velocity, Some(key));
+    }
+
+    /// `key`'s pitch in semitones from the voice's own, within
+    /// [`NOTE_REACH`].
+    fn note_semis(&self, key: u8) -> f32 {
+        let hz = 440.0 * ((f32::from(key) - 69.0) / 12.0).exp2();
+        (12.0 * (hz / body::pitch(self.voice)).log2()).clamp(-NOTE_REACH, NOTE_REACH)
+    }
+
+    /// A hit at `note` (semitones from the voice's own pitch) or at the
+    /// voice's own (`None`) begins: a pitched hit fades every sounding
+    /// hit (mono), and returns the glide it starts with, its offset and
+    /// step a sample, if one was `sounding` toward another note.
+    fn begin_note(&mut self, note: Option<f32>, sounding: bool) -> Option<(f32, f32)> {
+        let glide = match (note, self.last_note) {
+            (Some(to), Some(from)) if sounding && self.glide_ms > 0.0 => {
+                let steps = self.glide_ms * 0.001 * self.sample_rate;
+                Some((from - to, (from - to).abs() / steps.max(1.0)))
+            }
+            _ => None,
+        };
+        self.last_note = note;
+        if note.is_some() {
+            self.choke();
+        }
+        glide
+    }
+
+    /// Play a hit at `velocity`, pitched to `key` if given.
+    fn strike(&mut self, velocity: f32, key: Option<u8>) {
         // The ROM, if its thread has finished since: one atomic load.
         if self.rom.is_none() {
             self.rom = Rom::ready();
@@ -756,9 +839,12 @@ impl VoiceState {
         self.rechain();
         // Struck from rest: what changed while it was quiet applies at
         // once, not as a glide into the hit.
-        if !self.active() && self.tail == 0 {
+        let sounding_before = self.active();
+        if !sounding_before && self.tail == 0 {
             self.snap();
         }
+        let note = key.map(|k| self.note_semis(k));
+        let glide = self.begin_note(note, sounding_before);
         let sounding = self
             .slots
             .iter()
@@ -788,20 +874,28 @@ impl VoiceState {
         self.hits = self.hits.wrapping_add(1);
         // Variation: at 0, every hit the same; above, small offsets and a
         // fresh noise seed from the voice's PRNG.
+        let clock = (self.clock_scale, self.note_ratio, self.clock_glide);
         let (pitch, decay_scale, seed) = if self.variation > 0.0 {
             let v = self.variation;
             let cents = self.bipolar() * JITTER_CENTS * v;
             let decay = 1.0 + self.bipolar() * JITTER_DECAY * v;
             self.clock_scale = 1.0 + self.bipolar() * JITTER_CLOCK * v;
-            self.retune();
             ((cents / 1200.0).exp2(), decay, self.next_random())
         } else {
-            if self.clock_scale.to_bits() != 1f32.to_bits() {
-                self.clock_scale = 1.0;
-                self.retune();
-            }
+            self.clock_scale = 1.0;
             (1.0, 1.0, seed(self.voice))
         };
+        // The note's ratio: the body lands on it whatever Tune and the
+        // kit's Body Tune say; the other layers keep their offsets.
+        self.note_ratio = note.map_or(1.0, |semis| {
+            ((semis - self.tunes.0 - self.tunes.1) / 12.0).exp2()
+        });
+        let pitch = pitch * self.note_ratio;
+        let (glide, glide_step) = glide.unwrap_or((0.0, 0.0));
+        self.clock_glide = (glide, glide_step);
+        if (self.clock_scale, self.note_ratio, self.clock_glide) != clock {
+            self.retune();
+        }
         // The PCM variant (round-robin): the first at Variation 0; above,
         // another than the last, from the PRNG.
         #[allow(clippy::cast_possible_truncation)]
@@ -822,6 +916,8 @@ impl VoiceState {
                 Body::None
             },
             pitch,
+            glide,
+            glide_step,
             decay_scale,
             noise: if self.noise_gain.target() > 0.0 {
                 let (count, spacing) = self.bursts;
@@ -1020,6 +1116,13 @@ impl VoiceState {
             self.snap();
             return;
         }
+        // A glide moves the clock a block at a time.
+        if self.clock_glide.0 != 0.0 {
+            #[allow(clippy::cast_precision_loss)]
+            let step = self.clock_glide.1 * n as f32;
+            self.clock_glide.0 = toward_zero(self.clock_glide.0, step);
+            self.retune();
+        }
         self.control(n, table);
         self.noise_control(n);
         self.pcm_control(n);
@@ -1196,6 +1299,15 @@ impl VoiceState {
             hit: s.hit,
             velocity: s.velocity,
         })
+    }
+}
+
+/// `x` moved `step` toward 0, stopping there.
+fn toward_zero(x: f32, step: f32) -> f32 {
+    if x > 0.0 {
+        (x - step).max(0.0)
+    } else {
+        (x + step).min(0.0)
     }
 }
 
