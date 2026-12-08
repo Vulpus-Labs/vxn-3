@@ -6,8 +6,7 @@
 //! rewrites it) and to render reviewing previews.
 //!
 //! One page group, `view`: page 0 the mixer, pages 1–14 the voices. The
-//! reverb, return and bus sit fixed at the right; master and era in the
-//! header. Each control's kind follows its parameter's: knobs for ranges,
+//! reverb, return and bus sit fixed at the right; master in the header. Each control's kind follows its parameter's: knobs for ranges,
 //! toggles for toggles, selectors for up to four positions, drop-downs
 //! beyond.
 
@@ -99,6 +98,8 @@ fn abbrev(label: &str) -> String {
         "2-pole" => "2".into(),
         "4-pole" => "4".into(),
         "6-pole" => "6".into(),
+        "Clock" => "CLK".into(),
+        "Resample" => "SMP".into(),
         other => other.to_uppercase(),
     }
 }
@@ -474,7 +475,7 @@ fn header(p: &mut Plate) {
         x += 38.0;
     }
 
-    // Presets, between the tabs and era: the name (‹ › step, a click
+    // Presets, between the tabs and master: the name (‹ › step, a click
     // browses), then save, save as and init.
     let (px, pw) = (x + 18.0, 176.0);
     p.well(px, 12.0, pw, 18.0);
@@ -498,12 +499,12 @@ fn header(p: &mut Plate) {
         p.bind(name, format!("Box::new({binding})"));
     }
 
-    // Era and master, at the header's right.
+    // Master, at the header's right.
     p.grid(
-        &[g("era", "ERA"), g("master", "MASTER")],
-        RX + RW - 120.0,
+        &[g("master", "MASTER")],
+        RX + RW - 60.0,
         8.0,
-        2,
+        1,
         60.0,
         60.0,
         28.0,
@@ -551,7 +552,7 @@ fn column(p: &mut Plate) {
             g("return_level", "LEVEL"),
             g("return_degrade", "DAC"),
             g("return_clock", "CLOCK"),
-            g("return_bits", "BITS"),
+            g("return_dac_bits", "BITS"),
             g("return_law", "LAW"),
         ],
         RX,
@@ -715,38 +716,14 @@ fn voice_page(p: &mut Plate, n: usize, voice: &Voice) {
     let (k, ch) = (34.0, 70.0);
     let lw = (PW - 16.0) / 3.0;
     let top = PY;
-    let lh = 288.0;
+    let lh = 184.0;
     let bursts = voice.body == Body::None;
 
-    // The three layers, each with its synthesis and its DAC.
-    let layer = |p: &mut Plate,
-                 x: f32,
-                 title: &str,
-                 accent: &str,
-                 synth: &[Item],
-                 dac: Option<[Item; 5]>| {
+    // The three layers' synthesis; whether each goes through the DAC is
+    // the DAC section's.
+    let layer = |p: &mut Plate, x: f32, title: &str, accent: &str, synth: &[Item]| {
         p.section(x, top, lw, lh, title, accent);
         p.grid(synth, x, top + 26.0, 4, lw / 4.0, ch, k);
-        if let Some(dac) = dac {
-            let dy = top + lh - 98.0;
-            let _ = writeln!(
-                p.art(),
-                "  <rect x=\"{}\" y=\"{dy}\" width=\"{}\" height=\"90\" rx=\"4\" fill=\"#202226\" stroke=\"{EDGE}\"/>",
-                x + 6.0,
-                lw - 12.0
-            );
-            p.text(x + 14.0, dy + 13.0, 7.5, DAC, "start", 1.5, "DAC");
-            p.grid(&dac, x + 6.0, dy + 14.0, 5, (lw - 12.0) / 5.0, ch, 26.0);
-        }
-    };
-    let dac = |layer: &str| {
-        [
-            v(voice, "", &format!("{layer}_degrade"), "ON"),
-            v(voice, "", &format!("{layer}_bits"), "BITS"),
-            v(voice, "", &format!("{layer}_law"), "LAW"),
-            v(voice, "", &format!("{layer}_prefilter"), "INPUT"),
-            v(voice, "", &format!("{layer}_env_at"), "ENV"),
-        ]
     };
 
     let body: Vec<Item> = match voice.body {
@@ -792,7 +769,7 @@ fn voice_page(p: &mut Plate, n: usize, voice: &Voice) {
             "NOISE AND PCM ONLY",
         );
     } else {
-        layer(p, PX, title, BODY, &body, Some(dac("body")));
+        layer(p, PX, title, BODY, &body);
     }
 
     let mut noise = vec![
@@ -807,7 +784,7 @@ fn voice_page(p: &mut Plate, n: usize, voice: &Voice) {
         noise.push(v(voice, "", "noise_bursts", "BURSTS"));
         noise.push(v(voice, "", "noise_spacing", "SPACING"));
     }
-    layer(p, PX + lw + 8.0, "NOISE", NOISE, &noise, Some(dac("noise")));
+    layer(p, PX + lw + 8.0, "NOISE", NOISE, &noise);
 
     let pcm = [
         v(voice, "", "pcm_level", "LEVEL"),
@@ -816,25 +793,52 @@ fn voice_page(p: &mut Plate, n: usize, voice: &Voice) {
         v(voice, "", "pcm_hit", "HIT").wide(58.0),
         v(voice, "", "velocity_pcm", "VEL > PCM"),
     ];
-    layer(p, PX + 2.0 * (lw + 8.0), "PCM", PCM, &pcm, Some(dac("pcm")));
+    layer(p, PX + 2.0 * (lw + 8.0), "PCM", PCM, &pcm);
 
-    // The voice's clock, chain and own controls along the bottom.
+    // The voice's DAC, chain and own controls along the bottom.
     let by = top + lh + 8.0;
     let bh = PY + PH - by;
     let dw = 236.0;
-    p.section(PX, by, dw, bh, "CLOCK", DAC);
+    p.section(PX, by, dw, bh, "DAC", DAC);
+    // The voice's: its machine's clock, bits and pitching, and which
+    // layers go through.
+    let mut own = vec![
+        v(voice, "", "dac_clock", "CLOCK").wide(62.0),
+        v(voice, "", "dac_bits", "BITS"),
+        v(voice, "", "pitch", "PITCH"),
+    ];
+    if !body.is_empty() {
+        own.push(v(voice, "", "body_degrade", "BODY"));
+    }
+    own.push(v(voice, "", "noise_degrade", "NOISE"));
+    own.push(v(voice, "", "pcm_degrade", "PCM"));
+    p.grid(&own, PX, by + 26.0, 3, dw / 3.0, ch, k);
+    // The machine's, shared by every voice: on each voice's page, so
+    // each control named for the page.
+    let shared = |key: &str, label: &'static str| Item {
+        name: format!("{}_{key}", voice.key),
+        ..g(key, label)
+    };
+    let my = by + 26.0 + 2.0 * ch + 4.0;
+    let _ = writeln!(
+        p.art(),
+        "  <rect x=\"{}\" y=\"{my}\" width=\"{}\" height=\"{}\" rx=\"4\" fill=\"#202226\" stroke=\"{EDGE}\"/>",
+        PX + 6.0,
+        dw - 12.0,
+        2.0 * ch + 18.0
+    );
+    p.text(PX + 14.0, my + 13.0, 7.5, DAC, "start", 1.5, "EVERY VOICE");
     p.grid(
         &[
-            v(voice, "", "clock", "CLOCK"),
-            v(voice, "", "track", "TRACK"),
-            v(voice, "", "recon_cutoff", "CUTOFF"),
-            v(voice, "", "recon", "RECON"),
-            v(voice, "", "recon_tracks", "FOLLOW"),
+            shared("dac_law", "LAW"),
+            shared("dac_recon", "RECON"),
+            shared("dac_envelope", "ENV"),
+            shared("dac_input", "INPUT"),
         ],
-        PX,
-        by + 26.0,
-        3,
-        dw / 3.0,
+        PX + 6.0,
+        my + 16.0,
+        2,
+        (dw - 12.0) / 2.0,
         ch,
         k,
     );
@@ -915,9 +919,9 @@ fn voice_page(p: &mut Plate, n: usize, voice: &Voice) {
         &format!("{}_out", voice.key),
         &voice_meter(voice),
         vx + vw - 24.0,
-        by + 30.0,
+        by + 140.0,
         12.0,
-        bh - 52.0,
+        bh - 162.0,
         "OUT",
     );
     p.page = None;

@@ -36,3 +36,25 @@ fn every_row_has_an_id_and_they_differ() {
     ids.dedup();
     assert_eq!(ids.len(), COUNT);
 }
+
+#[test]
+fn the_dacs_labels_name_their_rates_and_depths() {
+    use vxn3_params::def::{self, DAC_BITS, DAC_CLOCKS, Kind};
+    let labels = |key: &str| match def::VOICE.iter().find(|p| p.key == key).map(|p| p.kind) {
+        Some(Kind::Stepped { labels, .. }) => labels,
+        other => panic!("{key}: {other:?}"),
+    };
+    let clocks: Vec<f32> = labels("dac_clock")
+        .iter()
+        .map(|l| l.trim_end_matches(" kHz").parse::<f32>().unwrap() * 1_000.0)
+        .collect();
+    assert_eq!(clocks.len(), DAC_CLOCKS.len());
+    for (l, c) in clocks.iter().zip(DAC_CLOCKS) {
+        assert!((l - c).abs() < 0.5, "{l} {c}");
+    }
+    let bits: Vec<u32> = labels("dac_bits")
+        .iter()
+        .map(|l| l.parse().unwrap())
+        .collect();
+    assert_eq!(bits, DAC_BITS);
+}

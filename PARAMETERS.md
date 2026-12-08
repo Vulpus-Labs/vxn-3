@@ -22,8 +22,8 @@ Generated from `crates/vxn3-params/src/def.rs` by its tests (`VXN3_BLESS=1 cargo
 | 113 | Return Level | -60 dB .. 6 dB | 0 dB |
 | 114 | Return Degrade | Off / On | On |
 | 115 | Return Clock | 4000 Hz .. 48000 Hz, exp (mid 16000 Hz) | 24000 Hz |
-| 116 | Return Bits | 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11 / 12 / 13 / 14 / 15 / 16 / Off | 12 |
 | 117 | Return Law | Linear / µ-law | Linear |
+| 118 | Return Bits | 12 / 8 / 4 | 12 |
 | 200 | Clip Drive | 0 dB .. 24 dB | 0 dB |
 | 201 | Glue Threshold | -40 dB .. 0 dB | -12 dB |
 | 202 | Glue Ratio | 1:1 .. 10:1, exp (mid 2:1) | 2:1 |
@@ -34,7 +34,10 @@ Generated from `crates/vxn3-params/src/def.rs` by its tests (`VXN3_BLESS=1 cargo
 | 300 | Snare Weight | -1 .. 1, bipolar | 0 |
 | 301 | Snare Crack | -1 .. 1, bipolar | 0 |
 | 302 | Snare Size | -1 .. 1, bipolar | 0 |
-| 303 | Era | 0 .. 1 | 0 |
+| 400 | DAC Law | Linear / µ-law | µ-law |
+| 401 | DAC Reconstruction | Off / 2-pole / 4-pole / 6-pole | 4-pole |
+| 402 | DAC Envelope | Degrade, then envelope / Envelope, then degrade | Degrade, then envelope |
+| 403 | DAC Input Filter | 0 .. 1 | 0 |
 
 ## Every voice's
 
@@ -85,26 +88,9 @@ A voice's parameter's id is the voice's base plus the offset; its name is the vo
 | 31 | PCM Tune | -24 st .. 24 st, bipolar | 0 st |
 | 32 | PCM Decay | 5 ms .. 5000 ms, exp (mid 250 ms) | 250 ms |
 | 33 | PCM Hit | Kick / Snare / Rim / Clap / Tom / Crash / Ride / Jingle | Snare |
-| 40 | Clock | 2000 Hz .. 48000 Hz, exp (mid 12000 Hz) | 48000 Hz |
-| 41 | Clock Track | 0 .. 1 | 1 |
-| 42 | Reconstruction | Off / 2-pole / 4-pole / 6-pole | 4-pole |
-| 43 | Reconstruction Tracks Clock | Off / On | On |
-| 44 | Reconstruction Cutoff | 1000 Hz .. 20000 Hz, exp (mid 8000 Hz) | 12000 Hz |
-| 45 | Body Degrade | Off / On | Off |
-| 46 | Body Bits | 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11 / 12 / 13 / 14 / 15 / 16 / Off | 12 |
-| 47 | Body Law | Linear / µ-law | Linear |
-| 48 | Body Input Filter | 0 .. 1 | 0 |
-| 49 | Body Envelope | Degrade, then envelope / Envelope, then degrade | Degrade, then envelope |
-| 50 | Noise Degrade | Off / On | Off |
-| 51 | Noise Bits | 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11 / 12 / 13 / 14 / 15 / 16 / Off | 12 |
-| 52 | Noise Law | Linear / µ-law | Linear |
-| 53 | Noise Input Filter | 0 .. 1 | 0 |
-| 54 | Noise Envelope | Degrade, then envelope / Envelope, then degrade | Degrade, then envelope |
-| 55 | PCM Degrade | Off / On | On |
-| 56 | PCM Bits | 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11 / 12 / 13 / 14 / 15 / 16 / Off | 8 |
-| 57 | PCM Law | Linear / µ-law | µ-law |
-| 58 | PCM Input Filter | 0 .. 1 | 0 |
-| 59 | PCM Envelope | Degrade, then envelope / Envelope, then degrade | Degrade, then envelope |
+| 45 | Body DAC | Off / On | Off |
+| 50 | Noise DAC | Off / On | Off |
+| 55 | PCM DAC | Off / On | On |
 | 60 | Drive | 0 .. 1 | 0 |
 | 61 | Tilt | -12 dB .. 12 dB, bipolar | 0 dB |
 | 62 | Transient | -1 .. 1, bipolar | 0 |
@@ -112,6 +98,9 @@ A voice's parameter's id is the voice's base plus the offset; its name is the vo
 | 64 | Velocity to PCM | 0 % .. 100 % | 0 % |
 | 65 | Mute | Off / On | Off |
 | 66 | Solo | Off / On | Off |
+| 67 | Clock | 25 kHz / 26.04 kHz / 28 kHz / 35 kHz / 40 kHz | 25 kHz |
+| 68 | Bits | 12 / 8 / 4 | 8 |
+| 69 | Pitch | Clock / Resample | Clock |
 
 ## Voices' own defaults
 

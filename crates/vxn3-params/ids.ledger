@@ -18,6 +18,7 @@
 115 return_clock
 116 return_bits
 117 return_law
+118 return_dac_bits
 200 clip_drive
 201 glue_threshold
 202 glue_ratio
@@ -29,6 +30,10 @@
 301 crack
 302 size
 303 era
+400 dac_law
+401 dac_recon
+402 dac_envelope
+403 dac_input
 1000 kick.level
 1001 kick.pan
 1002 kick.tune
@@ -82,6 +87,9 @@
 1064 kick.velocity_pcm
 1065 kick.mute
 1066 kick.solo
+1067 kick.dac_clock
+1068 kick.dac_bits
+1069 kick.pitch
 1100 snare.level
 1101 snare.pan
 1102 snare.tune
@@ -135,6 +143,9 @@
 1164 snare.velocity_pcm
 1165 snare.mute
 1166 snare.solo
+1167 snare.dac_clock
+1168 snare.dac_bits
+1169 snare.pitch
 1200 rim.level
 1201 rim.pan
 1202 rim.tune
@@ -188,6 +199,9 @@
 1264 rim.velocity_pcm
 1265 rim.mute
 1266 rim.solo
+1267 rim.dac_clock
+1268 rim.dac_bits
+1269 rim.pitch
 1300 clap.level
 1301 clap.pan
 1302 clap.tune
@@ -241,6 +255,9 @@
 1364 clap.velocity_pcm
 1365 clap.mute
 1366 clap.solo
+1367 clap.dac_clock
+1368 clap.dac_bits
+1369 clap.pitch
 1400 low_tom.level
 1401 low_tom.pan
 1402 low_tom.tune
@@ -294,6 +311,9 @@
 1464 low_tom.velocity_pcm
 1465 low_tom.mute
 1466 low_tom.solo
+1467 low_tom.dac_clock
+1468 low_tom.dac_bits
+1469 low_tom.pitch
 1500 mid_tom.level
 1501 mid_tom.pan
 1502 mid_tom.tune
@@ -347,6 +367,9 @@
 1564 mid_tom.velocity_pcm
 1565 mid_tom.mute
 1566 mid_tom.solo
+1567 mid_tom.dac_clock
+1568 mid_tom.dac_bits
+1569 mid_tom.pitch
 1600 high_tom.level
 1601 high_tom.pan
 1602 high_tom.tune
@@ -400,6 +423,9 @@
 1664 high_tom.velocity_pcm
 1665 high_tom.mute
 1666 high_tom.solo
+1667 high_tom.dac_clock
+1668 high_tom.dac_bits
+1669 high_tom.pitch
 1700 closed_hat.level
 1701 closed_hat.pan
 1702 closed_hat.tune
@@ -453,6 +479,9 @@
 1764 closed_hat.velocity_pcm
 1765 closed_hat.mute
 1766 closed_hat.solo
+1767 closed_hat.dac_clock
+1768 closed_hat.dac_bits
+1769 closed_hat.pitch
 1800 open_hat.level
 1801 open_hat.pan
 1802 open_hat.tune
@@ -506,6 +535,9 @@
 1864 open_hat.velocity_pcm
 1865 open_hat.mute
 1866 open_hat.solo
+1867 open_hat.dac_clock
+1868 open_hat.dac_bits
+1869 open_hat.pitch
 1900 crash.level
 1901 crash.pan
 1902 crash.tune
@@ -559,6 +591,9 @@
 1964 crash.velocity_pcm
 1965 crash.mute
 1966 crash.solo
+1967 crash.dac_clock
+1968 crash.dac_bits
+1969 crash.pitch
 2000 ride.level
 2001 ride.pan
 2002 ride.tune
@@ -612,6 +647,9 @@
 2064 ride.velocity_pcm
 2065 ride.mute
 2066 ride.solo
+2067 ride.dac_clock
+2068 ride.dac_bits
+2069 ride.pitch
 2100 cowbell.level
 2101 cowbell.pan
 2102 cowbell.tune
@@ -665,6 +703,9 @@
 2164 cowbell.velocity_pcm
 2165 cowbell.mute
 2166 cowbell.solo
+2167 cowbell.dac_clock
+2168 cowbell.dac_bits
+2169 cowbell.pitch
 2200 claves.level
 2201 claves.pan
 2202 claves.tune
@@ -718,6 +759,9 @@
 2264 claves.velocity_pcm
 2265 claves.mute
 2266 claves.solo
+2267 claves.dac_clock
+2268 claves.dac_bits
+2269 claves.pitch
 2300 tambourine.level
 2301 tambourine.pan
 2302 tambourine.tune
@@ -771,3 +815,6 @@
 2364 tambourine.velocity_pcm
 2365 tambourine.mute
 2366 tambourine.solo
+2367 tambourine.dac_clock
+2368 tambourine.dac_bits
+2369 tambourine.pitch

@@ -43,31 +43,6 @@ const DEGRADE: [VoiceParam; LAYERS] = [
     VoiceParam::NoiseDegrade,
     VoiceParam::PcmDegrade,
 ];
-/// The layers' bit depths.
-const BITS: [VoiceParam; LAYERS] = [
-    VoiceParam::BodyBits,
-    VoiceParam::NoiseBits,
-    VoiceParam::PcmBits,
-];
-/// The layers' quantising laws.
-const LAW: [VoiceParam; LAYERS] = [
-    VoiceParam::BodyLaw,
-    VoiceParam::NoiseLaw,
-    VoiceParam::PcmLaw,
-];
-/// The layers' envelope positions.
-const ENV_AT: [VoiceParam; LAYERS] = [
-    VoiceParam::BodyEnvAt,
-    VoiceParam::NoiseEnvAt,
-    VoiceParam::PcmEnvAt,
-];
-/// The layers' input filters.
-const PREFILTER: [VoiceParam; LAYERS] = [
-    VoiceParam::BodyPrefilter,
-    VoiceParam::NoisePrefilter,
-    VoiceParam::PcmPrefilter,
-];
-
 /// Variation's jitter at 100 % (ADR 0001 §8; 0030's starting point, to
 /// be settled by ear): tune in cents, decay and clock as fractions.
 const JITTER_CENTS: f32 = 15.0;
@@ -82,77 +57,39 @@ const BANK_PHASES: [f32; MAX_SQUARES] = [0.0, 0.37, 0.71, 0.19, 0.53, 0.88];
 /// −120 dB, where a layer is silent.
 const MIN_SCALE: f32 = 1e-6;
 
-/// A voice's modelled DAC's settings (ADR 0001 §5), as plain values.
+/// A voice's modelled DAC's settings (ADR 0001 §5), as plain values:
+/// the voice's clock, bits and pitch, and the machine's design (the
+/// globals Law, Reconstruction, Envelope and Input Filter).
 #[derive(Clone, Copy, Debug)]
 struct DacSettings {
-    /// The base clock, before tracking.
+    /// The base clock, in Hz.
     clock: f32,
-    /// How far the clock follows Tune, `0..=1`.
-    track: f32,
+    /// Tune moves the clock (Pitch at Clock); else the clock stays and
+    /// the hit is resampled before it.
+    tracks: bool,
     /// The clock as it runs: the base clock tracking Tune, with
     /// Variation's jitter.
     running: f32,
-    /// Each layer's envelope applied before the DAC (Envelope, then
+    /// The layers' envelopes applied before the DAC (Envelope, then
     /// degrade) rather than after it.
-    env_first: [bool; LAYERS],
-    /// Each layer's input filter, `0..=1`; 0 is off.
-    prefilter: [f32; LAYERS],
-    /// Each layer's Bits position.
-    bits: [f32; LAYERS],
-    /// Each layer's Law position.
-    laws: [f32; LAYERS],
+    env_first: bool,
+    /// The input filter, `0..=1`; 0 is off.
+    prefilter: f32,
+    /// The Bits position.
+    bits: f32,
+    /// The Law position.
+    law: f32,
     /// Reconstruction poles: 0 (off), 2, 4, 6.
     poles: usize,
-    tracks: bool,
-    cutoff: f32,
-    /// The Era macro, `0..=1`.
-    era: f32,
 }
 
 impl DacSettings {
-    /// A layer's input filter's cutoff at `amount` (above 0): a gentle
-    /// one-pole from twice the clock (amount near 0) down to half the
-    /// clock, its Nyquist (amount 1).
-    fn prefilter_cutoff(&self, amount: f32) -> f32 {
-        dac::prefilter_cutoff(self.running, amount)
+    /// The input filter's cutoff (amount above 0): a gentle one-pole
+    /// from twice the clock (amount near 0) down to half the clock, its
+    /// Nyquist (amount 1).
+    fn prefilter_cutoff(&self) -> f32 {
+        dac::prefilter_cutoff(self.running, self.prefilter)
     }
-
-    /// The reconstruction filter's cutoff.
-    fn recon_cutoff(&self) -> f32 {
-        if self.tracks {
-            dac::RECON_TRACKING * self.running
-        } else {
-            self.cutoff
-        }
-    }
-}
-
-/// Era at 1 (ADR 0001 §5; a first path, to be set by ear): the clock
-/// two octaves down, six bits fewer, the reconstruction one 2-pole step
-/// gentler (never below 2 poles, and an absent filter stays absent).
-const ERA_OCTAVES: f32 = 2.0;
-const ERA_BITS: f32 = 6.0;
-
-/// Era's offsets to a layer's Bits position: `era` in `0..=1`; Off (13)
-/// counts as 17 bits, so Era reaches it too.
-fn era_bits(bits: f32, era: f32) -> f32 {
-    bits.round().min(13.0) - ERA_BITS * era
-}
-
-/// Era's offset to the reconstruction's poles.
-#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-fn era_poles(poles: usize, era: f32) -> usize {
-    if poles == 0 {
-        0
-    } else {
-        poles.saturating_sub(2 * era.round() as usize).max(2)
-    }
-}
-
-/// A Reconstruction parameter's position as poles.
-#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-fn poles(position: f32) -> usize {
-    2 * (position.round().clamp(0.0, 3.0) as usize)
 }
 
 /// Where a slot is in its life.
@@ -362,6 +299,7 @@ pub struct VoiceState {
     /// A metal voice's bank, band-pass and settings.
     metal: Option<(body::Metal, SquareBank, Svf)>,
     prefilters: [OnePole; LAYERS],
+    /// The voice's quantiser, one per layer for the hold.
     quantisers: [Quantiser; LAYERS],
     recon: Reconstruction,
     /// Samples still to run through the hold after the last slot ends.
@@ -391,18 +329,16 @@ impl VoiceState {
         let get = |p| values[at(voice, p)];
         let level = level_gain(get(VoiceParam::Level));
         let pan = get(VoiceParam::Pan);
+        let global = |g| values[Param::Global(g).index().0 as usize];
         let dac = DacSettings {
-            clock: get(VoiceParam::Clock),
-            track: get(VoiceParam::Track),
-            running: get(VoiceParam::Clock),
-            env_first: ENV_AT.map(|p| get(p) >= 0.5),
-            prefilter: PREFILTER.map(get),
-            bits: BITS.map(get),
-            laws: LAW.map(get),
-            poles: poles(get(VoiceParam::Recon)),
-            tracks: get(VoiceParam::ReconTracks) >= 0.5,
-            cutoff: get(VoiceParam::ReconCutoff),
-            era: values[Param::Global(Global::Era).index().0 as usize].clamp(0.0, 1.0),
+            clock: dac::clock(get(VoiceParam::DacClock)),
+            tracks: get(VoiceParam::Pitch) < 0.5,
+            running: dac::clock(get(VoiceParam::DacClock)),
+            env_first: global(Global::DacEnvelope) >= 0.5,
+            prefilter: global(Global::DacInput),
+            bits: get(VoiceParam::DacBits),
+            law: global(Global::DacLaw),
+            poles: dac::poles(global(Global::DacRecon)),
         };
         let smooth = |v| Smoothed::new(v, SMOOTH_MS, sample_rate);
         let tunes = (get(VoiceParam::Tune), get(VoiceParam::BodyTune));
@@ -484,31 +420,48 @@ impl VoiceState {
     fn retune(&mut self) {
         let sr = self.sample_rate;
         // The clock tracks the voice's Tune (not a layer's own tune).
-        let octaves = self.tunes.0 * self.dac.track / 12.0 - ERA_OCTAVES * self.dac.era;
+        let octaves = if self.dac.tracks {
+            self.tunes.0 / 12.0
+        } else {
+            0.0
+        };
         self.dac.running = self.dac.clock * octaves.exp2() * self.clock_scale;
         self.hold.set_clock(self.dac.running, sr);
-        for (f, &amount) in self.prefilters.iter_mut().zip(&self.dac.prefilter) {
-            if amount > 0.0 {
-                f.set(self.dac.prefilter_cutoff(amount), sr);
+        if self.dac.prefilter > 0.0 {
+            let cutoff = self.dac.prefilter_cutoff();
+            for f in &mut self.prefilters {
+                f.set(cutoff, sr);
             }
         }
-        let poles = era_poles(self.dac.poles, self.dac.era);
-        self.recon.set(poles, self.dac.recon_cutoff(), sr);
-        for l in 0..LAYERS {
-            self.requantise(l);
+        self.recon
+            .set(self.dac.poles, dac::RECON_TRACKING * self.dac.running, sr);
+        self.requantise();
+    }
+
+    /// The quantiser from Bits and Law.
+    fn requantise(&mut self) {
+        self.quantisers = [dac::quantiser(self.dac.bits, self.dac.law); LAYERS];
+    }
+
+    /// One of the machine's DAC settings changed (a global: Law,
+    /// Reconstruction, Envelope or Input Filter); others are ignored.
+    pub fn set_dac(&mut self, param: Global, value: f32) {
+        match param {
+            Global::DacLaw => {
+                self.dac.law = value;
+                self.requantise();
+            }
+            Global::DacRecon => {
+                self.dac.poles = dac::poles(value);
+                self.retune();
+            }
+            Global::DacEnvelope => self.dac.env_first = value >= 0.5,
+            Global::DacInput => {
+                self.dac.prefilter = value;
+                self.retune();
+            }
+            _ => {}
         }
-    }
-
-    /// A layer's quantiser from its Bits, Law and Era.
-    fn requantise(&mut self, l: usize) {
-        let bits = era_bits(self.dac.bits[l], self.dac.era);
-        self.quantisers[l] = dac::quantiser(bits, self.dac.laws[l]);
-    }
-
-    /// The Era macro changed: `era` in `0..=1`.
-    pub fn set_era(&mut self, era: f32) {
-        self.dac.era = era.clamp(0.0, 1.0);
-        self.retune();
     }
 
     /// A parameter of this voice's changed.
@@ -522,20 +475,16 @@ impl VoiceState {
             VoiceParam::Mute | VoiceParam::Solo => {}
             VoiceParam::Pan => self.pan.set(value),
             VoiceParam::Send => self.send.set(value),
-            VoiceParam::Clock => {
-                self.dac.clock = value;
+            VoiceParam::DacClock => {
+                self.dac.clock = dac::clock(value);
                 self.retune();
             }
-            VoiceParam::Recon => {
-                self.dac.poles = poles(value);
-                self.retune();
+            VoiceParam::DacBits => {
+                self.dac.bits = value;
+                self.requantise();
             }
-            VoiceParam::ReconTracks => {
-                self.dac.tracks = value >= 0.5;
-                self.retune();
-            }
-            VoiceParam::ReconCutoff => {
-                self.dac.cutoff = value;
+            VoiceParam::Pitch => {
+                self.dac.tracks = value < 0.5;
                 self.retune();
             }
             VoiceParam::Tune => {
@@ -543,13 +492,9 @@ impl VoiceState {
                 self.tune.set(self.tunes.0 + self.tunes.1);
                 self.noise_cut.set(self.noise_cutoff_octaves());
                 self.pcm_semis.set(self.tunes.0 + self.pcm_tune);
-                if self.dac.track != 0.0 {
+                if self.dac.tracks {
                     self.retune();
                 }
-            }
-            VoiceParam::Track => {
-                self.dac.track = value;
-                self.retune();
             }
             VoiceParam::BodyTune => {
                 self.tunes.1 = value;
@@ -635,22 +580,10 @@ impl VoiceState {
         self.noise_tune.max(1.0).log2() + self.tunes.0 / 12.0
     }
 
-    /// A layer's degradation parameter changed.
+    /// A layer's DAC switch changed.
     fn set_layer(&mut self, param: VoiceParam, value: f32) {
-        let find = |list: &[VoiceParam; LAYERS]| list.iter().position(|&p| p == param);
-        if let Some(l) = find(&DEGRADE) {
+        if let Some(l) = DEGRADE.iter().position(|&p| p == param) {
             self.bypass[l] = value < 0.5;
-        } else if let Some(l) = find(&PREFILTER) {
-            self.dac.prefilter[l] = value;
-            self.retune();
-        } else if let Some(l) = find(&BITS) {
-            self.dac.bits[l] = value;
-            self.requantise(l);
-        } else if let Some(l) = find(&LAW) {
-            self.dac.laws[l] = value;
-            self.requantise(l);
-        } else if let Some(l) = find(&ENV_AT) {
-            self.dac.env_first[l] = value >= 0.5;
         }
     }
 
@@ -970,19 +903,18 @@ impl VoiceState {
     ) {
         for (i, o) in out.iter_mut().enumerate() {
             let mut input = [layers[0][i], layers[1][i], layers[2][i]];
-            for (((x, f), &amount), &bypassed) in input
-                .iter_mut()
-                .zip(&mut self.prefilters)
-                .zip(&self.dac.prefilter)
-                .zip(&self.bypass)
-            {
-                if amount > 0.0 && !bypassed {
-                    *x = f.tick(*x).0;
+            if self.dac.prefilter > 0.0 {
+                for ((x, f), &bypassed) in
+                    input.iter_mut().zip(&mut self.prefilters).zip(&self.bypass)
+                {
+                    if !bypassed {
+                        *x = f.tick(*x).0;
+                    }
                 }
             }
             let mut scale = [1.0; LAYERS];
-            for ((s, e), &first) in scale.iter_mut().zip(envs).zip(&self.dac.env_first) {
-                if !first {
+            if !self.dac.env_first {
+                for (s, e) in scale.iter_mut().zip(envs) {
                     *s = e[i].max(MIN_SCALE);
                 }
             }
@@ -1155,47 +1087,55 @@ mod tests {
         VoiceState::new(Voice::Snare, &DEFAULTS, SR)
     }
 
-    #[test]
-    fn the_reconstruction_tracks_the_clock_or_holds() {
-        let mut v = voice();
-        v.set(VoiceParam::Recon, 2.0);
-        v.set(VoiceParam::ReconCutoff, 7_000.0);
-        v.set(VoiceParam::ReconTracks, 1.0);
-        v.set(VoiceParam::Clock, 12_000.0);
-        assert!((v.dac.recon_cutoff() - 5_400.0).abs() < 0.01);
-        v.set(VoiceParam::Clock, 24_000.0);
-        assert!((v.dac.recon_cutoff() - 10_800.0).abs() < 0.01);
-        v.set(VoiceParam::ReconTracks, 0.0);
-        assert!((v.dac.recon_cutoff() - 7_000.0).abs() < 0.01);
-        v.set(VoiceParam::Clock, 8_000.0);
-        assert!((v.dac.recon_cutoff() - 7_000.0).abs() < 0.01);
+    /// The voice's DAC clocked at `hz`, off the Clock's positions.
+    fn clock_at(v: &mut VoiceState, hz: f32) {
+        v.dac.clock = hz;
+        v.retune();
+    }
+
+    fn recon_cutoff(v: &VoiceState) -> f32 {
+        dac::RECON_TRACKING * v.dac.running
     }
 
     #[test]
-    #[allow(clippy::float_cmp)] // whole numbers, exact
-    fn era_offsets_the_settings_as_set() {
-        // At 0, nothing moves; at 1, six bits fewer, Off included.
-        assert_eq!(era_bits(8.0, 0.0), 8.0);
-        assert_eq!(era_bits(8.0, 1.0), 2.0);
-        assert_eq!(era_bits(13.0, 1.0), 7.0);
-        assert_eq!(quantiser(era_bits(13.0, 0.0), 0.0), Quantiser::OFF);
-        // The reconstruction one step gentler, never below 2 poles, and
-        // absent stays absent.
-        assert_eq!([0, 2, 4, 6].map(|p| era_poles(p, 0.0)), [0, 2, 4, 6]);
-        assert_eq!([0, 2, 4, 6].map(|p| era_poles(p, 1.0)), [0, 2, 2, 4]);
-        // The clock two octaves down.
+    fn the_clock_tracks_tune_at_pitch_clock_and_stays_at_resample() {
         let mut v = voice();
-        v.set(VoiceParam::Clock, 20_000.0);
-        v.set_era(1.0);
-        assert!((v.dac.running - 5_000.0).abs() < 0.01);
+        v.set(VoiceParam::DacClock, 4.0);
+        assert!((v.dac.running - 40_000.0).abs() < 0.01);
+        assert!((recon_cutoff(&v) - 18_000.0).abs() < 0.01);
+        v.set(VoiceParam::Tune, -12.0);
+        assert!((v.dac.running - 20_000.0).abs() < 0.01);
+        assert!((recon_cutoff(&v) - 9_000.0).abs() < 0.01);
+        v.set(VoiceParam::Pitch, 1.0);
+        assert!((v.dac.running - 40_000.0).abs() < 0.01);
+        v.set(VoiceParam::Tune, 7.0);
+        assert!((v.dac.running - 40_000.0).abs() < 0.01);
     }
 
     #[test]
     fn the_settings_decode() {
-        assert_eq!(quantiser(13.0, 0.0), Quantiser::OFF);
-        assert_eq!(quantiser(4.0, 1.0), Quantiser::new(8, true));
-        assert_eq!(quantiser(0.0, 0.0), Quantiser::new(4, false));
-        assert_eq!([0.0, 1.0, 2.0, 3.0].map(poles), [0, 2, 4, 6]);
+        assert_eq!(quantiser(0.0, 0.0), Quantiser::new(12, false));
+        assert_eq!(quantiser(1.0, 1.0), Quantiser::new(8, true));
+        assert_eq!(quantiser(2.0, 0.0), Quantiser::new(4, false));
+        assert_eq!([0.0, 1.0, 2.0, 3.0].map(dac::poles), [0, 2, 4, 6]);
+        let clocks = [0.0, 1.0, 2.0, 3.0, 4.0].map(dac::clock);
+        assert_eq!(
+            clocks.map(f32::to_bits),
+            vxn3_params::def::DAC_CLOCKS.map(f32::to_bits)
+        );
+    }
+
+    #[test]
+    fn the_machines_settings_reach_every_voice() {
+        let mut v = voice();
+        v.set_dac(Global::DacRecon, 3.0);
+        v.set_dac(Global::DacLaw, 0.0);
+        v.set_dac(Global::DacEnvelope, 1.0);
+        v.set_dac(Global::DacInput, 0.5);
+        assert_eq!(v.dac.poles, 6);
+        assert!(v.dac.env_first);
+        assert!(v.quantisers.iter().all(|&q| q == Quantiser::new(8, false)));
+        assert!((v.dac.prefilter - 0.5).abs() < f32::EPSILON);
     }
 
     #[allow(clippy::needless_range_loop)]
@@ -1231,14 +1171,14 @@ mod tests {
     fn a_layer_with_degrade_off_passes_untouched() {
         // Every other setting as rough as it goes; Degrade off on all.
         let mut v = voice();
-        for l in 0..LAYERS {
-            v.set(DEGRADE[l], 0.0);
-            v.set(PREFILTER[l], 1.0);
-            v.set(BITS[l], 0.0);
-            v.set(LAW[l], 1.0);
+        for p in DEGRADE {
+            v.set(p, 0.0);
         }
-        v.set(VoiceParam::Recon, 3.0);
-        v.set(VoiceParam::Clock, 4_000.0);
+        v.set_dac(Global::DacInput, 1.0);
+        v.set_dac(Global::DacLaw, 1.0);
+        v.set_dac(Global::DacRecon, 3.0);
+        v.set(VoiceParam::DacBits, 2.0);
+        clock_at(&mut v, 4_000.0);
         let (ins, out) = through(&mut v, 4096);
         let lat = Hold::<LAYERS>::LATENCY;
         for i in lat..out.len() {
@@ -1257,13 +1197,13 @@ mod tests {
         let table = StepTable::for_rate(SR);
         let render = |layer: usize| {
             let mut v = voice();
-            for l in 0..LAYERS {
-                v.set(DEGRADE[l], 1.0);
-                v.set(BITS[l], 3.0);
-                v.set(LAW[l], 1.0);
-                v.set(PREFILTER[l], 0.4);
+            for p in DEGRADE {
+                v.set(p, 1.0);
             }
-            v.set(VoiceParam::Clock, 7_123.0);
+            v.set(VoiceParam::DacBits, 2.0);
+            v.set_dac(Global::DacLaw, 1.0);
+            v.set_dac(Global::DacInput, 0.4);
+            clock_at(&mut v, 7_123.0);
             let mut out = Vec::new();
             for b in 0..32 {
                 let mut layers = [[0.0; crate::BLOCK]; LAYERS];
@@ -1296,13 +1236,14 @@ mod tests {
         // Degrade on, but no input filter, no quantising, no
         // reconstruction: the same as the hold alone.
         let mut v = voice();
-        for l in 0..LAYERS {
-            v.set(DEGRADE[l], 1.0);
-            v.set(PREFILTER[l], 0.0);
-            v.set(BITS[l], 13.0);
+        for p in DEGRADE {
+            v.set(p, 1.0);
         }
-        v.set(VoiceParam::Recon, 0.0);
-        v.set(VoiceParam::Clock, 9_000.0);
+        v.set_dac(Global::DacInput, 0.0);
+        v.set_dac(Global::DacRecon, 0.0);
+        clock_at(&mut v, 9_000.0);
+        // No quantising: no Bits position offers it, so set it here.
+        v.quantisers = [Quantiser::OFF; LAYERS];
         let (ins, out) = through(&mut v, 4096);
         let table = StepTable::for_rate(SR);
         let mut hold = Hold::<LAYERS>::new(9_000.0, SR);

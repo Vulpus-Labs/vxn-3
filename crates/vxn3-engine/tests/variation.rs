@@ -28,7 +28,7 @@ fn engine(amount: f32) -> Drums {
         set(VoiceParam::BodyDegrade, 1.0);
         set(VoiceParam::NoiseDegrade, 1.0);
         set(VoiceParam::PcmDegrade, 1.0);
-        set(VoiceParam::Clock, 11_025.0);
+        set(VoiceParam::DacClock, 0.0);
     }
     e
 }

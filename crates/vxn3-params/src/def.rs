@@ -121,15 +121,23 @@ const DECAY: Kind = exp(5.0, 250.0, 5000.0, 250.0);
 /// Tune offsets in semitones.
 const SEMIS: Kind = bip(24.0);
 
-/// The labels of a degradation stage's bits, 4 to 16, then off (no
-/// quantising). Position `i` below 13 is `4 + i` bits.
-const BITS: &[&str] = &[
-    "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "Off",
-];
+/// A DAC's bit depths (ADR 0001 §5): only depths audibly apart. Position
+/// `i` is [`DAC_BITS`]`[i]` bits.
+const BITS: &[&str] = &["12", "8", "4"];
+/// Bits' positions as bit depths.
+pub const DAC_BITS: [u32; 3] = [12, 8, 4];
+/// A voice's DAC clocks (ADR 0001 §5): real machines' rates, labelled by
+/// rate alone. Position `i` runs at [`DAC_CLOCKS`]`[i]` Hz.
+const CLOCKS: &[&str] = &["25 kHz", "26.04 kHz", "28 kHz", "35 kHz", "40 kHz"];
+/// Clock's positions in Hz: the TR-707's, the SP-12 and SP-1200's,
+/// the LM-1's, the `LinnDrum`'s and the MPC60's.
+pub const DAC_CLOCKS: [f32; 5] = [25_000.0, 26_040.0, 28_000.0, 35_000.0, 40_000.0];
 /// Linear or µ-law quantising.
 const LAW: &[&str] = &["Linear", "µ-law"];
 /// Where a layer's envelope sits against its degradation.
 const ENV_AT: &[&str] = &["Degrade, then envelope", "Envelope, then degrade"];
+/// How Tune pitches a voice against its DAC.
+const PITCH: &[&str] = &["Clock", "Resample"];
 
 /// Every voice's parameters (ADR 0001 §3–§5, §8). Offsets are stable ids
 /// within a voice: leave gaps, never renumber.
@@ -216,54 +224,10 @@ pub const VOICE: &[Param] = &[
             1,
         ),
     ),
-    // degradation: the voice's clock and reconstruction
-    Param::new("clock", "Clock", 40, exp(2000.0, 12000.0, 48000.0, 48000.0)).unit("Hz", 0),
-    Param::new("track", "Clock Track", 41, lin(0.0, 1.0, 1.0)),
-    Param::new(
-        "recon",
-        "Reconstruction",
-        42,
-        steps(&["Off", "2-pole", "4-pole", "6-pole"], 2),
-    ),
-    Param::new(
-        "recon_tracks",
-        "Reconstruction Tracks Clock",
-        43,
-        toggle(true),
-    ),
-    Param::new(
-        "recon_cutoff",
-        "Reconstruction Cutoff",
-        44,
-        exp(1000.0, 8000.0, 20000.0, 12000.0),
-    )
-    .unit("Hz", 0),
-    // degradation, per layer: body, noise, pcm
-    Param::new("body_degrade", "Body Degrade", 45, toggle(false)),
-    Param::new("body_bits", "Body Bits", 46, steps(BITS, 8)),
-    Param::new("body_law", "Body Law", 47, steps(LAW, 0)),
-    Param::new(
-        "body_prefilter",
-        "Body Input Filter",
-        48,
-        lin(0.0, 1.0, 0.0),
-    ),
-    Param::new("body_env_at", "Body Envelope", 49, steps(ENV_AT, 0)),
-    Param::new("noise_degrade", "Noise Degrade", 50, toggle(false)),
-    Param::new("noise_bits", "Noise Bits", 51, steps(BITS, 8)),
-    Param::new("noise_law", "Noise Law", 52, steps(LAW, 0)),
-    Param::new(
-        "noise_prefilter",
-        "Noise Input Filter",
-        53,
-        lin(0.0, 1.0, 0.0),
-    ),
-    Param::new("noise_env_at", "Noise Envelope", 54, steps(ENV_AT, 0)),
-    Param::new("pcm_degrade", "PCM Degrade", 55, toggle(true)),
-    Param::new("pcm_bits", "PCM Bits", 56, steps(BITS, 4)),
-    Param::new("pcm_law", "PCM Law", 57, steps(LAW, 1)),
-    Param::new("pcm_prefilter", "PCM Input Filter", 58, lin(0.0, 1.0, 0.0)),
-    Param::new("pcm_env_at", "PCM Envelope", 59, steps(ENV_AT, 0)),
+    // degradation, per layer: through the voice's DAC or past it
+    Param::new("body_degrade", "Body DAC", 45, toggle(false)),
+    Param::new("noise_degrade", "Noise DAC", 50, toggle(false)),
+    Param::new("pcm_degrade", "PCM DAC", 55, toggle(true)),
     // the chain
     Param::new("drive", "Drive", 60, lin(0.0, 1.0, 0.0)),
     Param::new("tilt", "Tilt", 61, bip(12.0)).unit("dB", 1),
@@ -276,6 +240,11 @@ pub const VOICE: &[Param] = &[
     // any voice is soloed, unless soloed itself
     Param::new("mute", "Mute", 65, toggle(false)),
     Param::new("solo", "Solo", 66, toggle(false)),
+    // the voice's DAC (ADR 0001 §5, 0033): a machine's clock, its bits,
+    // and whether Tune moves the clock or resamples before it
+    Param::new("dac_clock", "Clock", 67, steps(CLOCKS, 0)),
+    Param::new("dac_bits", "Bits", 68, steps(BITS, 1)),
+    Param::new("pitch", "Pitch", 69, steps(PITCH, 0)),
 ];
 
 /// Divisions for a tempo-synced gate hold.
@@ -341,8 +310,8 @@ pub const GLOBAL: &[Param] = &[
         exp(4000.0, 16000.0, 48000.0, 24000.0),
     )
     .unit("Hz", 0),
-    Param::new("return_bits", "Return Bits", 116, steps(BITS, 8)),
     Param::new("return_law", "Return Law", 117, steps(LAW, 0)),
+    Param::new("return_dac_bits", "Return Bits", 118, steps(BITS, 0)),
     // bus
     Param::new("clip_drive", "Clip Drive", 200, lin(0.0, 24.0, 0.0)).unit("dB", 1),
     Param::new(
@@ -367,7 +336,16 @@ pub const GLOBAL: &[Param] = &[
     Param::new("weight", "Snare Weight", 300, bip(1.0)),
     Param::new("crack", "Snare Crack", 301, bip(1.0)),
     Param::new("size", "Snare Size", 302, bip(1.0)),
-    Param::new("era", "Era", 303, lin(0.0, 1.0, 0.0)),
+    // the voices' DAC design, one for the machine (ADR 0001 §5, 0033)
+    Param::new("dac_law", "DAC Law", 400, steps(LAW, 1)),
+    Param::new(
+        "dac_recon",
+        "DAC Reconstruction",
+        401,
+        steps(&["Off", "2-pole", "4-pole", "6-pole"], 2),
+    ),
+    Param::new("dac_envelope", "DAC Envelope", 402, steps(ENV_AT, 0)),
+    Param::new("dac_input", "DAC Input Filter", 403, lin(0.0, 1.0, 0.0)),
 ];
 
 /// A voice's body model (ADR 0001 §3).

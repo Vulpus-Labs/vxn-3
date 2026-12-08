@@ -17,4 +17,5 @@ Decisions: ADR 0001 §9.
 |---|---|
 | 0026 | The faceplate |
 | 0027 | Editor: voice pages, audition pads, learn |
+| 0033 | The DAC as a machine's controls |
 | 0028 | A factory kit, and the first listening review |

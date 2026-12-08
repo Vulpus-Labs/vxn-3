@@ -40,7 +40,6 @@ fn a_kit_playing() {
                 (VoiceParam::BodyDegrade, 0.0),
                 (VoiceParam::NoiseDegrade, 0.0),
                 (VoiceParam::PcmDegrade, 0.0),
-                (VoiceParam::Recon, 0.0),
             ][..],
         ),
         ("Variation 0", &[(VoiceParam::Variation, 0.0)][..]),
@@ -81,6 +80,7 @@ fn measure(changes: &[(VoiceParam, f32)], mode: f32) -> f64 {
         (Global::ReverbMode, mode),
         (Global::BusMix, BUS_MIX.with(std::cell::Cell::get)),
         (Global::ClipDrive, 12.0),
+        (Global::DacRecon, 3.0),
     ] {
         e.set_param(Param::Global(g).index(), x);
     }
@@ -94,7 +94,6 @@ fn measure(changes: &[(VoiceParam, f32)], mode: f32) -> f64 {
             (VoiceParam::NoiseLevel, -12.0),
             (VoiceParam::PcmLevel, -12.0),
             (VoiceParam::PcmDecay, 5_000.0),
-            (VoiceParam::Recon, 3.0),
             (VoiceParam::Drive, 0.5),
             (VoiceParam::Tilt, 3.0),
             (VoiceParam::Transient, 0.5),

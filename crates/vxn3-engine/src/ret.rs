@@ -43,7 +43,7 @@ impl Return {
             degrade: get(Global::ReturnDegrade) >= 0.5,
             clock,
             hold: Hold::new(clock, sample_rate),
-            quantiser: dac::quantiser(get(Global::ReturnBits), get(Global::ReturnLaw)),
+            quantiser: dac::quantiser(get(Global::ReturnDacBits), get(Global::ReturnLaw)),
             prefilters: [OnePole::new(1_000.0, sample_rate); 2],
             recon: [Reconstruction::new(POLES, 1_000.0, sample_rate); 2],
             high: [Svf::new(get(Global::ReturnHp), Q, sample_rate); 2],
@@ -87,8 +87,8 @@ impl Return {
                 self.clock = value;
                 self.retune();
             }
-            Global::ReturnBits | Global::ReturnLaw => {
-                self.quantiser = dac::quantiser(get(Global::ReturnBits), get(Global::ReturnLaw));
+            Global::ReturnDacBits | Global::ReturnLaw => {
+                self.quantiser = dac::quantiser(get(Global::ReturnDacBits), get(Global::ReturnLaw));
             }
             _ => {}
         }
@@ -257,16 +257,17 @@ mod tests {
 
     #[test]
     fn the_dac_quantises_at_its_bits_and_images_at_its_clock() {
-        // A 1 kHz sine at −6 dB: the error's level against it, by bits.
+        // A 1 kHz sine at −6 dB: the error's level against it, by bits,
+        // against 12 bits' (74 dB down, so near enough clean).
         let snr = |bits: f32| {
             let (mut deg, table) = ret(&[
-                (Global::ReturnBits, bits),
+                (Global::ReturnDacBits, bits),
                 (Global::ReturnClock, 48_000.0),
                 CLEAN[1],
                 CLEAN[2],
             ]);
             let (mut clean, _) = ret(&[
-                (Global::ReturnBits, 13.0),
+                (Global::ReturnDacBits, 0.0),
                 (Global::ReturnClock, 48_000.0),
                 CLEAN[1],
                 CLEAN[2],
@@ -283,16 +284,16 @@ mod tests {
             }
             10.0 * (s / e).log10()
         };
-        let (eight, twelve) = (snr(4.0), snr(8.0));
-        println!("SNR: 8 bits {eight:.1} dB, 12 bits {twelve:.1} dB");
-        assert!((twelve - eight - 24.0).abs() < 2.0);
+        let (four, eight) = (snr(2.0), snr(1.0));
+        println!("SNR: 4 bits {four:.1} dB, 8 bits {eight:.1} dB");
+        assert!((eight - four - 24.0).abs() < 2.0);
         // The clock: a 5 kHz sine at 24 kHz images at 19 kHz, then the
         // reconstruction takes it down; at 12 kHz the sine itself is
         // above the input filter's knee, and the image at 7 kHz.
         let image = |clock: f32, hz: f32| {
             let (mut r, table) = ret(&[
                 (Global::ReturnClock, clock),
-                (Global::ReturnBits, 13.0),
+                (Global::ReturnDacBits, 0.0),
                 CLEAN[1],
                 CLEAN[2],
             ]);
