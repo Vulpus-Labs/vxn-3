@@ -46,10 +46,25 @@ pub fn heard(value: impl Fn(Param) -> f32) -> [bool; Voice::ALL.len()] {
 /// Where a hit count wraps.
 pub const HITS_WRAP: u32 = 1 << 24;
 
-/// Beats per Gate Division step: 1/32 … 1/1, triplets at a third and
-/// two thirds of a beat. The engine's gate and the editor's hold knob
-/// share it.
-pub const DIVISION_BEATS: [f64; 8] = [0.125, 0.25, 1.0 / 3.0, 0.5, 2.0 / 3.0, 1.0, 2.0, 4.0];
+/// Beats per Gate Division and Echo Division step: 1/32, then 1/16,
+/// 1/8, 1/4 and 1/2 each triplet, straight and dotted, then 1/1. The
+/// engine's gate and echo and the editor's synced knobs share it.
+pub const DIVISION_BEATS: [f64; 14] = [
+    0.125,
+    1.0 / 6.0,
+    0.25,
+    0.375,
+    1.0 / 3.0,
+    0.5,
+    0.75,
+    2.0 / 3.0,
+    1.0,
+    1.5,
+    4.0 / 3.0,
+    2.0,
+    3.0,
+    4.0,
+];
 
 /// The editor's commands to the engine (`Engine::action`, ADR 0001 §9):
 /// an audition pad's hit, whose id is its voice's position and whose

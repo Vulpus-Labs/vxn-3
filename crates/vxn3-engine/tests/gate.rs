@@ -158,9 +158,10 @@ fn hold_in_ms_measured() {
 fn hold_synced_to_the_hosts_tempo_measured() {
     // (bpm, Gate Division's step, the hold in ms)
     for (bpm, step, ms) in [
-        (120.0, 5.0, 500.0),            // 1/4
-        (90.0, 2.0, 1_000.0 / 4.5),     // 1/8T: a third of a beat
-        (140.0, 1.0, 60_000.0 / 560.0), // 1/16
+        (120.0, 8.0, 500.0),            // 1/4
+        (90.0, 4.0, 1_000.0 / 4.5),     // 1/8T: a third of a beat
+        (140.0, 2.0, 60_000.0 / 560.0), // 1/16
+        (120.0, 6.0, 375.0),            // 1/8D: three sixteenths
     ] {
         let mut e = Drums::loaded(SR);
         e.set(Param::Global(Global::BusMix), 0.0);

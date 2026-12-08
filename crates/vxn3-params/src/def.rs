@@ -314,8 +314,12 @@ pub const VOICE: &[Param] = &[
     Param::new("echo_send", "Echo Send", 78, lin(0.0, 1.0, 0.0)),
 ];
 
-/// Divisions for a tempo-synced gate hold.
-const DIVISIONS: &[&str] = &["1/32", "1/16", "1/8T", "1/8", "1/4T", "1/4", "1/2", "1/1"];
+/// Divisions for a tempo-synced gate hold or echo: triplet, straight and
+/// dotted (`DIVISION_BEATS`).
+const DIVISIONS: &[&str] = &[
+    "1/32", "1/16T", "1/16", "1/16D", "1/8T", "1/8", "1/8D", "1/4T", "1/4", "1/4D", "1/2T", "1/2",
+    "1/2D", "1/1",
+];
 
 /// The globals: the output, the reverb, the bus and the macros (ADR 0001
 /// §6–§8). Ids 1–999.
@@ -336,7 +340,7 @@ pub const GLOBAL: &[Param] = &[
     )
     .unit("ms", 0),
     Param::new("gate_sync", "Gate Sync", 102, toggle(false)),
-    Param::new("gate_division", "Gate Division", 103, steps(DIVISIONS, 3)),
+    Param::new("gate_division", "Gate Division", 103, steps(DIVISIONS, 5)),
     Param::new(
         "gate_release",
         "Gate Release",
@@ -422,7 +426,7 @@ pub const GLOBAL: &[Param] = &[
     )
     .unit("ms", 0),
     Param::new("echo_sync", "Echo Sync", 601, toggle(false)),
-    Param::new("echo_division", "Echo Division", 602, steps(DIVISIONS, 3)),
+    Param::new("echo_division", "Echo Division", 602, steps(DIVISIONS, 6)),
     Param::new("echo_feedback", "Echo Feedback", 603, lin(0.0, 0.95, 0.4)),
     Param::new("echo_tone", "Echo Tone", 604, lin(0.0, 1.0, 0.5)),
     Param::new("echo_wobble", "Echo Wow", 605, lin(0.0, 1.0, 0.3)),

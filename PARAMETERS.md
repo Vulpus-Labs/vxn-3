@@ -10,7 +10,7 @@ Generated from `crates/vxn3-params/src/def.rs` by its tests (`VXN3_BLESS=1 cargo
 | 100 | Reverb Mode | Non-linear / Plate | Non-linear |
 | 101 | Gate Hold | 20 ms .. 2000 ms, exp (mid 250 ms) | 250 ms |
 | 102 | Gate Sync | Off / On | Off |
-| 103 | Gate Division | 1/32 / 1/16 / 1/8T / 1/8 / 1/4T / 1/4 / 1/2 / 1/1 | 1/8 |
+| 103 | Gate Division | 1/32 / 1/16T / 1/16 / 1/16D / 1/8T / 1/8 / 1/8D / 1/4T / 1/4 / 1/4D / 1/2T / 1/2 / 1/2D / 1/1 | 1/8 |
 | 104 | Gate Release | 1 ms .. 500 ms, exp (mid 30 ms) | 30 ms |
 | 107 | Reverb Density | 0 .. 1 | 0.7 |
 | 110 | Return High-pass | 20 Hz .. 2000 Hz, exp (mid 200 Hz) | 100 Hz |
@@ -24,7 +24,7 @@ Generated from `crates/vxn3-params/src/def.rs` by its tests (`VXN3_BLESS=1 cargo
 | 500 | Kit | 1980 / 1982 / 1984 / 1987 / 1988 | 1984 |
 | 600 | Echo Time | 20 ms .. 1000 ms, exp (mid 250 ms) | 375 ms |
 | 601 | Echo Sync | Off / On | Off |
-| 602 | Echo Division | 1/32 / 1/16 / 1/8T / 1/8 / 1/4T / 1/4 / 1/2 / 1/1 | 1/8 |
+| 602 | Echo Division | 1/32 / 1/16T / 1/16 / 1/16D / 1/8T / 1/8 / 1/8D / 1/4T / 1/4 / 1/4D / 1/2T / 1/2 / 1/2D / 1/1 | 1/8D |
 | 603 | Echo Feedback | 0 .. 0.95 | 0.4 |
 | 604 | Echo Tone | 0 .. 1 | 0.5 |
 | 605 | Echo Wow | 0 .. 1 | 0.3 |

@@ -60,8 +60,13 @@ at 48 kHz: always 4×.
 ### 4. Its time, free or synced
 
 Echo Time (20 ms to 1 s, 375 ms by default), or with Echo Sync on,
-Echo Division at the host's tempo (the gate's divisions), as the
-reverb's hold does; a synced time past 1 s plays at 1 s. The faceplate's
+Echo Division at the host's tempo, as the reverb's hold does, from the
+same divisions. Both gained dotted values (the user, 2026-12-08: "Delay
+sync needs dotted time values", then "gate needs dotted values too"):
+1/32, then 1/16, 1/8, 1/4 and 1/2 each triplet, straight and dotted,
+then 1/1. Gate Division's default stays 1/8; Echo Division's is 1/8D,
+the tape echo's classic setting. Gate Division's steps moved: a state
+saved before keeps its step number, not its length; a synced time past 1 s plays at 1 s. The faceplate's
 TIME is one knob over both (`SyncedKnob`).
 
 ### 5. On the faceplate

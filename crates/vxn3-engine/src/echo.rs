@@ -2,9 +2,8 @@
 //! mono bus, through a [`TapeEcho`] whose record head runs at 4×, and
 //! back into the mix, centred, at Echo Level, before the bus.
 
-use crate::reverb::DIVISION_BEATS;
 use vxn3_dsp::{Smoothed, TapeEcho};
-use vxn3_params::{Global, Param};
+use vxn3_params::{DIVISION_BEATS, Global, Param};
 
 /// Level's smoothing, ms.
 const SMOOTH_MS: f32 = 20.0;
@@ -136,4 +135,36 @@ impl Echo {
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
 fn division(value: f32) -> usize {
     (value.round().max(0.0) as usize).min(DIVISION_BEATS.len() - 1)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use vxn3_params::DEFAULTS;
+
+    #[test]
+    fn synced_it_plays_the_division_at_the_tempo_dotted_too() {
+        let mut e = Echo::new(&DEFAULTS, 48_000.0);
+        e.set(Global::EchoSync, 1.0);
+        e.set_tempo(120.0);
+        // By default 1/8D: three sixteenths at 120 bpm.
+        assert!((e.time_ms() - 375.0).abs() < 1e-3, "{}", e.time_ms());
+        for (division, ms) in [
+            (1.0, 1000.0 / 12.0),
+            (3.0, 187.5),
+            (9.0, 750.0),
+            (10.0, 2000.0 / 3.0),
+            (13.0, 1000.0),
+        ] {
+            e.set(Global::EchoDivision, division);
+            assert!(
+                (e.time_ms() - ms).abs() < 1e-3,
+                "{division}: {}",
+                e.time_ms()
+            );
+        }
+        // Past the tape's length it plays at 1 s.
+        e.set_tempo(60.0);
+        assert!((e.time_ms() - 1000.0).abs() < 1e-3);
+    }
 }
