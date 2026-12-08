@@ -51,7 +51,7 @@ a bitmap per voice page (the voice pages' legends differ).
       render, lined up with it at each scale.
 - [x] A test fails when the committed renders are older than the
       layout they were made from.
-- [ ] Snapshots re-blessed; the bundle's size recorded here.
+- [x] Snapshots re-blessed; the bundle's size recorded here.
 
 ## Progress (2026-12-08)
 
@@ -91,3 +91,16 @@ Built against it through `[patch]`: the snapshots unchanged, CLAP
 14 MB, VST3 18 MB, validator passing. To close: once silkscreen tags
 it, bump the tag, re-bless if anything moves, record those figures in
 the ADR.
+
+## Close-out (2026-12-08)
+
+silkscreen 0.5.1 crops pages to their region (its 0033); vxn-3 pins
+it. Against the tag the snapshots don't move, and the bundle is CLAP
+14 MB, VST3 18 MB (from 6 MB and 10 MB flat; 83 MB and 88 MB before
+the crop), Steinberg's validator passing. The renders are 5.3 MB in
+the repository. Of the open questions: the PNGs are committed and
+checked by hash, not rendered in the build; each voice page is a
+bitmap of its own; everything renders once, at 2×, and silkscreen
+scales it to 1× and 1.5×. Deviations from the plan are in Progress
+above: cycled knob skins, the selector left vector, a Blender process
+per render.
