@@ -9,6 +9,10 @@
 //! filtered noise. Each is band-limited to 16 kHz (a 141-tap Kaiser
 //! low-pass, stopband from 18 kHz) so the [`Resampler`] reads it without
 //! images two octaves down; each is trimmed where it falls below −100 dB.
+//!
+//! The strikes reach that band on purpose (0034): a stick's or beater's
+//! click, bright wires and cymbals, so a DAC clocked below the band has
+//! something to fold into the audible range.
 
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -265,15 +269,15 @@ impl Canvas {
     }
 
     /// A damped partial at `f` Hz from `at` seconds: `amp`, a T60 of
-    /// `t60` seconds, an attack of time constant `attack`. Above 15.5 kHz
-    /// it is left out.
+    /// `t60` seconds, an attack of time constant `attack`. Above 17 kHz,
+    /// where the band limit's transition ends it, it is left out.
     #[allow(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
         clippy::cast_precision_loss
     )]
     fn partial(&mut self, at: f64, f: f64, amp: f64, t60: f64, attack: f64, phase: f64) {
-        if f >= 15_500.0 || amp == 0.0 {
+        if f >= 17_000.0 || amp == 0.0 {
             return;
         }
         let start = (at * SR) as usize;
@@ -339,6 +343,13 @@ impl Canvas {
         }
     }
 
+    /// A stick's or beater's click: noise across the ROM's band (2.5 to
+    /// 18 kHz) from `at` seconds, `amp`, a T60 of `t60` and an instant
+    /// attack. What a clock below the source's band folds down.
+    fn click(&mut self, seed: u32, at: f64, amp: f64, t60: f64) {
+        self.noise(seed, at, (2_500.0, 18_000.0), amp, t60, 0.000_02);
+    }
+
     /// Noise through a band-pass at `f`, Q `q`; as [`noise`](Self::noise).
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     fn band(&mut self, seed: u32, at: f64, (f, q): (f64, f64), amp: f64, t60: f64, attack: f64) {
@@ -395,6 +406,7 @@ fn render(hit: usize, seed: u64, s: Strike) -> Vec<f64> {
                 0.012,
                 0.0002,
             );
+            c.click(rng.seed32(), 0.0, 0.08 + 0.3 * h, 0.004);
             let g = 1.0 + 2.0 * h;
             let k = g.tanh();
             for y in &mut c.x {
@@ -413,25 +425,21 @@ fn render(hit: usize, seed: u64, s: Strike) -> Vec<f64> {
             c.noise(
                 rng.seed32(),
                 0.0,
-                (1_800.0, s.corner(5_000.0, 1.5)),
+                (1_800.0, s.corner(8_000.0, 1.5)),
                 0.5 + 0.6 * h,
                 0.22 * s.decay,
                 0.0008,
             );
-            c.noise(
-                rng.seed32(),
-                0.0,
-                (3_000.0, 16_000.0),
-                0.4 * h,
-                0.01,
-                0.0001,
-            );
+            c.click(rng.seed32(), 0.0, 0.15 + 0.45 * h, 0.008);
         }
         // Rim: a stick across the hoop: hard, short, high partials and a
         // click over a little of the head.
         2 => {
-            let fc = s.corner(1_500.0, 3.0);
-            for f in [470.0, 1_180.0, 1_730.0, 2_390.0, 3_070.0, 4_520.0, 6_100.0] {
+            let fc = s.corner(2_500.0, 3.0);
+            for f in [
+                470.0, 1_180.0, 1_730.0, 2_390.0, 3_070.0, 4_520.0, 6_100.0, 8_300.0, 11_200.0,
+                14_700.0,
+            ] {
                 let f = f * s.tune * rng.range(0.98, 1.02);
                 let amp = rng.range(0.3, 1.0) * bright(f, fc);
                 c.partial(
@@ -449,11 +457,12 @@ fn render(hit: usize, seed: u64, s: Strike) -> Vec<f64> {
             c.noise(
                 rng.seed32(),
                 0.0,
-                (2_000.0, s.corner(5_000.0, 1.5)),
+                (2_000.0, s.corner(9_000.0, 1.5)),
                 0.6,
                 0.004,
                 0.0001,
             );
+            c.click(rng.seed32(), 0.0, 0.3 + 0.4 * h, 0.006);
         }
         // Clap: hands a few ms apart, then the room.
         3 => {
@@ -507,17 +516,18 @@ fn render(hit: usize, seed: u64, s: Strike) -> Vec<f64> {
             c.noise(
                 rng.seed32(),
                 0.0,
-                (1_500.0, s.corner(4_000.0, 1.5)),
+                (1_500.0, s.corner(7_000.0, 1.5)),
                 0.2 + 0.4 * h,
                 0.015,
                 0.0001,
             );
+            c.click(rng.seed32(), 0.0, 0.08 + 0.3 * h, 0.005);
         }
         // Crash: dense inharmonic partials and a noisy wash.
         5 => {
             let fc = s.corner(2_500.0, 2.0);
             for _ in 0..90 {
-                let f = 300.0 * 45f64.powf(rng.unit()) * s.tune;
+                let f = 300.0 * 55f64.powf(rng.unit()) * s.tune;
                 let amp = rng.range(0.3, 1.0) * bright(f, fc) * 0.25;
                 let t60 = rng.range(1.2, 2.2) * s.decay * (1.0 - 0.3 * f / 14_000.0);
                 c.partial(0.0, f, amp, t60, 0.0005 + atk, rng.phase());
@@ -525,7 +535,7 @@ fn render(hit: usize, seed: u64, s: Strike) -> Vec<f64> {
             c.noise(
                 rng.seed32(),
                 0.0,
-                (5_000.0, 15_000.0),
+                (5_000.0, 17_000.0),
                 0.35 + 0.3 * h,
                 1.0 * s.decay,
                 0.001,
@@ -553,14 +563,14 @@ fn render(hit: usize, seed: u64, s: Strike) -> Vec<f64> {
             }
             let fc = s.corner(3_000.0, 1.5);
             for _ in 0..60 {
-                let f = rng.range(1_200.0, 12_000.0) * s.tune;
+                let f = rng.range(1_200.0, 16_000.0) * s.tune;
                 let amp = rng.range(0.1, 0.4) * bright(f, fc);
                 c.partial(0.0, f, amp, rng.range(1.5, 3.0) * s.decay, atk, rng.phase());
             }
             c.noise(
                 rng.seed32(),
                 0.0,
-                (3_000.0, 12_000.0),
+                (3_000.0, 17_000.0),
                 0.2 + 0.4 * h,
                 0.02,
                 0.0001,

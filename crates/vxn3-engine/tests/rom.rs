@@ -78,6 +78,46 @@ fn harder_layers_are_brighter_at_matched_loudness() {
     }
 }
 
+/// `x`'s energy where a 25 kHz clock folds (12.5 to 18 kHz) against
+/// its energy where the folds land and are heard (2 to 10 kHz), in dB:
+/// two-pole filters, each run twice.
+fn fold_ratio(x: &[f32]) -> f64 {
+    let sr = ROM_RATE;
+    let energy = |hp: f32, lp: Option<f32>| {
+        let mut high = [Svf::new(hp, 0.707, sr), Svf::new(hp, 0.707, sr)];
+        let mut low = lp.map(|f| [Svf::new(f, 0.707, sr), Svf::new(f, 0.707, sr)]);
+        x.iter().fold(0.0, |e, &v| {
+            let once = high[0].tick(v).high;
+            let mut out = high[1].tick(once).high;
+            if let Some(low) = &mut low {
+                let once = low[0].tick(out).low;
+                out = low[1].tick(once).low;
+            }
+            e + f64::from(out * out)
+        })
+    };
+    10.0 * (energy(12_500.0, None) / energy(2_000.0, Some(10_000.0))).log10()
+}
+
+/// The least fold ratio of each hit's middle layer (0034): enough
+/// above a 25 kHz clock's Nyquist that the clock is heard. Kick and tom
+/// reach it with their click alone; their 2–10 kHz is small too.
+const FOLD_FLOOR: [f64; HITS] = [-14.0, -11.0, -25.0, -16.0, -13.0, -18.0, -22.0, -17.0];
+
+#[test]
+fn every_strike_reaches_where_the_clocks_fold() {
+    let rom = Rom::get();
+    for (h, name) in NAMES.iter().enumerate() {
+        for v in 0..VARIANTS {
+            let r = fold_ratio(rom.sound(h, 1, v).samples);
+            if v == 0 {
+                println!("{name}: 12.5–18 kHz against 2–10 kHz, {r:.1} dB");
+            }
+            assert!(r >= FOLD_FLOOR[h], "{name} variant {v}: {r:.1} dB");
+        }
+    }
+}
+
 /// The ROM's hash as generated on ARM64 macOS: the platform's `sin`,
 /// `cos` and `exp` make it, so elsewhere this is ignored. A change to
 /// the generator changes it: listen, then update it.
@@ -89,7 +129,7 @@ fn harder_layers_are_brighter_at_matched_loudness() {
 fn its_hash_is_known() {
     assert_eq!(
         format!("{:016x}", hash(Rom::get().samples())),
-        "d9ec7891bd537c5c"
+        "5a156a2a25358e5d"
     );
 }
 
