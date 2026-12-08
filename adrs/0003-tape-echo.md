@@ -35,8 +35,18 @@ need a sleep).
   (low-passed noise, 0.3 %) move the playback head, scaled together by
   Echo Wow.
 - The record head saturates: a bounded `tanh`-like curve, its input
-  gain Echo Drive (0 to 24 dB) and its output normalised by it, so drive
-  changes the colour, not the level.
+  gain Echo Drive (0 to 24 dB) and its output divided by it, so the
+  loop's small-signal gain is the feedback whatever the drive. The
+  playback is then made up, outside the loop, so a −12 dBFS signal
+  returns at unity: drive changes the colour, not the level.
+
+  *Made up* (the user, 2026-12-08: "Echo drive doesn't seem to do
+  much"). A full send arrives near 0 dBFS, so the head already squashed
+  it, and dividing by the drive made the repeat quieter: at 24 dB its
+  energy fell 11 to 13 dB (kick, snare, closed hat), heard as a fader,
+  not as saturation. With the makeup, from 0 to 24 dB the repeat's
+  energy stays within −3 to +4 dB while its peak falls 10 dB and its
+  difference from the clean repeat rises to −1 to −5 dB.
 - Feedback (to 0.95 as a parameter) returns from the playback head
   through each pass's losses: a 90 Hz high-pass, against low build-up,
   and a two-pole low-pass, Echo Tone, from 1.5 to 16 kHz.

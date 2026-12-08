@@ -32,3 +32,8 @@ Built as ADR 0003 says. The plate's layout now draws any number of page
 groups (`voice` and `fx`); the editor's shown pages list `fx` first.
 The echo runs every block rather than sleeping: at 4× it costs about
 0.4 % of a core at 48 kHz.
+
+Later the same day: the echo and the gate got dotted divisions (one
+shared list), and Echo Drive's output is made up outside the loop, so
+drive is heard as saturation rather than as a drop in level (ADR 0003
+§2, §4).

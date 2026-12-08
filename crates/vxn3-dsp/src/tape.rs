@@ -20,6 +20,9 @@ const DRIFT: (f32, f32) = (0.003, 1.2);
 const GLIDE_MS: f32 = 180.0;
 /// The feedback path's high-pass.
 const LOW_CUT: f32 = 90.0;
+/// The level, linear (−12 dBFS), that the playback returns at unity
+/// whatever the drive: louder is squashed, quieter comes up.
+const MAKEUP_REF: f32 = 0.25;
 
 /// The record head's soft clip, `tanh`-like and bounded at ±1.
 #[inline]
@@ -38,6 +41,9 @@ pub struct TapeEcho {
     feedback: f32,
     /// The record head's input gain, linear.
     drive: f32,
+    /// The playback's gain, after the loop, so drive changes the
+    /// colour more than the level.
+    makeup: f32,
     /// Wow, flutter and drift together, `0..=1`.
     wobble: f32,
     phases: [f32; 2],
@@ -62,6 +68,7 @@ impl TapeEcho {
             time: Smoothed::new(0.3 * sample_rate, GLIDE_MS, sample_rate),
             feedback: 0.4,
             drive: 1.0,
+            makeup: 1.0,
             wobble: 0.3,
             phases: [0.0, 0.37],
             noise: Noise::new(0x7A9E),
@@ -88,6 +95,9 @@ impl TapeEcho {
     /// The record head's drive, in dB: harder, it saturates.
     pub fn set_drive(&mut self, db: f32) {
         self.drive = 10f32.powf(db / 20.0);
+        // The head returns `saturate(g x) / g`: unity for small x, and
+        // a level at the reference squashed by this much.
+        self.makeup = MAKEUP_REF * self.drive / saturate(MAKEUP_REF * self.drive);
     }
 
     /// Wow, flutter and drift, `0..=1`.
@@ -104,7 +114,7 @@ impl TapeEcho {
         }
     }
 
-    /// One sample in, the playback head's out.
+    /// One sample in, the playback head's out, made up for the drive.
     #[inline]
     #[allow(clippy::cast_precision_loss)]
     pub fn tick(&mut self, input: f32) -> f32 {
@@ -139,7 +149,7 @@ impl TapeEcho {
             None => saturate(into),
         } / g;
         self.line.push(w);
-        y
+        y * self.makeup
     }
 
     /// Silence, and the time where it was set.
