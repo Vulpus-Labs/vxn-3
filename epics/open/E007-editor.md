@@ -24,3 +24,4 @@ Decisions: ADR 0001 §9.
 | 0047 | The faceplate in Blender, and room in the strips |
 | 0048 | The rendered faceplate in the editor |
 | 0049 | A dark matte plate, and the reverb mode a paddle switch |
+| 0050 | A light grey plate with navy knobs, and the reverb mode a bat lever |

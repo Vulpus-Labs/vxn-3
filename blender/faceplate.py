@@ -60,10 +60,10 @@ KNOB_RING = 4.5
 PAD_RING = 3.0
 
 # The faceplate's palette (layout.rs).
-WELL = "#08090a"
-EDGE = "#25272c"
-PANEL = "#111215"
-MIXER = "#0c0d0f"
+WELL = "#1a1b1e"
+EDGE = "#6a6d72"
+PANEL = "#84868a"
+MIXER = "#808286"
 
 # The lamps (src/pad.rs).
 SELECTED = (226, 58, 46)
@@ -407,10 +407,12 @@ def build_groups():
 # --- text ---------------------------------------------------------------
 
 FONT = None
-# Legends' size against the SVG's, and the label grey lifted to read
-# under light.
+# Legends' size against the SVG's.
 TEXT_SCALE = 1.5
-BRIGHTER = {"#a9a69e": "#d2cfc6"}
+BRIGHTER = {}
+# A legend printed on a key: light on its dark top (the plate's are dark
+# on light grey, 0050).
+ON_KEY = "#d2cfc6"
 TEXTS = []  # every legend, and the height it is printed at
 PANELS = []  # every section's panel, mm: a legend is inside one or outside all
 FOOT = []  # every control's footprint, mm: (name, x0, y0, x1, y1, circle radius or None)
@@ -480,7 +482,7 @@ KEYS = []  # each key's SVG rect and its top, for legends printed on it
 def plate_body(e):
     x, y, w, h = mm_rect(num(e, "x"), num(e, "y"), num(e, "width"), num(e, "height"))
     r = num(e, "rx") * K
-    prism(geo(matte(principled("plate", "#131417", rough=0.45, metal=0.0, bump=0.04)), bevel=0.5),
+    prism(geo(matte(principled("plate", "#8c8e92", rough=0.45, metal=0.0, bump=0.04)), bevel=0.5),
           rrect(x, y, w, h, r * 2), -1.6, 0.0)
     prism(geo(principled("chassis", "#0d0e10", rough=0.35, coat=0.3), bevel=1.5),
           rrect(x - 2.5, y - 2.5, w + 5, h + 5, r * 2 + 2.5), -34.0, -1.6)
@@ -497,8 +499,10 @@ def print_art(plate):
         t = tag(e)
         if t == "text":
             body = "".join(e.itertext())
-            text(body, num(e, "x"), num(e, "y"), num(e, "font-size"), e.get("fill"),
-                 e.get("text-anchor", "start"), num(e, "letter-spacing"), z=on_key(num(e, "x"), num(e, "y")))
+            z = on_key(num(e, "x"), num(e, "y"))
+            fill = ON_KEY if z > 0.1 else e.get("fill")
+            text(body, num(e, "x"), num(e, "y"), num(e, "font-size"), fill,
+                 e.get("text-anchor", "start"), num(e, "letter-spacing"), z=z)
         elif t == "rect":
             fill = e.get("fill")
             if fill in ("#111214",):
@@ -583,7 +587,7 @@ def knob(name, cx, cy, r, o):
     FOOT.append((name, X - b1, Y - b1, X + b1, Y + b1, b1))
     # The knob, and its pointer.
     prof, h = knob_profile(R)
-    lathe(geo(principled("rubber", "#1c1d20", rough=0.78, sheen=0.35, bump=0.25, bump_scale=6000.0),
+    lathe(geo(principled("rubber", "#0b1744", rough=0.78, sheen=0.35, bump=0.25, bump_scale=6000.0),
               layer="knob"),
           X, Y, prof, n=64)
     flat(geo(ink("#dcd8cf"), recalc=False, layer="pointer"),
@@ -702,33 +706,39 @@ def control_key(e, o, lit=None):
 
 
 def paddle(name, sx, sy, sw, sh, up, layer="paddle"):
-    """A paddle switch (0049): a raised black bezel with a slot, on the
-    plate, and a black plastic paddle tilted on its pivot, up or down."""
+    """A bat lever (0050): from a round collar on the plate, a black
+    plastic lever angled well out of it, up or down, so the way it is
+    set shows from above. The collar is the plate's; the lever moves."""
     x, y, w, h = mm_rect(sx, sy, sw, sh)
     FOOT.append((name, x, y, x + w, y + h, None))
     cx, cy = x + w / 2, y + h / 2
-    # A dark grey bezel, so the black paddle reads against it.
-    bezel = matte(principled("paddle bezel", "#2a2b30", rough=0.55))
-    prism(geo(bezel, bevel=0.3), rrect(x + 0.3, y + 0.3, w - 0.6, h - 0.6, 0.8), 0.0, 0.9)
-    flat(geo(principled("slot", "#030303", rough=0.9), recalc=False),
-         rrect(cx - w * 0.22, cy - h * 0.3, w * 0.44, h * 0.6, 0.4), 0.92)
-    # The paddle: a slab from the pivot, tilted 28 degrees towards its
-    # end, its tip rounded.
-    # Black plastic: a sheen, not a mirror. Tilted at the front key,
-    # its face would throw that light straight up into the camera.
-    plastic = principled("paddle", "#050506", rough=0.5)
-    plastic.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.08
-    pw, length, thick = w * 0.52, h * 0.55, 1.3
-    tilt = math.radians(28.0) * (1 if up else -1)
-    pivot_z = 0.9
+    # The collar: a dark nut on a washer, the lever's pivot above it.
+    lathe(geo(principled("collar", "#2b2c30", rough=0.35, metal=0.7)), cx, cy,
+          [(0.0, 1.4), (w * 0.24, 1.4), (w * 0.3, 1.0), (w * 0.3, 0.3), (w * 0.4, 0.3), (w * 0.4, 0.0),
+           (0.0, 0.0)], n=48)
+    # The lever: tapering out to a rounded tip, at 38 degrees out of the
+    # plate, its top-down length most of the marker's half.
+    plastic = principled("paddle", "#0b0b0c", rough=0.45)
+    plastic.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.2
+    rise = math.radians(38.0)
+    # Its tip short of the marker's end, so the frame's edge fades
+    # only shadow (`fade_edges`).
+    reach = (h / 2 - 0.8) / math.cos(rise)
+    sign = 1 if up else -1
+    pivot_z, thick = 1.2, 1.3
 
     def place(px, along, z):
-        # `along` from the pivot towards the tip, `z` above the slab's
-        # mid-plane, turned by the tilt about the x axis.
-        return (cx + px, cy + along * math.sin(math.pi / 2 - abs(tilt)) * (1 if up else -1)
-                + 0.0, pivot_z + along * math.cos(math.pi / 2 - abs(tilt)) + z)
+        return (cx + px, cy + sign * along * math.cos(rise), pivot_z + along * math.sin(rise) + z)
 
-    outline = rrect(-pw / 2, 0.0, pw, length, min(pw / 2 - 0.05, 0.9), seg=6)
+    root, tip = w * 0.16, w * 0.3
+    outline = [(-root, 0.0), (root, 0.0)]
+    # Along the right side to the tip's round end, and back down the left.
+    end = reach - tip
+    outline.append((tip, end))
+    for i in range(1, 12):
+        a = math.pi * i / 12
+        outline.append((tip * math.cos(a), end + tip * math.sin(a)))
+    outline.append((-tip, end))
     n = len(outline)
     verts = [place(px, al, thick / 2) for px, al in outline] + \
             [place(px, al, -thick / 2) for px, al in outline]
@@ -736,10 +746,10 @@ def paddle(name, sx, sy, sw, sh, up, layer="paddle"):
     for i in range(n):
         j = (i + 1) % n
         faces.append((n + i, n + j, j, i))
-    geo(plastic, bevel=0.25, layer=layer).add(verts, faces)
-    # The collar it turns in.
-    lathe(geo(principled("collar", "#2a2a2e", rough=0.35, metal=0.6), layer=layer), cx, cy,
-          [(0.0, 1.5), (w * 0.2, 1.5), (w * 0.24, 1.2), (w * 0.24, 0.9), (0.0, 0.9)], n=32)
+    geo(plastic, bevel=0.3, layer=layer).add(verts, faces)
+    # The ball it turns on, in the collar.
+    lathe(geo(plastic, layer=layer), cx, cy,
+          [(0.0, 2.3), (root * 1.4, 1.9), (root * 1.6, 1.4), (0.0, 1.2)], n=32)
 
 
 def control_paddle(e, o, up=False):
@@ -1017,6 +1027,27 @@ def hide(obs, camera=False):
             ob.hide_render = True
 
 
+def fade_edges(path, px=4 * BAKE_SCALE // 2):
+    """Fade a frame's alpha to nothing over `px` pixels at its edges: a
+    soft shadow cut off by the frame would draw its box on the plate."""
+    img = bpy.data.images.load(path)
+    w, h = img.size
+    pixels = list(img.pixels)
+    for y in range(h):
+        for x in range(w):
+            d = min(x, y, w - 1 - x, h - 1 - y)
+            if d < px:
+                k = d / px
+                i = (y * w + x) * 4
+                # Blender's pixels are straight alpha: scale it alone.
+                pixels[i + 3] *= k
+    img.pixels = pixels
+    img.filepath_raw = path
+    img.file_format = "PNG"
+    img.save()
+    bpy.data.images.remove(img)
+
+
 def blank(path, w, h):
     img = bpy.data.images.new("blank", int(w * BAKE_SCALE), int(h * BAKE_SCALE), alpha=True)
     img.pixels = [0.0] * (len(img.pixels))
@@ -1135,7 +1166,7 @@ def bake_skin(o, out, skin, e):
         render_rect(frame(1), box, transparent=True)
     elif skin == "paddle":
         # Down then up, a frame per position, over a shadow catcher;
-        # the bezel is the plate's.
+        # the collar is the plate's.
         box = (num(e, "x"), num(e, "y"), num(e, "width"), num(e, "height"))
         for i, up in enumerate((False, True)):
             fresh()
@@ -1144,9 +1175,10 @@ def bake_skin(o, out, skin, e):
             hide(layers.get("plate", []))
             x, y, w, h = box
             X, Y = mm(x + w / 2, y + h / 2)
-            bpy.ops.mesh.primitive_plane_add(size=0.05, location=(X * 0.001, Y * 0.001, 0.0009))
+            bpy.ops.mesh.primitive_plane_add(size=0.05, location=(X * 0.001, Y * 0.001, 0.0))
             bpy.context.object.is_shadow_catcher = True
             render_rect(frame(i), box, transparent=True)
+            fade_edges(frame(i))
     elif kind in ("button", "toggle", "tab"):
         box = (num(e, "x"), num(e, "y"), num(e, "width"), num(e, "height"))
         for i, lit in enumerate((None, KEY_LIT.get(skin, RING))):
