@@ -96,7 +96,7 @@ Not parameters (ADR 0002 §3): a voice's Kit sets its own, the machine's Kit the
 | 114 | Return Degrade | Off / On | On |
 | 115 | Return Clock | 4000 Hz .. 48000 Hz, exp (mid 16000 Hz) | 24000 Hz |
 | 117 | Return Law | Linear / µ-law | Linear |
-| 118 | Return Bits | 12 / 8 / 4 | 12 |
+| 118 | Return Bits | 12 / 8 / 6 / 4 | 12 |
 | 202 | Glue Ratio | 1:1 .. 10:1, exp (mid 2:1) | 2:1 |
 | 203 | Glue Attack | 0.1 ms .. 30 ms, exp (mid 3 ms) | 10 ms |
 | 204 | Glue Release | 50 ms .. 1200 ms, exp (mid 200 ms) | 200 ms |
@@ -125,7 +125,7 @@ Not parameters (ADR 0002 §3): a voice's Kit sets its own, the machine's Kit the
 | 55 | PCM DAC | Off / On | On |
 | 64 | Velocity to PCM | 0 % .. 100 % | 0 % |
 | 67 | Clock | 25 kHz / 26.04 kHz / 28 kHz / 35 kHz / 40 kHz | 25 kHz |
-| 68 | Bits | 12 / 8 / 4 | 8 |
+| 68 | Bits | 12 / 8 / 6 / 4 | 8 |
 | 69 | Pitch | Clock / Resample | Clock |
 | 70 | DAC Law | Linear / µ-law | µ-law |
 | 71 | DAC Reconstruction | Off / 2-pole / 4-pole / 6-pole | 4-pole |

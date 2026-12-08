@@ -291,9 +291,15 @@ mod tests {
             }
             10.0 * (s / e).log10()
         };
-        let (four, eight) = (snr(2.0), snr(1.0));
-        println!("SNR: 4 bits {four:.1} dB, 8 bits {eight:.1} dB");
+        let (four, six, eight) = (snr(3.0), snr(2.0), snr(1.0));
+        println!("SNR: 4 bits {four:.1} dB, 6 bits {six:.1} dB, 8 bits {eight:.1} dB");
         assert!((eight - four - 24.0).abs() < 2.0);
+        // Through the return's stage the steps aren't even (6 bits sits
+        // 16 dB over 4 and 8 under 8): between, clearly apart from both.
+        assert!(
+            four + 6.0 < six && six + 6.0 < eight,
+            "{four} {six} {eight}"
+        );
         // The clock: a 5 kHz sine at 24 kHz images at 19 kHz, then the
         // reconstruction takes it down; at 12 kHz the sine itself is
         // above the input filter's knee, and the image at 7 kHz.

@@ -1412,7 +1412,8 @@ mod tests {
     fn the_settings_decode() {
         assert_eq!(quantiser(0.0, 0.0), Quantiser::new(12, false));
         assert_eq!(quantiser(1.0, 1.0), Quantiser::new(8, true));
-        assert_eq!(quantiser(2.0, 0.0), Quantiser::new(4, false));
+        assert_eq!(quantiser(2.0, 0.0), Quantiser::new(6, false));
+        assert_eq!(quantiser(3.0, 0.0), Quantiser::new(4, false));
         assert_eq!([0.0, 1.0, 2.0, 3.0].map(dac::poles), [0, 2, 4, 6]);
         let clocks = [0.0, 1.0, 2.0, 3.0, 4.0].map(dac::clock);
         assert_eq!(
@@ -1473,7 +1474,7 @@ mod tests {
         v.set(VoiceParam::DacInput, 1.0);
         v.set(VoiceParam::DacLaw, 1.0);
         v.set(VoiceParam::DacRecon, 3.0);
-        v.set(VoiceParam::DacBits, 2.0);
+        v.set(VoiceParam::DacBits, 3.0);
         clock_at(&mut v, 4_000.0);
         let (ins, out) = through(&mut v, 4096);
         let lat = Hold::<LAYERS>::LATENCY;
@@ -1496,7 +1497,7 @@ mod tests {
             for p in DEGRADE {
                 v.set(p, 1.0);
             }
-            v.set(VoiceParam::DacBits, 2.0);
+            v.set(VoiceParam::DacBits, 3.0);
             v.set(VoiceParam::DacLaw, 1.0);
             v.set(VoiceParam::DacInput, 0.4);
             clock_at(&mut v, 7_123.0);

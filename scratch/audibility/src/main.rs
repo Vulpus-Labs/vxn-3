@@ -189,6 +189,7 @@ fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("character") => return balance(),
         Some("kits") => return kits(),
+        Some("bits") => return bits(),
         _ => {}
     }
     let voices = Voice::ALL;
@@ -334,5 +335,61 @@ fn kits() {
             print!(" {s:.1} |");
         }
         println!();
+    }
+}
+
+/// `cargo run --release -p audibility-measure -- bits`: how far each
+/// step of Bits moves a voice (0054), on 0035's score: through the DAC
+/// (every layer, Tune −5) and as the 1982 kit voices it (its ROM hit
+/// through the DAC, forward), µ-law and linear.
+#[allow(dead_code)]
+fn bits() {
+    let steps = [
+        (0.0, 1.0, "12 → 8"),
+        (1.0, 2.0, "8 → 6"),
+        (2.0, 3.0, "6 → 4"),
+    ];
+    print!("| Voice | Context |");
+    for (_, _, name) in steps {
+        print!(" {name} |");
+    }
+    println!("\n|---|---|---:|---:|---:|");
+    for v in [
+        Voice::ClosedHat,
+        Voice::OpenHat,
+        Voice::Crash,
+        Voice::Ride,
+        Voice::Snare,
+        Voice::Kick,
+    ] {
+        let kit_1982 = vec![(Param::Voice(v, VoiceParam::Kit), 1.0)];
+        let with = |base: &[(Param, f32)], more: &[(VoiceParam, f32)]| {
+            let mut b = base.to_vec();
+            b.extend(more.iter().map(|&(q, x)| (Param::Voice(v, q), x)));
+            b
+        };
+        let linear = [(VoiceParam::DacLaw, 0.0)];
+        let crumbling = [(VoiceParam::DacLaw, 0.0), (VoiceParam::DacEnvelope, 1.0)];
+        for (name, base) in [
+            ("through, µ-law", context(v, true)),
+            ("through, linear", with(&context(v, true), &linear)),
+            (
+                "through, linear, envelope first",
+                with(&context(v, true), &crumbling),
+            ),
+            ("1982, µ-law", kit_1982.clone()),
+            ("1982, linear", with(&kit_1982, &linear)),
+        ] {
+            print!("| {} | {name} |", def::VOICES[v.position()].name);
+            for (from, to, _) in steps {
+                let at = |bits: f32| {
+                    let mut setup = base.clone();
+                    setup.push((Param::Voice(v, VoiceParam::DacBits), bits));
+                    stereo(&render(engine(&setup), &[(0, v)]))
+                };
+                print!(" {:.1} |", score2(&at(from), &at(to)));
+            }
+            println!();
+        }
     }
 }

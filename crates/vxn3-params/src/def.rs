@@ -138,11 +138,12 @@ const DECAY: Kind = exp(5.0, 250.0, 5000.0, 250.0);
 /// Tune offsets in semitones.
 const SEMIS: Kind = bip(24.0);
 
-/// A DAC's bit depths (ADR 0001 §5): only depths audibly apart. Position
-/// `i` is [`DAC_BITS`]`[i]` bits.
-const BITS: &[&str] = &["12", "8", "4"];
+/// A DAC's bit depths (ADR 0001 §5): only depths audibly apart, and 6,
+/// the TR-707's cymbals' and the TR-909's (0054). Position `i` is
+/// [`DAC_BITS`]`[i]` bits.
+const BITS: &[&str] = &["12", "8", "6", "4"];
 /// Bits' positions as bit depths.
-pub const DAC_BITS: [u32; 3] = [12, 8, 4];
+pub const DAC_BITS: [u32; 4] = [12, 8, 6, 4];
 /// A voice's DAC clocks (ADR 0001 §5): real machines' rates, labelled by
 /// rate alone. Position `i` runs at [`DAC_CLOCKS`]`[i]` Hz.
 const CLOCKS: &[&str] = &["25 kHz", "26.04 kHz", "28 kHz", "35 kHz", "40 kHz"];

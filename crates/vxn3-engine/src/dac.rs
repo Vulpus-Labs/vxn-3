@@ -10,7 +10,7 @@ use vxn3_params::def::{DAC_BITS, DAC_CLOCKS};
 /// under the clock's Nyquist.
 pub const RECON_TRACKING: f32 = 0.45;
 
-/// A Bits parameter's position (12, 8 or 4 bits) and a Law parameter's
+/// A Bits parameter's position (12, 8, 6 or 4 bits) and a Law parameter's
 /// (linear, µ-law) as a quantiser.
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
 pub fn quantiser(bits: f32, law: f32) -> Quantiser {

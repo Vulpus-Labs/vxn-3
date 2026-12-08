@@ -1,7 +1,7 @@
 //! The voice's DAC (0014, 0033): its clock follows Tune at Pitch Clock
 //! and stays at Resample; the envelope's position against the
-//! quantiser sets how the tail's noise behaves; Bits' three depths sit
-//! about 24 dB apart.
+//! quantiser sets how the tail's noise behaves; Bits' depths sit about
+//! 6 dB a bit apart.
 
 #![allow(
     clippy::cast_possible_truncation,
@@ -20,7 +20,8 @@ const CLOCK_40K: f32 = 4.0;
 /// Bits positions.
 const BITS_12: f32 = 0.0;
 const BITS_8: f32 = 1.0;
-const BITS_4: f32 = 2.0;
+const BITS_6: f32 = 2.0;
+const BITS_4: f32 = 3.0;
 
 /// The kick's body alone at `sr`, a steady 50 Hz sine (no bend, a long
 /// decay), degraded at `settings`, linear, with no reconstruction, the
@@ -165,7 +166,7 @@ fn the_envelopes_position_sets_the_tails_noise() {
 }
 
 #[test]
-fn the_bit_depths_sit_about_24_db_apart() {
+fn the_bit_depths_sit_about_6_db_a_bit_apart() {
     // A steady sine at each depth against 12 bits' render: about 6 dB a
     // bit.
     const SR: f32 = 48_000.0;
@@ -181,14 +182,18 @@ fn the_bit_depths_sit_about_24_db_apart() {
         )
     };
     let clean = render(BITS_12);
-    let (eight, four) = (
+    let (eight, six, four) = (
         snr(&render(BITS_8), &clean, 4_800),
+        snr(&render(BITS_6), &clean, 4_800),
         snr(&render(BITS_4), &clean, 4_800),
     );
-    println!("SNR: 8 bits {eight:.1} dB, 4 bits {four:.1} dB");
+    println!("SNR: 8 bits {eight:.1} dB, 6 bits {six:.1} dB, 4 bits {four:.1} dB");
     assert!((eight - 6.02 * 8.0).abs() < 8.0, "{eight}");
+    assert!((six - 6.02 * 6.0).abs() < 8.0, "{six}");
     assert!((four - 6.02 * 4.0).abs() < 8.0, "{four}");
     assert!((eight - four - 24.0).abs() < 4.0, "{eight} {four}");
+    assert!((eight - six - 12.0).abs() < 3.0, "{eight} {six}");
+    assert!((six - four - 12.0).abs() < 3.0, "{six} {four}");
 }
 
 /// The snare's PCM layer alone at 48 kHz, its DAC at the SP-12's clock,
