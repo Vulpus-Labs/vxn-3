@@ -3,10 +3,17 @@
 //! (`UiRequest::Action`, `vxn3_params::actions`). Shift plays it
 //! accented. Each sits in its voice's mixer strip, with two lamps
 //! ([`PadLamp`]): selected, and every hit the engine plays.
+//!
+//! The pad itself is rendered on the plate (ticket 0048); its marker
+//! reaches [`PAD_RING`] past it, over the red ring round it, so the
+//! lamps draw inside the control.
 
-use silkscreen::core::tiny_skia::{Color, FillRule, Paint, PixmapMut, Transform};
+use silkscreen::core::tiny_skia::{
+    BlendMode, Color, FillRule, GradientStop, Paint, PathBuilder, PixmapMut, RadialGradient,
+    SpreadMode, Transform,
+};
 use silkscreen::core::widget::rounded_rect;
-use silkscreen::core::{ControlEvent, ControlSpec, Layout, Rect, Tab, Widget, WidgetState};
+use silkscreen::core::{ControlEvent, ControlSpec, Layout, Rect, WidgetState};
 use silkscreen::model::{Edit, Model, UiRequest};
 use silkscreen::{Binding, EditorState, EditorWidget, ParamIndex, ParamSpec, TabButton};
 use vxn3_params::{Voice, actions, def};
@@ -87,17 +94,25 @@ pub const SELECTED: [u8; 3] = [226, 58, 46];
 pub const HIT: [u8; 3] = [92, 214, 92];
 /// An unheard hit's lamp.
 pub const UNHEARD: [u8; 3] = [240, 166, 40];
-/// A lamp off.
-pub const OFF: [u8; 3] = [56, 56, 62];
 
-/// A pad's widget (in its strip, the tab of its voice's page): its body,
-/// raised while selected, and two lamps at its right: red while the
-/// voice is selected, and for [`FLASH_MS`] after each hit the engine
-/// reports (`hits_value`), from a note, the pad or the host alike,
-/// green, or amber while mute or solo keep the voice from being heard.
+/// How far a pad's marker reaches past the pad, over its ring
+/// (`layout.rs`'s `PAD_RING`).
+pub const PAD_RING: f32 = 3.0;
+/// The red ring, out from the pad's edge, and the corners' radii
+/// (`faceplate.py`'s `pad()`: millimetres at 0.4 a unit).
+const RING_INNER: f32 = 0.15 / 0.4;
+const RING_OUTER: f32 = 1.0 / 0.4;
+const RING_INNER_RADIUS: f32 = 1.5 / 0.4;
+const RING_OUTER_RADIUS: f32 = 2.2 / 0.4;
+const PAD_RADIUS: f32 = 1.4 / 0.4;
+
+/// A pad's lamps (in its strip, the tab of its voice's page), over the
+/// rendered pad: its red ring while the voice is selected, and for
+/// [`FLASH_MS`] after each hit the engine reports (`hits_value`), from a
+/// note, the pad or the host alike, the LED behind its face, green, or
+/// amber while mute or solo keep the voice from being heard.
 pub struct PadLamp {
     voice: Voice,
-    tab: Tab,
     heard: bool,
     /// The hit count last seen; none before the first look.
     seen: Option<f32>,
@@ -112,17 +127,12 @@ impl PadLamp {
     pub fn new(voice: Voice) -> Self {
         Self {
             voice,
-            tab: Tab::default(),
             heard: true,
             seen: None,
             lit_until: f64::NEG_INFINITY,
             lit: false,
         }
     }
-}
-
-fn color([r, g, b]: [u8; 3]) -> Color {
-    Color::from_rgba8(r, g, b, 255)
 }
 
 impl EditorWidget for PadLamp {
@@ -154,39 +164,70 @@ impl EditorWidget for PadLamp {
         transform: Transform,
         state: &WidgetState,
     ) {
-        // The body as silkscreen's tab draws it, its own lamp hidden.
-        let off = color(OFF);
-        let body = Tab {
-            lamp_off: if state.selected {
-                self.tab.selected
-            } else {
-                self.tab.body
-            },
-            ..self.tab.clone()
-        };
-        let mut plain = *state;
-        plain.value = 0.0;
-        body.draw(canvas, rect, transform, &plain);
-        let hit = if !self.lit {
-            off
-        } else if self.heard {
-            color(HIT)
-        } else {
-            color(UNHEARD)
-        };
-        let selected = if state.selected { color(SELECTED) } else { off };
-        let d = rect.h * 0.3;
+        let pad = Rect::new(
+            rect.x + PAD_RING,
+            rect.y + PAD_RING,
+            rect.w - 2.0 * PAD_RING,
+            rect.h - 2.0 * PAD_RING,
+        );
+        let grown = |by: f32| Rect::new(pad.x - by, pad.y - by, pad.w + 2.0 * by, pad.h + 2.0 * by);
         let mut paint = Paint {
             anti_alias: true,
             ..Paint::default()
         };
-        for (n, lamp) in [selected, hit].into_iter().enumerate() {
-            #[allow(clippy::cast_precision_loss)]
-            let x = rect.right() - d * (3.6 - 1.6 * n as f32);
-            let r = Rect::new(x, rect.center().y - d / 2.0, d, d);
-            if let Some(path) = rounded_rect(r, d / 2.0) {
-                paint.set_color(lamp);
-                canvas.fill_path(&path, &paint, FillRule::Winding, transform, None);
+        if self.lit {
+            // The LED behind the face: brightest mid-pad, through the
+            // translucent rubber, added to the render.
+            let [r, g, b] = if self.heard { HIT } else { UNHEARD };
+            let c = pad.center();
+            let stops = vec![
+                GradientStop::new(0.0, Color::from_rgba8(r, g, b, 255)),
+                GradientStop::new(0.55, Color::from_rgba8(r, g, b, 200)),
+                GradientStop::new(1.0, Color::from_rgba8(r, g, b, 70)),
+            ];
+            // Round, stretched to the pad.
+            let shape = Transform::from_translate(c.x, c.y).pre_scale(1.0, pad.h / pad.w);
+            if let (Some(shader), Some(face)) = (
+                RadialGradient::new(
+                    silkscreen::core::tiny_skia::Point::from_xy(0.0, 0.0),
+                    0.0,
+                    silkscreen::core::tiny_skia::Point::from_xy(0.0, 0.0),
+                    pad.w * 0.55,
+                    stops,
+                    SpreadMode::Pad,
+                    shape,
+                ),
+                rounded_rect(pad, PAD_RADIUS),
+            ) {
+                let glow = Paint {
+                    shader,
+                    anti_alias: true,
+                    blend_mode: BlendMode::Screen,
+                    ..Paint::default()
+                };
+                canvas.fill_path(&face, &glow, FillRule::Winding, transform, None);
+            }
+        }
+        if state.selected {
+            // The ring lit, and its glow on the plate round it.
+            let [r, g, b] = SELECTED;
+            let band = |inner: (f32, f32), outer: (f32, f32)| {
+                let mut pb = PathBuilder::new();
+                for (by, radius) in [outer, inner] {
+                    pb.push_path(&rounded_rect(grown(by), radius)?);
+                }
+                pb.finish()
+            };
+            let ring = (RING_INNER, RING_INNER_RADIUS);
+            let edge = (RING_OUTER, RING_OUTER_RADIUS);
+            let halo = (PAD_RING, RING_OUTER_RADIUS + PAD_RING - RING_OUTER);
+            if let Some(halo) = band(edge, halo) {
+                paint.set_color(Color::from_rgba8(r, g, b, 70));
+                canvas.fill_path(&halo, &paint, FillRule::EvenOdd, transform, None);
+            }
+            if let Some(ring) = band(ring, edge) {
+                paint.set_color(Color::from_rgba8(r, g, b, 255));
+                canvas.fill_path(&ring, &paint, FillRule::EvenOdd, transform, None);
             }
         }
     }

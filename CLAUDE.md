@@ -58,6 +58,9 @@ else.
   `vxn3.svg`. `/Applications/Blender.app/Contents/MacOS/Blender -b -P
   blender/faceplate.py -- --view top|hero|pads` renders to
   `target/blender/`; it prints any legend that overlaps a control.
+  `-- --bake` renders the editor's plate, pages and skins into
+  `crates/vxn3/render/` (committed; a test fails when they are older
+  than `vxn3.svg`): rerun it after any layout change, then re-bless.
 - `scratch/`: measuring harnesses, not shipped (`scratch/degradation`:
   0004's, with its `RESULTS.md`). Workspace members, so they keep
   building; run them with `--release`.

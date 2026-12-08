@@ -10,9 +10,13 @@
 
 mod gr;
 pub mod kit;
+pub mod knob;
 pub mod pad;
 
+use silkscreen::core::MeterStyle;
+use silkscreen::core::tiny_skia::Color;
 use silkscreen::model::Taper;
+use silkscreen::theme::Theme;
 use silkscreen::{
     Binding, ControlId, Editor, EditorState, EditorWidget, EngineLink, LearnButton, MeterSource,
     ParamDropDown, ParamFader, ParamKnob, ParamSelector, ParamSpec, ParamToggle, PluginUi,
@@ -23,7 +27,8 @@ pub use vxn3_params::{Global, Param, Voice, VoiceParam};
 
 pub use gr::GainReduction;
 pub use kit::MachineKit;
-pub use pad::{Pad, PadLamp};
+pub use knob::{KNOB_RING, RubberKnob};
+pub use pad::{PAD_RING, Pad, PadLamp};
 
 /// Generated from the layout's SVG by `silkscreen-build`.
 #[allow(missing_docs, clippy::pedantic)]
@@ -74,12 +79,43 @@ pub fn state(link: Box<dyn EngineLink>) -> EditorState {
     for (control, make) in widgets() {
         state.set_widget(control, move |_| make(control));
     }
+    state.set_meter_style(meter_style());
+    state.set_theme(theme());
     // The machine's Kit sets every voice's (ADR 0002 §2).
     state.set_panel(
         faceplate::ids::KIT,
         kit::kit_list(faceplate::ids::KIT, host(Param::Global(Global::Kit))),
     );
     state
+}
+
+/// The meters as the rendered faceplate's LED ladders (ticket 0048):
+/// green, amber, red, as the pads' lamps, dark in the window unlit.
+fn meter_style() -> MeterStyle {
+    let rgb = |[r, g, b]: [u8; 3]| Color::from_rgba8(r, g, b, 255);
+    MeterStyle {
+        segments: 24,
+        stops: [
+            (-18.0, rgb(pad::HIT)),
+            (-6.0, rgb(pad::UNHEARD)),
+            (0.0, rgb(pad::SELECTED)),
+        ],
+        unlit: Color::from_rgba8(0x0d, 0x0e, 0x10, 0xff),
+        unlit_tint: 0.14,
+        ..MeterStyle::default()
+    }
+}
+
+/// The displays as the rendered faceplate's windows (ticket 0048): dark
+/// glass, lit cyan, and the overlays to match.
+fn theme() -> Theme {
+    Theme {
+        background: [6, 7, 9, 255],
+        border: [110, 240, 216, 60],
+        ink: [110, 240, 216, 255],
+        dim_ink: [110, 240, 216, 110],
+        ..Theme::default()
+    }
 }
 
 /// What every host needs to know about the editor.

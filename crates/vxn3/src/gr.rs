@@ -62,8 +62,10 @@ impl EditorWidget for GainReduction {
     }
 
     fn draw(&self, canvas: &mut PixmapMut<'_>, rect: Rect, transform: Transform, _: &WidgetState) {
-        let lit_colour = Color::from_rgba8(0xe0, 0xa2, 0x4a, 0xff);
-        let unlit_colour = Color::from_rgba8(0x3a, 0x30, 0x22, 0xff);
+        // Amber, as the meters' and the pads' (ticket 0048).
+        let [red, green, blue] = crate::pad::UNHEARD;
+        let lit_colour = Color::from_rgba8(red, green, blue, 0xff);
+        let unlit_colour = Color::from_rgba8(0x1c, 0x19, 0x12, 0xff);
         let bar_w = (rect.w - GAP) / 2.0;
         let seg_h = (rect.h - GAP * f32::from(SEGMENTS - 1)) / f32::from(SEGMENTS);
         let mut paint = Paint {

@@ -32,6 +32,38 @@ fn the_committed_svg_is_the_layouts() {
     );
 }
 
+/// The hash `blender/faceplate.py` writes to `render/STAMP`.
+fn fnv1a64(data: &[u8]) -> u64 {
+    data.iter().fold(0xcbf2_9ce4_8422_2325, |h, &b| {
+        (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
+    })
+}
+
+/// The renders (ticket 0048) are the layout's: `render/STAMP` holds the
+/// hash of the SVG they were baked from.
+#[test]
+fn the_renders_are_the_layouts() {
+    let svg = layout::plate().svg();
+    let stamp = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join(layout::RENDER)
+        .join("STAMP");
+    let baked = std::fs::read_to_string(&stamp).unwrap_or_default();
+    assert!(
+        baked.trim() == format!("{:016x}", fnv1a64(svg.as_bytes())),
+        "crates/vxn3/render/ was baked from another layout: with vxn3.svg current, run \
+         /Applications/Blender.app/Contents/MacOS/Blender -b -P blender/faceplate.py -- --bake \
+         and inspect the renders"
+    );
+}
+
+/// The widgets draw a knob's arc and a pad's ring where the layout's
+/// markers leave room for them.
+#[test]
+fn the_rings_are_the_layouts() {
+    assert!((layout::KNOB_RING - vxn3::KNOB_RING).abs() < f32::EPSILON);
+    assert!((layout::PAD_RING - vxn3::PAD_RING).abs() < f32::EPSILON);
+}
+
 #[test]
 #[ignore = "renders previews for review"]
 fn previews() {
@@ -40,7 +72,8 @@ fn previews() {
     let plate = layout::plate();
     for page in 0..layout::PAGES {
         let svg = root.join(format!("page{page}.svg"));
-        std::fs::write(&svg, plate.preview_svg(page, 0)).expect("target/ is writable");
+        let linked = layout::linked(&plate.preview_svg(page, 0), env!("CARGO_MANIFEST_DIR"));
+        std::fs::write(&svg, linked).expect("target/ is writable");
         silkscreen_build::Faceplate::new(&svg)
             .font_dir(silkscreen_build::TEXT_FONT_DIR)
             .scales(&[1.0, 2.0])

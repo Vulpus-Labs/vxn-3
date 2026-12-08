@@ -4,7 +4,7 @@ title: "The rendered faceplate in the editor"
 priority: medium
 created: 2026-12-08
 epic: E007
-depends: ["0047"]
+depends: ["0047", "silkscreen 0033"]
 ---
 
 ## Summary
@@ -43,12 +43,45 @@ a bitmap per voice page (the voice pages' legends differ).
 
 ## Acceptance criteria
 
-- [ ] The script renders the background and the skins' frames at each
+- [x] The script renders the background and the skins' frames at each
       scale, into a committed directory, with one command.
-- [ ] The layout links the background; the knobs, keys, toggles and
+- [x] The layout links the background; the knobs, keys, toggles and
       tabs use the skins.
-- [ ] Knob arcs, pad lamps, meters and displays drawn live over the
+- [x] Knob arcs, pad lamps, meters and displays drawn live over the
       render, lined up with it at each scale.
-- [ ] A test fails when the committed renders are older than the
+- [x] A test fails when the committed renders are older than the
       layout they were made from.
 - [ ] Snapshots re-blessed; the bundle's size recorded here.
+
+## Progress (2026-12-08)
+
+Built, but held open on the bundle's size. `Blender -b -P
+blender/faceplate.py -- --bake` renders, a Blender process each (one
+process for all of them grew until it segfaulted), into
+`crates/vxn3/render/` (37 files, 5.3 MB): the plate without its moving
+parts (knobs and keys left out of sight but casting their shadows),
+each page's art where the SVG links it, each skin's frames, and
+`STAMP`, the SVG's hash, which `the_renders_are_the_layouts` checks.
+Everything renders once, at 2 px a unit; silkscreen scales it to 1×
+and 1.5×.
+
+- Knobs are cycled skins (`skin_cycle(_, 360)`): the pointer turns over
+  a body that doesn't move, so the light stays put, not the base and
+  turning top the summary planned. `RubberKnob` draws the arc in the
+  ring; a knob's marker reaches `KNOB_RING` (4.5) past the knob.
+- Pads are on the plate; a pad's marker reaches `PAD_RING` (3) past it,
+  and `PadLamp` draws the red ring and the LED's glow over the render.
+- Keys, toggles and the fx tabs: two frames, off and lit (mute amber,
+  solo green, the rest orange). Fader: transparent tracks and the cap.
+  The selector stays vector: silkscreen's sprite fader moves its cap
+  up and down only.
+- Meters: `MeterStyle` in the pads' green, amber and red, 24 segments.
+  Displays: the theme is dark glass, lit cyan.
+- Light: a high front key beyond the plate's edge, so no flat face
+  mirrors it top down; shadows fall short and up. No legend overlaps.
+
+The size: CLAP 6 MB → 83 MB, VST3 10 MB → 88 MB. silkscreen renders
+each page as the whole faceplate, and each of the 16 pages carries the
+rendered plate at three scales (2.66 MB a page at 2×). silkscreen 0033
+crops pages to their region; with it the plugin should be about 20 MB.
+Record the size and close when it lands.

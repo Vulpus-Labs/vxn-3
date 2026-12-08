@@ -21,6 +21,15 @@ Run headless from the repository's root:
 `--help` after `--` lists the options: which voice is selected, which
 pads are lit, the view (top, hero, pads), engine, samples and size, and
 `--blend` to keep the scene.
+
+`--bake` renders what the editor draws (ticket 0048) into
+`crates/vxn3/render/`, top down at 2 px per SVG unit: the plate without
+its controls (`plate.png`), each page's art where the SVG links it
+(`page.<group>.<n>.png`), every skin's frames (`<skin>.<i>.png`) and
+`STAMP`, the SVG's hash, which `crates/vxn3/tests/faceplate.rs` checks:
+
+    /Applications/Blender.app/Contents/MacOS/Blender -b \\
+        -P blender/faceplate.py -- --bake
 """
 
 import argparse
@@ -28,6 +37,7 @@ import glob
 import hashlib
 import math
 import os
+import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
@@ -41,6 +51,13 @@ SVG_H = 640.0
 NS = "{http://www.w3.org/2000/svg}"
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# Pixels per SVG unit in the baked renders: the editor's largest scale.
+BAKE_SCALE = 2
+# Past the control, a knob's marker covers its black ring and a pad's
+# its red ring (layout.rs's KNOB_RING, PAD_RING).
+KNOB_RING = 4.5
+PAD_RING = 3.0
 
 # The faceplate's palette (layout.rs).
 WELL = "#17181b"
@@ -78,7 +95,13 @@ def options():
     p.add_argument("--out", help="PNG to render (default target/blender/<view>.png)")
     p.add_argument("--blend", help="save the scene here too")
     p.add_argument("--no-render", action="store_true")
+    p.add_argument("--bake", nargs="?", const=os.path.join(ROOT, "crates/vxn3/render"),
+                   help="render the editor's plate, pages and skins here (default crates/vxn3/render)")
+    p.add_argument("--job", type=int, help="with --bake: render only this one, in this process")
     o = p.parse_args(argv)
+    if o.bake:
+        o.view = "top"
+        o.voice, o.heard, o.unheard = -1, "", ""
     o.heard = {int(v) for v in o.heard.split(",") if v.strip()}
     o.unheard = {int(v) for v in o.unheard.split(",") if v.strip()}
     if o.out is None:
@@ -212,10 +235,14 @@ class Geo:
 
 
 GROUPS = {}
+# Which layer geometry is built into: "plate" (printed and fixed), or a
+# control's moving part, which a bake leaves out of the plate: "knob",
+# "pointer", "key", "cap".
+LAYER = "plate"
 
 
-def geo(mat, bevel=0.0, recalc=True):
-    key = (mat.name, bevel, recalc)
+def geo(mat, bevel=0.0, recalc=True, layer=None):
+    key = (mat.name, bevel, recalc, layer or LAYER)
     if key not in GROUPS:
         GROUPS[key] = (mat, Geo())
     return GROUPS[key][1]
@@ -361,9 +388,13 @@ def build(name, mat, g, bevel=0.0, recalc=True, smooth=35.0):
 
 
 def build_groups():
-    for (mname, bevel, recalc), (mat, g) in GROUPS.items():
+    """Build every group; returns {layer: [objects]}."""
+    layers = {}
+    for (mname, bevel, recalc, layer), (mat, g) in GROUPS.items():
         if g.f:
-            build(mname, mat, g, bevel=bevel, recalc=recalc)
+            ob = build(mname, mat, g, bevel=bevel, recalc=recalc)
+            layers.setdefault(layer, []).append(ob)
+    return layers
 
 
 # --- text ---------------------------------------------------------------
@@ -475,6 +506,11 @@ def print_art(plate):
             well = fill == WELL
             z = 0.02 if big else 0.04 if well else 0.05
             if big:
+                # A page's body over its section (it hides the other
+                # pages' art in the SVG; here only one page is built):
+                # the same face at the same height, which renders black.
+                if any(p[0] <= x and p[1] <= y and x + w <= p[2] and y + h <= p[3] for p in PANELS):
+                    continue
                 PANELS.append((x, y, x + w, y + h))
             elif not well and min(w, h) < 1.0:
                 FOOT.append(("rule", x, y, x + w, y + h, None))
@@ -508,13 +544,17 @@ BIPOLAR = ("pan", "tune", "tilt", "note")
 START, SWEEP = 225.0, 270.0
 
 
-def knob(name, cx, cy, r):
+def knob(name, cx, cy, r, o):
+    """`r` is the marker's: the knob's and its ring's."""
     X, Y = mm(cx, cy)
-    R = r * K
+    R = (r - KNOB_RING) * K
     v = demo(name, 0.15, 0.9)
     bipolar = any(name.endswith(b) or f"_{b}" in name for b in BIPOLAR)
     if name.endswith("pan"):
         v = demo(name, 0.35, 0.65)
+    if o.bake:
+        # The arc is drawn live; the pointer turns from 12 o'clock.
+        v = 0.5
     # The ring: lit from the start (or the centre) to the value.
     v0 = 0.5 if bipolar else 0.0
     a_v, a_0 = START - SWEEP * v, START - SWEEP * v0
@@ -525,7 +565,7 @@ def knob(name, cx, cy, r):
     r0, r1 = R + 0.65, R + 1.25
     off = lamp("ring off", RING, 0.0, base="#141416")
     on = lamp("ring on", RING, 3.0, base="#ff9a40")
-    if hi - lo > 1.0:
+    if hi - lo > 1.0 and not o.bake:
         arc(geo(on), X, Y, r0, r1, lo, hi, -0.3, 0.1)
         arc(geo(off), X, Y, r0, r1, hi, lo + 360.0, -0.3, 0.1)
     else:
@@ -536,25 +576,28 @@ def knob(name, cx, cy, r):
     FOOT.append((name, X - b1, Y - b1, X + b1, Y + b1, b1))
     # The knob, and its pointer.
     prof, h = knob_profile(R)
-    lathe(geo(principled("rubber", "#1c1d20", rough=0.78, sheen=0.35, bump=0.25, bump_scale=6000.0)),
+    lathe(geo(principled("rubber", "#1c1d20", rough=0.78, sheen=0.35, bump=0.25, bump_scale=6000.0),
+              layer="knob"),
           X, Y, prof, n=64)
-    flat(geo(ink("#dcd8cf"), recalc=False), quad_at(X, Y, 0.25 * R, 0.86 * R, max(0.45, 0.09 * R), START - SWEEP * v),
-         h + 0.01)
+    flat(geo(ink("#dcd8cf"), recalc=False, layer="pointer"),
+         quad_at(X, Y, 0.25 * R, 0.86 * R, max(0.45, 0.09 * R), START - SWEEP * v), h + 0.01)
 
 
-def key(name, sx, sy, sw, sh, lit=None, height=2.2):
+def key(name, sx, sy, sw, sh, lit=None, height=2.2, layer=None):
     x, y, w, h = mm_rect(sx, sy, sw, sh)
     if lit:
         mat = principled(f"key lit {lit}", "#c8c4bc", rough=0.55, sheen=0.4, sss=1.0,
                          emit=lit, strength=2.5)
     else:
         mat = principled("key", "#2c2d31", rough=0.72, sheen=0.35, bump=0.2, bump_scale=6000.0)
-    prism(geo(mat, bevel=0.45), rrect(x, y, w, h, 0.9), 0.0, height)
+    prism(geo(mat, bevel=0.45, layer=layer), rrect(x, y, w, h, 0.9), 0.0, height)
     KEYS.append(((sx, sy, sw, sh), height))
     FOOT.append((name, x, y, x + w, y + h, None))
 
 
 def pad(i, sx, sy, sw, sh, o):
+    """`sx`.. are the marker's: the pad and its ring."""
+    sx, sy, sw, sh = sx + PAD_RING, sy + PAD_RING, sw - 2 * PAD_RING, sh - 2 * PAD_RING
     x, y, w, h = mm_rect(sx, sy, sw, sh)
     if i in o.unheard:
         mat = pad_material("pad unheard", UNHEARD, 4.0)
@@ -573,7 +616,9 @@ def pad(i, sx, sy, sw, sh, o):
           inner=rrect(x - 0.15, y - 0.15, w + 0.3, h + 0.3, 1.5, seg=8))
 
 
-def fader(name, sx, sy, sw, sh):
+def fader(name, sx, sy, sw, sh, t=None):
+    """`t`: the cap's travel, 0 to 1 (a value that is the same every run
+    if none)."""
     x, y, w, h = mm_rect(sx, sy, sw, sh)
     FOOT.append((name, x, y, x + w, y + h, None))
     cx = x + w / 2
@@ -582,16 +627,23 @@ def fader(name, sx, sy, sw, sh):
     for i in range(11):
         ty = y + 2.0 + (h - 4.0) * i / 10
         flat(geo(ink("#6b6962"), recalc=False), rrect(x + 0.3, ty - 0.12, 1.6 if i % 5 else 2.4, 0.24, 0.05, seg=1), 0.07)
-    t = demo(name, 0.55, 0.82)
+    if t is None:
+        t = demo(name, 0.55, 0.82)
     cw, ch = w * 0.95, 4.2
     cy = y + 1.6 + (h - 3.2 - ch) * t
-    prism(geo(principled("cap", "#3a3b40", rough=0.6, sheen=0.2), bevel=0.5), rrect(cx - cw / 2, cy, cw, ch, 0.6), 0.0, 6.5)
-    flat(geo(ink("#e9e6df"), recalc=False), rrect(cx - cw / 2 + 0.6, cy + ch / 2 - 0.2, cw - 1.2, 0.4, 0.1, seg=1), 6.52)
+    prism(geo(principled("cap", "#3a3b40", rough=0.6, sheen=0.2), bevel=0.5, layer="cap"),
+          rrect(cx - cw / 2, cy, cw, ch, 0.6), 0.0, 6.5)
+    flat(geo(ink("#e9e6df"), recalc=False, layer="cap"),
+         rrect(cx - cw / 2 + 0.6, cy + ch / 2 - 0.2, cw - 1.2, 0.4, 0.1, seg=1), 6.52)
 
 
-def meter(name, sx, sy, sw, sh, level, down=False):
+def meter(name, sx, sy, sw, sh, level, down=False, bake=False):
     x, y, w, h = mm_rect(sx, sy, sw, sh)
     FOOT.append((name, x, y, x + w, y + h, None))
+    if bake:
+        # The editor draws the segments: a dark window under them.
+        prism(geo(lamp("meter window", HEARD, 0.0, base="#0d0e10")), rrect(x, y, w, h, 0.3, seg=2), -0.2, 0.1)
+        return
     pitch = 4.0 * K
     n = int(sh / 4.0)
     for i in range(n):
@@ -607,11 +659,13 @@ def meter(name, sx, sy, sw, sh, level, down=False):
         prism(geo(mat), rrect(x + 0.6, sy0, w - 1.2, pitch - 0.45, 0.15, seg=1), -0.2, 0.15)
 
 
-def display(sx, sy, sw, sh, body):
+def display(sx, sy, sw, sh, body, bake=False):
     x, y, w, h = mm_rect(sx, sy, sw, sh)
     FOOT.append((body, x, y, x + w, y + h, None))
     glass = principled("display", "#040506", rough=0.18, coat=0.4)
     prism(geo(glass, bevel=0.15), rrect(x, y, w, h, 0.6), -0.3, 0.2)
+    if bake:
+        return  # the editor writes it
     size = min(sh * 0.62, 11.0)
     text(body, sx + sw / 2, sy + sh / 2 + size * 0.36, size, None, "middle", 1.0, z=0.24,
          mat=glow(DISPLAY, 3.0))
@@ -627,6 +681,19 @@ def selector(name, sx, sy, sw, sh, positions=2, at=0):
           rrect(lx, y + 0.2, step * 0.6, h - 0.4, 0.5), 0.0, 3.0)
 
 
+# A key's lamp, lit, by its skin (layout.rs): mute amber, as PadLamp
+# shows a hit it silences; solo green; the rest the knobs' orange.
+KEY_LIT = {"key_mute": UNHEARD, "key_solo": HEARD}
+
+
+def control_key(e, o, lit=None):
+    """A key's marker `e` as a key: skinned keys in layer "key"."""
+    kind, _, name = e.get("id", "").partition(".")
+    sx, sy, sw, sh = num(e, "x"), num(e, "y"), num(e, "width"), num(e, "height")
+    layer = "key" if e.get("data-skin") else None
+    key(name, sx, sy, sw, sh, lit=lit, height=1.8 if kind == "action" else 2.2, layer=layer)
+
+
 def controls(plate, o):
     # Keys first, so legends on them sit on their tops.
     for e in plate.controls:
@@ -634,19 +701,18 @@ def controls(plate, o):
         kind, _, name = cid.partition(".")
         if kind not in ("button", "action", "toggle") and not (kind == "tab" and name.startswith("fx.")):
             continue
-        sx, sy, sw, sh = num(e, "x"), num(e, "y"), num(e, "width"), num(e, "height")
         lit = None
         if kind == "tab":
-            lit = RING if name == f"fx.{o.fx}" else None
+            lit = RING if name == f"fx.{o.fx}" and not o.bake else None
         elif kind == "button" and name.startswith("mix_") and name.endswith("_mute"):
             voice = name[len("mix_"):-len("_mute")]
             lit = UNHEARD if VOICES.index(voice) in o.unheard else None
-        key(name, sx, sy, sw, sh, lit=lit, height=1.8 if kind == "action" else 2.2)
+        control_key(e, o, lit)
     for e in plate.controls:
         cid = e.get("id", "")
         kind, _, name = cid.partition(".")
         if kind == "knob":
-            knob(name, num(e, "cx"), num(e, "cy"), num(e, "r"))
+            knob(name, num(e, "cx"), num(e, "cy"), num(e, "r"), o)
             continue
         sx, sy, sw, sh = num(e, "x"), num(e, "y"), num(e, "width"), num(e, "height")
         if kind == "tab" and name.startswith("voice."):
@@ -660,12 +726,13 @@ def controls(plate, o):
                 level = 0.72 if i in o.heard else 0.0 if i in o.unheard else demo(name, 0.05, 0.45)
             else:
                 level = {"bus_gr": 0.22}.get(name, demo(name, 0.55, 0.75))
-            meter(name, sx, sy, sw, sh, level, down=name == "bus_gr")
+            meter(name, sx, sy, sw, sh, level, down=name == "bus_gr", bake=o.bake)
         elif kind == "dropdown":
-            display(sx, sy, sw, sh, "NONE" if name.endswith("choke") else "1984")
+            display(sx, sy, sw, sh, "NONE" if name.endswith("choke") else "1984", bake=o.bake)
         elif kind == "preset":
-            display(sx, sy, sw, sh, "‹        INIT        ›")
-        elif kind == "selector":
+            display(sx, sy, sw, sh, "‹        INIT        ›", bake=o.bake)
+        elif kind == "selector" and not o.bake:
+            # Baked, the editor draws it whole over its well.
             selector(name, sx, sy, sw, sh)
 
 
@@ -688,6 +755,7 @@ def scene(o):
     # A table to sit on.
     bpy.ops.mesh.primitive_plane_add(size=4.0, location=(cx, cy, -0.034))
     bpy.context.object.data.materials.append(principled("table", "#121314", rough=0.6))
+    bpy.context.object.name = "table"
 
     def area(name, loc, rot, size, power, color=(1, 1, 1)):
         li = bpy.data.lights.new(name, "AREA")
@@ -700,7 +768,15 @@ def scene(o):
         ob.rotation_euler = rot
         return link(ob)
 
-    area("key", (cx - 0.15, cy - 0.45, 0.55), (math.radians(40), 0, math.radians(-15)), (0.9, 0.5), 14)
+    if o.view == "top":
+        # Top down: the key in front, past the plate's edge so no flat
+        # face mirrors it into the camera, and high, so the knobs' and
+        # pads' shadows fall short, up into the gap over each, clear of
+        # the legends under the controls above.
+        key = area("key", (cx - 0.1, cy - 0.42, 0.75), (0, 0, 0), (0.9, 0.5), 18)
+        look(key, (cx, cy + 0.03, 0.0))
+    else:
+        area("key", (cx - 0.15, cy - 0.45, 0.55), (math.radians(40), 0, math.radians(-15)), (0.9, 0.5), 14)
     area("fill", (cx + 0.6, cy, 0.3), (0, math.radians(60), 0), (0.4, 0.4), 4, (0.85, 0.9, 1.0))
     area("rim", (cx, cy + 0.5, 0.25), (math.radians(-60), 0, 0), (1.0, 0.2), 9, (1.0, 0.95, 0.9))
 
@@ -710,10 +786,11 @@ def scene(o):
     r = sc.render
     if o.view == "top":
         cam.type = "ORTHO"
-        cam.ortho_scale = W * 1.04
+        # Baked, the frame is the SVG's, to the pixel.
+        cam.ortho_scale = W if o.bake else W * 1.04
         camo.location = (cx, cy, 1.0)
         camo.rotation_euler = (0, 0, 0)
-        r.resolution_x, r.resolution_y = 2240, 1280
+        r.resolution_x, r.resolution_y = int(SVG_W * BAKE_SCALE), int(SVG_H * BAKE_SCALE)
     else:
         r.resolution_x, r.resolution_y = 2400, 1350
         if o.view == "hero":
@@ -729,7 +806,7 @@ def scene(o):
         cam.dof.focus_distance = dist(camo.location, target)
         cam.dof.aperture_fstop = 8.0 if o.view == "hero" else 4.0
     cam.clip_start = 0.001
-    r.resolution_percentage = int(100 * o.scale)
+    r.resolution_percentage = 100 if o.bake else int(100 * o.scale)
     r.filepath = o.out
     r.image_settings.file_format = "PNG"
 
@@ -818,18 +895,227 @@ def font(path):
         print("faceplate.py: no Jost found (pass --font); legends use Blender's own face")
 
 
+def reset(o):
+    """An empty scene: lights, camera and table only."""
+    global LAYER
+    GROUPS.clear()
+    TEXTS.clear()
+    PANELS.clear()
+    FOOT.clear()
+    KEYS.clear()
+    LAYER = "plate"
+    scene(o)
+    for block in (bpy.data.meshes, bpy.data.curves):
+        for d in list(block):
+            if d.users == 0:
+                block.remove(d)
+
+
+def report_overlaps():
+    clashes = overlaps()
+    for a, b in clashes:
+        print(f"faceplate.py: overlap: {a!r} and {b!r}")
+    print(f"faceplate.py: {len(clashes)} overlaps")
+
+
+def fnv1a64(data):
+    """The hash `STAMP` holds (tests/faceplate.rs computes the same)."""
+    h = 0xCBF29CE484222325
+    for b in data:
+        h = ((h ^ b) * 0x100000001B3) & 0xFFFFFFFFFFFFFFFF
+    return h
+
+
+def render_rect(path, rect, transparent=False):
+    """Render the SVG rect `(x, y, w, h)` alone, to `path`."""
+    sc = bpy.context.scene
+    r = sc.render
+    x, y, w, h = rect
+    # A quarter pixel in, so the border lands on the pixels it names
+    # whether Blender rounds or truncates.
+    q = 0.25 / BAKE_SCALE
+    r.use_border = True
+    r.use_crop_to_border = True
+    r.border_min_x = (x + q) / SVG_W
+    r.border_max_x = (x + w + q) / SVG_W
+    r.border_min_y = (SVG_H - y - h + q) / SVG_H
+    r.border_max_y = (SVG_H - y + q) / SVG_H
+    r.film_transparent = transparent
+    r.image_settings.color_mode = "RGBA" if transparent else "RGB"
+    r.image_settings.compression = 100
+    r.filepath = path
+    bpy.ops.render.render(write_still=True)
+    print(f"faceplate.py: wrote {path}")
+
+
+def hide(obs, camera=False):
+    """Leave `obs` out of renders, or (`camera`) out of sight only, so
+    they still cast their shadows."""
+    for ob in obs:
+        if camera:
+            ob.visible_camera = False
+        else:
+            ob.hide_render = True
+
+
+def blank(path, w, h):
+    img = bpy.data.images.new("blank", int(w * BAKE_SCALE), int(h * BAKE_SCALE), alpha=True)
+    img.pixels = [0.0] * (len(img.pixels))
+    img.filepath_raw = path
+    img.file_format = "PNG"
+    img.save()
+    bpy.data.images.remove(img)
+    print(f"faceplate.py: wrote {path}")
+
+
+def bake_jobs(o):
+    """What a bake renders, in order: ("page", href, rect, voice, fx) for
+    the plate and each page's art, ("skin", name, marker) for each skin,
+    from the first control that names it."""
+    root = ET.parse(o.svg).getroot()
+
+    def rect(e):
+        return (num(e, "x"), num(e, "y"), num(e, "width"), num(e, "height"))
+
+    jobs = []
+    for e in root:
+        if tag(e) == "image":
+            jobs.append(("page", e.get("href"), rect(e), 0, 0))
+        elif tag(e) == "g" and e.get("id", "").startswith("page."):
+            _, group, n = e.get("id").split(".")
+            for c in e:
+                if tag(c) == "image":
+                    voice, fx = (int(n), 0) if group == "voice" else (0, int(n))
+                    jobs.append(("page", c.get("href"), rect(c), voice, fx))
+    seen = set()
+    for c in Plate(o.svg, 0, 0).controls:
+        skin = c.get("data-skin")
+        if skin and skin not in seen:
+            seen.add(skin)
+            jobs.append(("skin", skin, c))
+    return jobs
+
+
+def bake(o):
+    """The editor's renders: the plate, each page's, each skin's frames.
+    Each in a Blender of its own: one process rebuilding the scene for
+    every render grows until Cycles falls over."""
+    out = os.path.abspath(o.bake)
+    os.makedirs(out, exist_ok=True)
+    jobs = bake_jobs(o)
+    if o.job is not None:
+        bake_job(o, out, jobs[o.job])
+        return
+    script = os.path.abspath(__file__)
+    for i, job in enumerate(jobs):
+        cmd = [bpy.app.binary_path, "-b", "--factory-startup", "--python-exit-code", "1", "-P", script, "--",
+               "--svg", o.svg, "--bake", out, "--job", str(i), "--samples", str(o.samples)]
+        if o.font:
+            cmd += ["--font", o.font]
+        print(f"faceplate.py: baking {i + 1}/{len(jobs)}: {job[1]}", flush=True)
+        done = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        for line in done.stdout.splitlines():
+            if line.startswith("faceplate.py:") and "wrote" not in line or "Error" in line:
+                print("  " + line)
+        if done.returncode != 0:
+            raise SystemExit(f"faceplate.py: baking {job[1]} failed ({done.returncode}); STAMP not written")
+    with open(o.svg, "rb") as f:
+        stamp = fnv1a64(f.read())
+    with open(os.path.join(out, "STAMP"), "w") as f:
+        f.write(f"{stamp:016x}\n")
+    print(f"faceplate.py: baked {out}")
+
+
+def bake_job(o, out, job):
+    if job[0] == "skin":
+        _, skin, e = job
+        bake_skin(o, out, skin, e)
+        return
+    # The plate, or a page's art with that page shown. The moving parts
+    # out of sight: knobs and keys still cast their shadows.
+    _, href, r, voice, fx = job
+    reset(o)
+    o.fx = fx
+    plate = Plate(o.svg, voice, fx)
+    controls(plate, o)
+    print_art(plate)
+    layers = build_groups()
+    if href.endswith("plate.png"):
+        report_overlaps()
+    hide(layers.get("knob", []) + layers.get("key", []), camera=True)
+    hide(layers.get("pointer", []) + layers.get("cap", []))
+    render_rect(os.path.join(out, os.path.basename(href)), r)
+
+
+def bake_skin(o, out, skin, e):
+    kind, _, name = e.get("id", "").partition(".")
+
+    def frame(i):
+        return os.path.join(out, f"{skin}.{i}.png")
+
+    def fresh():
+        reset(o)
+        bpy.data.objects["table"].hide_render = True
+
+    if kind == "knob":
+        cx, cy, r = num(e, "cx"), num(e, "cy"), num(e, "r")
+        box = (cx - r, cy - r, 2 * r, 2 * r)
+        # 0: the pointer at 12 o'clock, the knob a hole round it.
+        fresh()
+        knob(name, cx, cy, r, o)
+        layers = build_groups()
+        hide(layers.get("plate", []))
+        for ob in layers.get("knob", []):
+            ob.is_holdout = True
+        render_rect(frame(0), box, transparent=True)
+        # 1: the knob, its pointer off.
+        fresh()
+        knob(name, cx, cy, r, o)
+        layers = build_groups()
+        hide(layers.get("plate", []) + layers.get("pointer", []))
+        render_rect(frame(1), box, transparent=True)
+    elif kind in ("button", "toggle", "tab"):
+        box = (num(e, "x"), num(e, "y"), num(e, "width"), num(e, "height"))
+        for i, lit in enumerate((None, KEY_LIT.get(skin, RING))):
+            fresh()
+            control_key(e, o, lit)
+            build_groups()
+            render_rect(frame(i), box, transparent=True)
+    elif kind == "fader":
+        x, y, w, h = num(e, "x"), num(e, "y"), num(e, "width"), num(e, "height")
+        # The tracks: nothing over the plate's slot.
+        blank(frame(0), w, h)
+        blank(frame(1), w, h)
+        # The cap at mid travel, over a shadow catcher, at the size
+        # silkscreen draws it (FaderGeometry: as wide as the fader, the
+        # lesser of 0.6 of that and a quarter of its height).
+        ch = min(w * 0.6, h * 0.25)
+        fresh()
+        fader(name, x, y, w, h, t=0.5)
+        layers = build_groups()
+        hide(layers.get("plate", []))
+        bpy.ops.mesh.primitive_plane_add(size=0.05, location=(mm(x + w / 2, y + h / 2)[0] * 0.001,
+                                                              mm(x + w / 2, y + h / 2)[1] * 0.001, 0.0))
+        bpy.context.object.is_shadow_catcher = True
+        # Blender's cap sits on the slot's middle, its centre where
+        # FaderGeometry puts a cap at 0.5.
+        render_rect(frame(2), (x, y + h / 2 - ch / 2, w, ch), transparent=True)
+    else:
+        raise SystemExit(f"faceplate.py: no way to bake skin {skin!r} for {kind} {name!r}")
+
+
 def main():
     o = options()
     font(o.font)
+    if o.bake:
+        bake(o)
+        return
     scene(o)
     plate = Plate(o.svg, o.voice, o.fx)
     controls(plate, o)
     print_art(plate)
     build_groups()
-    clashes = overlaps()
-    for a, b in clashes:
-        print(f"faceplate.py: overlap: {a!r} and {b!r}")
-    print(f"faceplate.py: {len(clashes)} overlaps")
+    report_overlaps()
     if o.blend:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(o.blend))
     if not o.no_render:
