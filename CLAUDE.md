@@ -61,7 +61,7 @@ else.
 ## Building the plugin
 
 Install silkscreen's tool at the tag `Cargo.toml` pins:
-`cargo install --locked --git https://github.com/Vulpus-Labs/silkscreen --tag v0.4.1 silkscreen-tool`.
+`cargo install --locked --git https://github.com/Vulpus-Labs/silkscreen --tag v0.5.0 silkscreen-tool`.
 Then `cargo silkscreen bundle vxn3-plugin --vst3 --validate --install`
 builds `target/bundled/vxn-3.clap` and `vxn-3.vst3`, runs Steinberg's
 validator and installs both. Restart the DAW after installing.
