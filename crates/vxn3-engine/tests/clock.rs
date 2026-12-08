@@ -189,3 +189,55 @@ fn the_bit_depths_sit_about_24_db_apart() {
     assert!((four - 6.02 * 4.0).abs() < 8.0, "{four}");
     assert!((eight - four - 24.0).abs() < 4.0, "{eight} {four}");
 }
+
+/// The snare's PCM layer alone at 48 kHz, its DAC at the SP-12's clock,
+/// 12 bits, at `pitch` (0 Clock, 1 Resample) and Tune `tune`, through
+/// the DAC or past it as `through` says.
+fn snare_pcm(pitch: f32, tune: f32, through: bool) -> Vec<f32> {
+    let mut e = Drums::loaded(48_000.0);
+    e.set_param(Param::Global(Global::BusMix).index(), 0.0);
+    let p = |v| Param::Voice(Voice::Snare, v).index();
+    for (q, x) in [
+        (VoiceParam::BodyLevel, -120.0),
+        (VoiceParam::NoiseLevel, -120.0),
+        (VoiceParam::PcmLevel, 0.0),
+        (VoiceParam::PcmDegrade, if through { 1.0 } else { 0.0 }),
+        (VoiceParam::DacClock, 1.0),
+        (VoiceParam::DacBits, BITS_12),
+        (VoiceParam::Pitch, pitch),
+        (VoiceParam::Tune, tune),
+    ] {
+        e.set_param(p(q), x);
+    }
+    e.hit(Voice::Snare, 1.0);
+    let n = 12_000;
+    let (mut l, mut r) = (vec![0.0f32; n], vec![0.0f32; n]);
+    for (a, b) in l.chunks_mut(256).zip(r.chunks_mut(256)) {
+        e.process(&mut [a, b]);
+    }
+    l
+}
+
+#[test]
+fn at_resample_tune_0_the_sampler_plays_the_hit_as_the_clock_does() {
+    // The sampler reads every stored sample once; Pitch: Clock reads the
+    // ROM continuously and the hold samples it at the same clock. They
+    // differ by where in a tick the read falls: a sliver of a sample.
+    let (clock, sampler) = (snare_pcm(0.0, 0.0, true), snare_pcm(1.0, 0.0, true));
+    let ratio = snr(&sampler, &clock, 200);
+    println!("Resample against Clock at Tune 0: {ratio:.1} dB");
+    assert!(ratio > 15.0, "{ratio}");
+}
+
+#[test]
+fn pitched_the_sampler_aliases_and_past_the_dac_there_is_none() {
+    // At +7 the sampler drops stored samples: against Pitch: Clock (the
+    // clock risen with the pitch, nothing folded) its error is 20 dB
+    // more than at Tune 0 (measured: 9.4 dB against 29.4, 0034). Past
+    // the DAC, Pitch changes nothing, bit for bit.
+    let ratio = snr(&snare_pcm(1.0, 7.0, true), &snare_pcm(0.0, 7.0, true), 200);
+    println!("Resample against Clock at +7: {ratio:.1} dB");
+    assert!(ratio < 15.0, "{ratio}");
+    let (a, b) = (snare_pcm(1.0, 7.0, false), snare_pcm(0.0, 7.0, false));
+    assert!(a.iter().zip(&b).all(|(x, y)| x.to_bits() == y.to_bits()));
+}

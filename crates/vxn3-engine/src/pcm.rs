@@ -2,6 +2,13 @@
 //! PCM Tune, under PCM Decay's envelope. The hit's velocity layer comes
 //! from Velocity → PCM, crossfading the two nearest; its variant from
 //! Variation.
+//!
+//! At Pitch: Resample, through the DAC, it's read as a fixed-clock
+//! sampler read its memory (0034): the hit stored at the DAC's clock and
+//! read a whole stored sample per tick, the read stepping by the pitch,
+//! so pitched up it drops samples and pitched down it repeats them,
+//! with nothing between to smooth the steps. At Tune 0 that's every
+//! stored sample once: the hit as at Pitch: Clock.
 
 use crate::BLOCK;
 use crate::rom::{HITS, Rom, VARIANTS, VELOCITY_LAYERS};
@@ -19,6 +26,20 @@ pub struct PcmCtl {
     pub gain: [f32; BLOCK],
     /// PCM Decay's per-sample multiplier.
     pub decay: f32,
+    /// Read as a sampler, when set.
+    pub sampler: Option<Sampler>,
+    /// Which samples the DAC's clock ticks in, for a sampler.
+    pub edges: [bool; BLOCK],
+}
+
+/// A sampler's reading: the DAC's clock against the ROM.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Sampler {
+    /// ROM samples per stored sample: the ROM's rate over the clock's.
+    pub per_tick: f32,
+    /// ROM samples per host sample at the hit's own pitch: what
+    /// [`PcmCtl::rate`] holds at Tune 0.
+    pub base: f32,
 }
 
 impl PcmCtl {
@@ -27,6 +48,8 @@ impl PcmCtl {
         rate: [1.0; BLOCK],
         gain: [0.0; BLOCK],
         decay: 0.0,
+        sampler: None,
+        edges: [false; BLOCK],
     };
 }
 
@@ -61,6 +84,9 @@ pub struct PcmHit {
     frac: f32,
     /// PCM Decay's envelope.
     amp: f32,
+    /// A sampler's read, in stored samples, and the value it last read.
+    stored: f32,
+    held: f32,
 }
 
 impl PcmHit {
@@ -73,6 +99,8 @@ impl PcmHit {
         index: 0,
         frac: 0.0,
         amp: 0.0,
+        stored: 0.0,
+        held: 0.0,
     };
 
     /// `rom`'s hit at PCM Hit position `hit`, variant `variant`, its
@@ -94,6 +122,8 @@ impl PcmHit {
             index: Resampler::PAD,
             frac: 0.0,
             amp: 1.0,
+            stored: 0.0,
+            held: 0.0,
         }
     }
 
@@ -126,7 +156,67 @@ impl PcmHit {
             return 0.0;
         }
         let rate = ctl.rate[i] * pitch;
-        let y = if self.mix == 0.0 {
+        if let Some(sampler) = ctl.sampler {
+            return self.sample(ctl, sampler, reader, i, rate, decay);
+        }
+        let y = self.read(reader, rate);
+        let out = y * self.amp * ctl.gain[i];
+        self.amp *= decay;
+        self.frac += rate;
+        let whole = self.frac.floor();
+        self.index += whole as usize;
+        self.frac -= whole;
+        // Where a sampler would be, if Pitch moves to Resample.
+        self.stored = -1.0;
+        out
+    }
+
+    /// A sampler's sample `i`: on a tick, the next stored sample read
+    /// and held, the read moving on by the pitch.
+    #[inline]
+    #[allow(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        clippy::cast_precision_loss
+    )]
+    fn sample(
+        &mut self,
+        ctl: &PcmCtl,
+        sampler: Sampler,
+        reader: &Resampler,
+        i: usize,
+        rate: f32,
+        decay: f32,
+    ) -> f32 {
+        if ctl.edges[i] {
+            if self.stored < 0.0 {
+                // From a continuous read: the stored sample it's at.
+                let at = (self.index - Resampler::PAD) as f32 + self.frac;
+                self.stored = (at / sampler.per_tick).round();
+            }
+            // The stored sample's place in the ROM: a whole number of
+            // stored samples, read from the ROM's band as the sampler
+            // recorded it, unfiltered by the pitch.
+            let at = self.stored.floor() * sampler.per_tick;
+            let whole = at.floor();
+            self.index = Resampler::PAD + whole as usize;
+            self.frac = at - whole;
+            self.held = if self.alive() {
+                self.read(reader, 1.0)
+            } else {
+                0.0
+            };
+            self.stored += rate / sampler.base;
+        }
+        let out = self.held * self.amp * ctl.gain[i];
+        self.amp *= decay;
+        out
+    }
+
+    /// The ROM at the read, its kernel stretched for `rate`.
+    #[inline]
+    fn read(&self, reader: &Resampler, rate: f32) -> f32 {
+        if self.mix == 0.0 {
             reader.read(self.lower, self.index, self.frac, rate)
         } else {
             // A shorter layer is read as silence past its end.
@@ -138,20 +228,56 @@ impl PcmHit {
                 (false, true) => reader.read(b, self.index, self.frac, rate) * self.mix,
                 (false, false) => 0.0,
             }
-        };
-        let out = y * self.amp * ctl.gain[i];
-        self.amp *= decay;
-        self.frac += rate;
-        let whole = self.frac.floor();
-        self.index += whole as usize;
-        self.frac -= whole;
-        out
+        }
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A sampler's first `n` ticks of the snare's middle layer at
+    /// pitch `ratio`, a tick every sample.
+    fn sampled(ratio: f32, n: usize) -> Vec<f32> {
+        let rom = Rom::get();
+        let mut hit = PcmHit::strike(rom, 1.0, (1, 0.0), 0);
+        let ctl = PcmCtl {
+            rate: [ratio; BLOCK],
+            gain: [1.0; BLOCK],
+            decay: 1.0,
+            sampler: Some(Sampler {
+                per_tick: 48_000.0 / 26_040.0,
+                base: 1.0,
+            }),
+            edges: [true; BLOCK],
+        };
+        (0..n)
+            .map(|i| hit.tick(&ctl, &rom.reader, i % BLOCK, 1.0, 1.0))
+            .collect()
+    }
+
+    #[test]
+    #[allow(clippy::cast_precision_loss)]
+    fn a_sampler_drops_stored_samples_up_and_repeats_them_down() {
+        let rom = Rom::get();
+        let sound = rom.sound(1, 1, 0).samples;
+        let stored = |j: usize| {
+            let at = j as f32 * (48_000.0 / 26_040.0);
+            let whole = at.floor();
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            rom.reader
+                .read(sound, Resampler::PAD + whole as usize, at - whole, 1.0)
+        };
+        let unison = sampled(1.0, 200);
+        let up = sampled(2.0, 100);
+        let down = sampled(0.5, 200);
+        for k in 0..100 {
+            assert_eq!(unison[k].to_bits(), stored(k).to_bits(), "unison {k}");
+            assert_eq!(up[k].to_bits(), stored(2 * k).to_bits(), "up {k}");
+            assert_eq!(down[2 * k].to_bits(), stored(k).to_bits(), "down {k}");
+            assert_eq!(down[2 * k + 1].to_bits(), stored(k).to_bits(), "down {k}");
+        }
+    }
 
     #[test]
     fn velocity_layers_cover_the_range() {

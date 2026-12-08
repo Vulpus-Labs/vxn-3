@@ -8,6 +8,12 @@
 //! look-ahead, and draws each step [`Hold::DELAY`] samples late, so its
 //! output is [`Hold::LATENCY`] samples behind its input at every sample
 //! rate. A bypassed layer is delayed the same, bit for bit.
+//!
+//! A layer may instead be *sampled* (0034): its source knows the clock
+//! (from [`Hold::edges`]) and sets its value on the host sample whose
+//! tick falls in it, and the hold takes that value as it is rather than
+//! reading between samples. A sampler reading its memory a whole sample
+//! per tick is one.
 
 use crate::Quantiser;
 
@@ -166,13 +172,26 @@ impl<const L: usize> Hold<L> {
         self.tick_scaled(table, input, bypass, quantise, [1.0; L])
     }
 
+    /// Which of the next `out.len()` host samples have a clock tick in
+    /// them, as a tick will find, the clock unchanged.
+    #[inline]
+    pub fn edges(&self, out: &mut [bool]) {
+        let mut phase = self.phase;
+        for e in out {
+            phase += self.inc;
+            *e = phase >= 1.0;
+            if *e {
+                phase -= 1.0;
+            }
+        }
+    }
+
     /// [`tick`](Self::tick) with each quantiser's full scale at `scale`
     /// (above 0): a value `x` is quantised as `scale · q(x / scale)`,
     /// its steps shrinking with the scale. An envelope passed as the
     /// scale makes the quantisation noise die with it, as a DAC before
     /// an analogue VCA. At 1 it is [`tick`](Self::tick), bit for bit.
     #[inline]
-    #[allow(clippy::cast_precision_loss)]
     pub fn tick_scaled(
         &mut self,
         table: &StepTable,
@@ -180,6 +199,23 @@ impl<const L: usize> Hold<L> {
         bypass: [bool; L],
         quantise: &[Quantiser; L],
         scale: [f32; L],
+    ) -> [f32; L] {
+        self.tick_sampled(table, input, bypass, quantise, scale, [false; L])
+    }
+
+    /// [`tick_scaled`](Self::tick_scaled), with each layer that has
+    /// `sampled` set held at this sample's input when a tick falls in
+    /// it, not read between samples at the tick.
+    #[inline]
+    #[allow(clippy::cast_precision_loss)]
+    pub fn tick_sampled(
+        &mut self,
+        table: &StepTable,
+        input: [f32; L],
+        bypass: [bool; L],
+        quantise: &[Quantiser; L],
+        scale: [f32; L],
+        sampled: [bool; L],
     ) -> [f32; L] {
         let mask = RING - 1;
         let at = self.at;
@@ -199,23 +235,28 @@ impl<const L: usize> Hold<L> {
             for (k, tap) in taps.iter_mut().enumerate().take(2 * z) {
                 *tap = table.residual(k as f32 - z as f32 + ago);
             }
-            for ((((ring, (held, res)), &bypassed), q), &s) in self
+            for (((((ring, (held, res)), &bypassed), q), &s), &taken) in self
                 .input
                 .iter()
                 .zip(self.held.iter_mut().zip(self.residuals.iter_mut()))
                 .zip(&bypass)
                 .zip(quantise)
                 .zip(&scale)
+                .zip(&sampled)
             {
-                let value = hermite(
-                    [
-                        ring[(at + RING - 3) & mask],
-                        ring[(at + RING - 2) & mask],
-                        ring[now],
-                        ring[at],
-                    ],
-                    1.0 - ago,
-                );
+                let value = if taken {
+                    ring[at]
+                } else {
+                    hermite(
+                        [
+                            ring[(at + RING - 3) & mask],
+                            ring[(at + RING - 2) & mask],
+                            ring[now],
+                            ring[at],
+                        ],
+                        1.0 - ago,
+                    )
+                };
                 let value = if s.to_bits() == 1f32.to_bits() || q.is_off() {
                     q.apply(value)
                 } else {

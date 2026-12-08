@@ -153,3 +153,43 @@ fn clock_changes_mid_note_do_not_click() {
     println!("clock jumps 6 ↔ 30 kHz: worst error {jumping:.4}, steady 6 kHz {steady:.4}");
     assert!(jumping <= steady * 1.05, "{jumping} against {steady}");
 }
+
+#[test]
+fn a_sampled_layer_holds_what_its_source_set_on_each_tick() {
+    // A source that counts the clock's ticks, from the hold's forecast:
+    // sampled, each step is the count, whole; read between samples, as
+    // a continuous source is, a step lands part-way between counts.
+    let (sr, clock) = (48_000.0, 1_000.3);
+    let table = StepTable::for_rate(sr);
+    let mut h = Hold::<2>::new(clock, sr);
+    let lat = Hold::<2>::LATENCY;
+    let per = (sr / clock) as usize;
+    let (mut count, mut ticks) = (0.0f32, Vec::new());
+    let mut out = Vec::new();
+    for block in 0..60 {
+        let mut edges = [false; 64];
+        h.edges(&mut edges);
+        for (i, &edge) in edges.iter().enumerate() {
+            if edge {
+                count += 1.0;
+                ticks.push(block * 64 + i);
+            }
+            out.push(h.tick_sampled(
+                &table,
+                [count; 2],
+                [false; 2],
+                &[Quantiser::OFF; 2],
+                [1.0; 2],
+                [true, false],
+            ));
+        }
+    }
+    let mut inexact = 0.0f32;
+    for (k, w) in ticks.windows(2).enumerate() {
+        // Mid-step, the residuals have died away.
+        let y = out[w[0] + per / 2 + lat];
+        assert!((y[0] - (k + 1) as f32).abs() < 1e-3, "step {k}: {}", y[0]);
+        inexact = inexact.max((y[1] - y[1].round()).abs());
+    }
+    assert!(inexact > 0.05, "{inexact}");
+}

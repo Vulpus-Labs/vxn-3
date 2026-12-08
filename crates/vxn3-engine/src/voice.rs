@@ -766,6 +766,15 @@ impl VoiceState {
             decay = self.pcm_decay.tick();
         }
         pc.decay = body::decay_step(decay, self.sample_rate);
+        // At Resample, through the DAC, the PCM layer is a sampler's
+        // memory read at the clock (0034).
+        pc.sampler = (!self.dac.tracks && !self.bypass[2]).then(|| pcm::Sampler {
+            per_tick: ROM_RATE / self.dac.running,
+            base,
+        });
+        if pc.sampler.is_some() {
+            self.hold.edges(&mut pc.edges[..n]);
+        }
     }
 
     /// The next draw from the voice's PRNG.
@@ -901,13 +910,19 @@ impl VoiceState {
         out: &mut [f32],
         table: &StepTable,
     ) {
+        // A sampler's layer is already at the clock: its steps are what
+        // the hold takes, unfiltered.
+        let sampled = [false, false, self.pctl.sampler.is_some()];
         for (i, o) in out.iter_mut().enumerate() {
             let mut input = [layers[0][i], layers[1][i], layers[2][i]];
             if self.dac.prefilter > 0.0 {
-                for ((x, f), &bypassed) in
-                    input.iter_mut().zip(&mut self.prefilters).zip(&self.bypass)
+                for (((x, f), &bypassed), &taken) in input
+                    .iter_mut()
+                    .zip(&mut self.prefilters)
+                    .zip(&self.bypass)
+                    .zip(&sampled)
                 {
-                    if !bypassed {
+                    if !bypassed && !taken {
                         *x = f.tick(*x).0;
                     }
                 }
@@ -918,9 +933,9 @@ impl VoiceState {
                     *s = e[i].max(MIN_SCALE);
                 }
             }
-            let held = self
-                .hold
-                .tick_scaled(table, input, self.bypass, &self.quantisers, scale);
+            let held =
+                self.hold
+                    .tick_sampled(table, input, self.bypass, &self.quantisers, scale, sampled);
             // The degraded layers through the reconstruction filter; the
             // others past it.
             let (mut dac, mut dry) = (0.0, 0.0);

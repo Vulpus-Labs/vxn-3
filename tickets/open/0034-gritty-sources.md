@@ -65,7 +65,7 @@ limit (0.375 of 48 kHz: 18 kHz).
 
 ## Acceptance criteria
 
-- [ ] Each candidate measured (1 done) with the table's method; figures here.
+- [ ] Each candidate measured (1, 2 done) with the table's method; figures here.
 - [ ] The chosen ones in, with tests that the clock's fold reaches the
       audible band by the measured amount.
 - [ ] ADR 0001 §3 / §5 updated.
@@ -97,4 +97,17 @@ rim's stick noise at 9 kHz (from 5) and its strike at 2.5 kHz (from
 17 kHz; partials stop at 17 kHz (from 15.5). `tests/rom.rs` holds each
 hit's middle layer to a floor on the same ratio (two-pole filters, so
 its figures differ from the DFT's); the old ROM fails it. The golden
-renders are re-blessed. Candidates 2 and 3 remain.
+renders are re-blessed.
+
+Candidate 2 is in (the user, 2026-12-08). At Resample, through the DAC,
+the PCM layer reads a whole stored sample per tick (`pcm.rs`,
+`Sampler`), the hold telling it when the ticks fall (`Hold::edges`)
+and taking its value as set (`Hold::tick_sampled`). The snare's PCM
+alone, SP-12 clock, against the continuous read it replaces, in
+2–10 kHz: at Tune 0 the difference is −18 dB (a tick's timing; −40 dB
+below 2 kHz), at +5 −1.5 dB, +12 −1.3 dB, −7 −2.6 dB: the folds are
+as loud as the hit's own top, which rises 1 to 3 dB. Tests: the hold
+takes a sampled layer exactly (`vxn3-dsp/tests/hold.rs`); the sampler
+drops and repeats stored samples bit for bit (`pcm.rs`); at Tune 0 it
+plays as Pitch: Clock (29 dB), at +7 it doesn't (9 dB), and past the
+DAC Pitch changes nothing (`tests/clock.rs`). Candidate 3 remains.
