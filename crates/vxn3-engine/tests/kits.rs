@@ -156,15 +156,33 @@ fn hat(set: &[(VoiceParam, f32)]) -> Vec<f32> {
 
 /// A hat's Character is Body/Noise (ADR 0002 §4): at +1 the hat is its
 /// noise alone, as with its metal body silenced; at -1 its body alone;
-/// at 0 as the kit voices it.
+/// at 0 as the kit voices it. Each end leans by half the kit's tilt.
 #[test]
 fn balance_takes_a_hat_to_its_noise_or_its_metal_alone() {
     let same = |a: &[f32], b: &[f32]| a.iter().zip(b).all(|(x, y)| x.to_bits() == y.to_bits());
+    let close = |a: &[f32], b: &[f32]| a.iter().zip(b).all(|(x, y)| (x - y).abs() < 1e-5);
+    let level = |q| DEFAULTS[Param::Voice(Voice::ClosedHat, q).slot()];
+    let half = vxn3_engine::balance::tilt(
+        Voice::ClosedHat,
+        DEFAULTS[Param::Voice(Voice::ClosedHat, VoiceParam::Kit).slot()],
+    ) / 2.0;
     let kit = hat(&[]);
     let noise = hat(&[(VoiceParam::Character, 1.0)]);
     let metal = hat(&[(VoiceParam::Character, -1.0)]);
-    assert!(same(&noise, &hat(&[(VoiceParam::BodyLevel, -60.0)])));
-    assert!(same(&metal, &hat(&[(VoiceParam::NoiseLevel, -60.0)])));
+    assert!(close(
+        &noise,
+        &hat(&[
+            (VoiceParam::BodyLevel, -60.0),
+            (VoiceParam::NoiseLevel, level(VoiceParam::NoiseLevel) - half),
+        ])
+    ));
+    assert!(close(
+        &metal,
+        &hat(&[
+            (VoiceParam::NoiseLevel, -60.0),
+            (VoiceParam::BodyLevel, level(VoiceParam::BodyLevel) + half),
+        ])
+    ));
     assert!(same(&kit, &hat(&[(VoiceParam::Character, 0.0)])));
     let energy = |x: &[f32]| x.iter().map(|s| s * s).sum::<f32>();
     assert!(energy(&noise) > 0.0 && energy(&metal) > 0.0);

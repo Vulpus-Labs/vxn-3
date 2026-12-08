@@ -488,8 +488,10 @@ impl Layer {
 /// sweep; the user, 2026-12-08).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Character {
-    /// Two layers against each other: below 0 the second turns down, to
-    /// silence at -1; above 0 the first, to silence at +1.
+    /// The first layer against the rest (the second, named for it, and
+    /// the third with it): below 0 the rest turns down, to silence at
+    /// -1; above 0 the first, to silence at +1. The ends are as loud
+    /// as each other: the engine leans each by a tilt measured per kit.
     Balance(Layer, Layer),
     /// The body's pitch envelope deeper or shallower, by up to
     /// [`SWEEP_SEMIS`], and below a fall of 0 a rise, to

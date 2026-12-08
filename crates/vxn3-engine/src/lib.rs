@@ -14,6 +14,7 @@
 //! draws its steps that late, the voices' drive and the bus's clipper
 //! add their oversampling's round trips, and every path waits for all.
 
+pub mod balance;
 mod body;
 mod bus;
 mod chain;
@@ -177,7 +178,10 @@ impl Drums {
         match p {
             Param::Global(Global::Master) => self.master.set(master_gain(value)),
             Param::Global(Global::Kit) => self.kit_wide(value),
-            Param::Voice(v, VoiceParam::Kit) => self.kit(v, value),
+            Param::Voice(v, VoiceParam::Kit) => {
+                self.kit(v, value);
+                self.voices[v.position()].set_kit(value);
+            }
             Param::Voice(_, VoiceParam::Note) => self.notes.rebuild(&self.values),
             Param::Voice(_, VoiceParam::Mute | VoiceParam::Solo) => self.hear(),
             // A parameter a snare macro moves plays as set plus the offset.

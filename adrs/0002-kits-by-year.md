@@ -135,7 +135,8 @@ faceplate:
 
 - **Body/Noise** (snare, hats, crash): below 0 the noise turns down,
   to silence at −1; above 0 the body.
-- **Body/PCM** (ride): the same, between body and ROM hit.
+- **Body/PCM** (ride): the same, between body and ROM hit (and its
+  noise, with the ROM hit).
 - **Sweep** (kick, toms, rim, claves): the body's pitch envelope ±24
   semitones; below no fall, a rise, to 12 semitones.
 - **Snap** (clap, tambourine): Snappy ±0.25.
@@ -148,6 +149,21 @@ faceplate:
 11.4 / 19.0, tambourine 22.5 / 24.7. Crash and ride are lopsided: the
 layer Character removes at +1 is the quieter one. A test checks every
 voice moves at both ends (`tests/kits.rs`).
+
+*Balance's ends as loud as each other* (the user, 2026-12-08: "full-left
+and full-right should be equally loud"). The layers alone differ a lot,
+and by kit: measured as momentary loudness (BS.1770, K-weighted, 400 ms,
+the loudest over a hit at full velocity), the right end was louder than
+the left by up to 17 dB (open hat, 1987) and the ride's by −8 to +14.
+So a Balance is the first layer against the rest: the third layer goes
+with the second, else a layer neither end touches (the ride's noise in
+1980, which has no PCM; the ROM kits' PCM under the hats) sits under
+both ends and they can't be evened. Toward each end that end's layers
+lean by half a tilt, in dB, measured per voice and kit
+(`vxn3-engine/src/balance_table.rs`, written by `tests/balance.rs`
+under `VXN3_BLESS=1`, solved by the secant method through the chain's
+drive); the middle is the kit's. Tilts run from −8 dB (the ride, 1980)
+to 23 (the crash, 1988); the test holds every end pair within 0.5 dB.
 
 ### 5. Heard, measured
 

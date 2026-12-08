@@ -289,6 +289,8 @@ pub struct VoiceState {
     character: (Character, f32),
     /// A metal body's band-pass, scaled by Character (Band).
     band_scale: f32,
+    /// Balance's tilt for the voice's kit, dB ([`crate::balance`]).
+    tilt: f32,
     /// Drive, tilt and transient.
     chain: Chain,
     /// Drive and Transient as set: the chain's at full velocity.
@@ -412,6 +414,7 @@ impl VoiceState {
                 get(VoiceParam::Character),
             ),
             band_scale: 1.0,
+            tilt: crate::balance::tilt(voice, get(VoiceParam::Kit)),
             chain: Chain::new(
                 get(VoiceParam::Drive),
                 get(VoiceParam::Tilt),
@@ -604,9 +607,19 @@ impl VoiceState {
         let mut gains = self.levels;
         let (mut bend, mut snappy, mut band_scale) = (self.kit_bend, self.kit_snappy, 1.0);
         match kind {
-            Character::Balance(first, second) => {
-                gains[first.position()] *= (1.0 - x).min(1.0);
-                gains[second.position()] *= (1.0 + x).min(1.0);
+            // The first layer against the rest: the second, and the
+            // third with it, so either end is all that sounds there.
+            // Toward either end, that end leans by half the tilt, so the
+            // two ends are as loud (ADR 0002 §4); the middle is the kit's.
+            Character::Balance(first, _) => {
+                let lean = |t: f32| 10f32.powf(t * self.tilt / 40.0);
+                for (n, gain) in gains.iter_mut().enumerate() {
+                    *gain *= if n == first.position() {
+                        (1.0 - x).min(1.0) * lean((-x).max(0.0))
+                    } else {
+                        (1.0 + x).min(1.0) * lean(-x.max(0.0))
+                    };
+                }
             }
             Character::Sweep => {
                 bend = (bend + def::SWEEP_SEMIS * x).clamp(def::SWEEP_FLOOR, 48.0);
@@ -620,6 +633,13 @@ impl VoiceState {
         self.bend.set(bend);
         self.snappy.set(snappy);
         self.band_scale = band_scale;
+    }
+
+    /// Its Kit changed (the engine has set the kit's values): Balance's
+    /// tilt follows.
+    pub fn set_kit(&mut self, value: f32) {
+        self.tilt = crate::balance::tilt(self.voice, value);
+        self.apply_character();
     }
 
     /// The chain's drive and transient: as set, less the last hit's

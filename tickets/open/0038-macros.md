@@ -27,3 +27,6 @@ kit plays as voiced.
 - Each voice's Character (ADR 0002 §4), parameter 77: Body/Noise,
   Body/PCM, Sweep, Snap or Band by voice. It began as Balance, body
   against noise, which did nothing on single-layer voices.
+- Balance's ends are as loud as each other at every kit (the user,
+  2026-12-08): a measured tilt per voice and kit, the first layer
+  against the rest (ADR 0002 §4, `tests/balance.rs`).
