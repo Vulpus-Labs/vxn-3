@@ -143,7 +143,16 @@ pub struct Strike {
     pub pitch: f32,
     /// The amplitude envelope's per-sample multiplier.
     pub decay: f32,
+    /// A bridged-T body's second resonator's per-sample multiplier:
+    /// `decay`, but faster on a pitched hit, so the note is the tail
+    /// (ADR 0004 §2).
+    pub second: f32,
 }
+
+/// How many times faster a pitched hit's second resonator decays than
+/// its first (ADR 0004 §2): the user (2026-12-08) heard it swamp the
+/// note at the same decay.
+pub const PITCHED_SECOND_DECAY: i32 = 4;
 
 /// One hit's body.
 #[derive(Clone, Copy, Debug)]
@@ -283,9 +292,9 @@ impl BridgedT {
         let dt = (ctl.dt[i] * strike.pitch * bend).min(0.45);
         let ratios = [1.0, ctl.detune[i]];
         let weights = [1.0, SECOND];
-        let r = strike.decay;
+        let decays = [strike.decay, strike.second];
         let mut out = 0.0;
-        for (k, (ratio, weight)) in ratios.into_iter().zip(weights).enumerate() {
+        for (k, ((ratio, weight), r)) in ratios.into_iter().zip(weights).zip(decays).enumerate() {
             let omega = std::f32::consts::TAU * (dt * ratio).min(0.45);
             if omega.to_bits() != self.omega[k].to_bits() {
                 self.omega[k] = omega;

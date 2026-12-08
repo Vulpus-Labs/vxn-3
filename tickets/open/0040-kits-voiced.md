@@ -20,8 +20,9 @@ their years and count settled. Takes over 0028's kit list.
 - [ ] 1990 played (0056): short, bright ROM hits at 44.1 kHz.
 - [ ] 1983 played (0055): its 6-bit tails cut the open hat at about
       300 ms and the crash at about 400 ms; too short, or the sound?
-- [ ] The toms' Body Detune heard under pitched notes (ADR 0004, open
-      questions): the kit's ratio to the note, or an interval.
+- [x] The toms' Body Detune heard under pitched notes (ADR 0004, open
+      questions): the user heard it swamp the note; on a pitched hit
+      it now decays 4× as fast (ADR 0004 §6).
 
 ## Progress (2026-12-08)
 

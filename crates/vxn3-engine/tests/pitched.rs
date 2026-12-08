@@ -279,3 +279,45 @@ fn at_pitch_clock_the_clock_follows_the_note() {
         assert!(other < image - 30.0, "{other}");
     }
 }
+
+#[test]
+fn a_pitched_toms_second_resonance_dies_first() {
+    // The low tom at 1984, Body Detune 2.5 (far enough from the note for
+    // the analysis to part them), a 400 ms decay: its second
+    // resonance against its fundamental, 20–100 ms in and 100–180 ms in.
+    // On a note-map hit they fall together; on a pitched hit the second
+    // falls 4× as fast, about 36 dB more over those 80 ms.
+    let fall = |pitched: bool| {
+        let mut e = Drums::loaded(SR);
+        e.set(Param::Global(Global::BusMix), 0.0);
+        for (p, x) in [
+            (VoiceParam::BodyDegrade, 0.0),
+            (VoiceParam::NoiseLevel, -60.0),
+            (VoiceParam::PcmLevel, -60.0),
+            (VoiceParam::Send, 0.0),
+            (VoiceParam::BodyBend, 0.0),
+            (VoiceParam::BodyDetune, 2.5),
+            (VoiceParam::BodyDecay, 400.0),
+        ] {
+            set(&mut e, Voice::LowTom, p, x);
+        }
+        let f0 = if pitched {
+            e.note(on(LOW_TOM_CHANNEL, 45));
+            note_hz(45)
+        } else {
+            e.note(on(9, 41));
+            90.0
+        };
+        let x = render(&mut e, 9_600);
+        let ratio = |from: usize| {
+            let seg = &x[from..from + 3_840];
+            db(level(seg, 2.5 * f0, SR) / level(seg, f0, SR))
+        };
+        let (early, late) = (ratio(960), ratio(4_800));
+        println!("pitched {pitched}: second against first {early:.1} dB, then {late:.1} dB");
+        early - late
+    };
+    let (note_map, pitched) = (fall(false), fall(true));
+    assert!(note_map.abs() < 3.0, "{note_map}");
+    assert!((pitched - 36.0).abs() < 6.0, "{pitched}");
+}

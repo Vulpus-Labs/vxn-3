@@ -150,6 +150,8 @@ struct Slot {
     /// step a sample (ADR 0004 §4); 0 when not gliding.
     glide: f32,
     glide_step: f32,
+    /// Struck at a note's pitch (ADR 0004).
+    pitched: bool,
     /// The hit's decay time's scale (Variation's jitter; 1 at 0).
     decay_scale: f32,
     /// The hit's noise.
@@ -173,6 +175,7 @@ impl Slot {
         pitch: 1.0,
         glide: 0.0,
         glide_step: 0.0,
+        pitched: false,
         decay_scale: 1.0,
         noise: NoiseHit::IDLE,
         pcm: PcmHit::IDLE,
@@ -207,9 +210,16 @@ impl Slot {
                 decay.powf(1.0 / self.decay_scale)
             }
         };
+        let decay = scale(ctl.decay);
         let mut strike = Strike {
             pitch: self.pitch,
-            decay: scale(ctl.decay),
+            decay,
+            // A time a quarter as long is the multiplier to the 4th.
+            second: if self.pitched {
+                decay.powi(body::PITCHED_SECOND_DECAY)
+            } else {
+                decay
+            },
         };
         let noise_decay = scale(nctl.decay);
         let pcm_decay = scale(pctl.decay);
@@ -918,6 +928,7 @@ impl VoiceState {
             pitch,
             glide,
             glide_step,
+            pitched: note.is_some(),
             decay_scale,
             noise: if self.noise_gain.target() > 0.0 {
                 let (count, spacing) = self.bursts;

@@ -104,6 +104,16 @@ the other ten. On the faceplate in the voice panel (0041) of those four.
 - The note map keeps a voice mask per channel beside its mask per
   note; a note-on whose channel has voices plays them pitched and skips
   the note map.
+- A pitched tom's second resonator decays four times as fast as its
+  first (its per-sample multiplier to the 4th power); a hit from the
+  note map keeps them alike. The user (2026-12-08), playing the toms
+  as a melody: the second "tends to swamp the pitch". At the kit's
+  1.6× and 0.7 it rang as long as the note, a sixth above it; now the
+  knock is in the attack and the tail is the note. Chosen over tuning
+  it to an octave (more tonal, less a drum) and over turning it down
+  (still inharmonic through the tail). Measured (`tests/pitched.rs`,
+  low tom, 400 ms decay): over 80 ms the second falls 35.1 dB more
+  than the first on a pitched hit, 0 on a note-map hit.
 - A pitched hit's ratio is `2^((n − Tune − Body Tune) / 12)`, `n` the
   note in semitones from the voice's own pitch clamped to ±24, taken at
   the strike. The body's pitch is `own · 2^((Tune + Body Tune) / 12)`
@@ -136,7 +146,7 @@ the other ten. On the faceplate in the voice panel (0041) of those four.
 
 ## Open questions
 
-- Whether a tom's second resonator (Body Detune) should keep its ratio
-  to the note or be tuned to an interval: settle by ear (0040). As
-  built it keeps the kit's ratio.
+- ~~Whether a tom's second resonator should keep its ratio to the note
+  or be tuned to an interval~~: it keeps the ratio and decays four
+  times as fast on a pitched hit (§6).
 - Pitch bend on a pitched channel: not now.
