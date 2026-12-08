@@ -1,0 +1,24 @@
+---
+id: E008
+title: "Kits by year, a few macros, only the controls that are heard"
+status: open
+created: 2026-12-08
+---
+
+## Goal
+
+A sound is chosen as a kit, labelled by its year, mixed voice by voice
+and shaped by a few macros; the parameters are only what's heard.
+
+Decisions: ADR 0002.
+
+## Tickets
+
+| Ticket | What |
+|---|---|
+| 0035 | The audibility sweep |
+| 0036 | Kits as data, and a voice's Kit |
+| 0037 | The parameter list shrinks to the exposed set |
+| 0038 | Macros |
+| 0039 | The faceplate for kits and the smaller set |
+| 0040 | The kits voiced by ear |

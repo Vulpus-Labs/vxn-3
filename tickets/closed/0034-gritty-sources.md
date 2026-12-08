@@ -65,10 +65,10 @@ limit (0.375 of 48 kHz: 18 kHz).
 
 ## Acceptance criteria
 
-- [ ] Each candidate measured (1, 2 done) with the table's method; figures here.
-- [ ] The chosen ones in, with tests that the clock's fold reaches the
+- [x] Each candidate measured with the table's method; figures here (3 moved to 0036).
+- [x] The chosen ones in, with tests that the clock's fold reaches the
       audible band by the measured amount.
-- [ ] ADR 0001 §3 / §5 updated.
+- [x] ADR 0001 §3 / §5 updated.
 
 ## Progress (2026-12-08)
 
@@ -111,3 +111,10 @@ takes a sampled layer exactly (`vxn3-dsp/tests/hold.rs`); the sampler
 drops and repeats stored samples bit for bit (`pcm.rs`); at Tune 0 it
 plays as Pitch: Clock (29 dB), at +7 it doesn't (9 dB), and past the
 DAC Pitch changes nothing (`tests/clock.rs`). Candidate 3 remains.
+
+## Close-out (2026-12-08)
+
+Candidates 1 (brighter strikes) and 2 (Resample as a sampler) landed
+(a73eda1, 234f91e). Candidate 3, a fixed reconstruction filter, becomes
+a kit's DAC design rather than a control (ADR 0002 §1) and moves to
+0036.

@@ -4,12 +4,12 @@ title: "A factory kit, and the first listening review"
 priority: medium
 created: 2026-12-07
 epic: E007
-depends: ["0027", "0020", "0015", "0024", "0033"]
+depends: ["0027", "0020", "0015", "0024", "0033", "0040"]
 ---
 
 ## Summary
 
-An init kit and a few factory kits (808-ish, 909-ish, 707-ish and LinnDrum-ish, the last two with the degradation on). The user plays the draft; their changes become tickets.
+The by-ear review of the kits. The kits themselves are now ADR 0002's, by year, voiced in 0040 (the user, 2026-12-08), which takes over this ticket's first list (808-ish, 909-ish, 707-ish, LinnDrum-ish). The criteria below stand, heard against those kits.
 
 ## Acceptance criteria
 
