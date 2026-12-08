@@ -494,7 +494,13 @@ impl Item {
 
 /// A voice parameter's index, as a Rust expression.
 fn voice_index(voice: &Voice, key: &str) -> String {
-    voice_param(key);
+    let p = voice_param(key);
+    assert!(
+        p.only.is_empty() || p.only.contains(&voice.key),
+        "voice `{}` has no `{key}` (only {:?} do, ADR 0004 §5): take it off its panel",
+        voice.key,
+        p.only
+    );
     format!(
         "host(Param::Voice(Voice::{}, VoiceParam::{}))",
         camel(voice.key),
@@ -902,7 +908,8 @@ fn mixer(p: &mut Plate) {
 }
 
 /// Page `n` of group `voice`: voice `n`'s own controls (Kit, Decay,
-/// Character, Note; the chain and LEARN; Choke and its macros), shown while
+/// Character, Note; the chain and LEARN; Choke, then its macros or a
+/// pitched voice's Pitch Channel and Glide), shown while
 /// its pad is the last pressed. Every page draws the whole panel, so the
 /// region is the panel.
 fn voice_panel(p: &mut Plate, n: usize, voice: &Voice) {
@@ -950,8 +957,16 @@ fn voice_panel(p: &mut Plate, n: usize, voice: &Voice) {
         top + ch + 18.0,
         "LEARN",
     );
-    // Its choke group, and its macros (0038): the snare's, for now.
+    // Its choke group, and its macros (0038): the snare's, for now; or,
+    // on a voice a note can pitch, its channel and glide (ADR 0004).
     let mut last = vec![v(voice, "", "choke", "CHOKE").dropdown().wide(50.0)];
+    let pitched = voice_param("pitch_channel").only.contains(&voice.key);
+    if pitched {
+        last.extend([
+            v(voice, "", "pitch_channel", "PITCH CH").wide(50.0),
+            v(voice, "", "glide", "GLIDE"),
+        ]);
+    }
     if voice.key == "snare" {
         last.extend([
             g("weight", "WEIGHT"),

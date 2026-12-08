@@ -416,6 +416,10 @@
   <text x="1068" y="187" font-size="7" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
   <rect x="825" y="223" width="54" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="852" y="256" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
+  <rect x="897" y="223" width="54" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="924" y="256" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PITCH CH</text>
+  <circle cx="996" cy="232" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="996" y="263" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">GLIDE</text>
   <image href="render/page.voice.0.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.1">
@@ -518,6 +522,10 @@
   <text x="1068" y="187" font-size="7" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
   <rect x="825" y="223" width="54" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="852" y="256" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
+  <rect x="897" y="223" width="54" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="924" y="256" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PITCH CH</text>
+  <circle cx="996" cy="232" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="996" y="263" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">GLIDE</text>
   <image href="render/page.voice.4.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.5">
@@ -542,6 +550,10 @@
   <text x="1068" y="187" font-size="7" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
   <rect x="825" y="223" width="54" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="852" y="256" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
+  <rect x="897" y="223" width="54" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="924" y="256" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PITCH CH</text>
+  <circle cx="996" cy="232" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="996" y="263" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">GLIDE</text>
   <image href="render/page.voice.5.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.6">
@@ -566,6 +578,10 @@
   <text x="1068" y="187" font-size="7" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
   <rect x="825" y="223" width="54" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="852" y="256" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
+  <rect x="897" y="223" width="54" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="924" y="256" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">PITCH CH</text>
+  <circle cx="996" cy="232" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="996" y="263" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">GLIDE</text>
   <image href="render/page.voice.6.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.7">
@@ -936,6 +952,8 @@
     <circle id="knob.kick_transient" cx="996" cy="164" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
     <rect id="button.kick_learn" x="1051" y="160" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
     <rect id="dropdown.kick_choke" x="827" y="225" width="50" height="16" fill="#ff00ff"/>
+    <rect id="dropdown.kick_pitch_channel" x="899" y="225" width="50" height="16" fill="#ff00ff"/>
+    <circle id="knob.kick_glide" cx="996" cy="232" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
   </g>
   <g data-page="voice.1">
     <rect id="dropdown.snare_kit" x="821" y="89" width="62" height="16" fill="#ff00ff"/>
@@ -983,6 +1001,8 @@
     <circle id="knob.low_tom_transient" cx="996" cy="164" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
     <rect id="button.low_tom_learn" x="1051" y="160" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
     <rect id="dropdown.low_tom_choke" x="827" y="225" width="50" height="16" fill="#ff00ff"/>
+    <rect id="dropdown.low_tom_pitch_channel" x="899" y="225" width="50" height="16" fill="#ff00ff"/>
+    <circle id="knob.low_tom_glide" cx="996" cy="232" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
   </g>
   <g data-page="voice.5">
     <rect id="dropdown.mid_tom_kit" x="821" y="89" width="62" height="16" fill="#ff00ff"/>
@@ -994,6 +1014,8 @@
     <circle id="knob.mid_tom_transient" cx="996" cy="164" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
     <rect id="button.mid_tom_learn" x="1051" y="160" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
     <rect id="dropdown.mid_tom_choke" x="827" y="225" width="50" height="16" fill="#ff00ff"/>
+    <rect id="dropdown.mid_tom_pitch_channel" x="899" y="225" width="50" height="16" fill="#ff00ff"/>
+    <circle id="knob.mid_tom_glide" cx="996" cy="232" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
   </g>
   <g data-page="voice.6">
     <rect id="dropdown.high_tom_kit" x="821" y="89" width="62" height="16" fill="#ff00ff"/>
@@ -1005,6 +1027,8 @@
     <circle id="knob.high_tom_transient" cx="996" cy="164" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
     <rect id="button.high_tom_learn" x="1051" y="160" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
     <rect id="dropdown.high_tom_choke" x="827" y="225" width="50" height="16" fill="#ff00ff"/>
+    <rect id="dropdown.high_tom_pitch_channel" x="899" y="225" width="50" height="16" fill="#ff00ff"/>
+    <circle id="knob.high_tom_glide" cx="996" cy="232" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
   </g>
   <g data-page="voice.7">
     <rect id="dropdown.closed_hat_kit" x="821" y="89" width="62" height="16" fill="#ff00ff"/>
