@@ -58,6 +58,8 @@ else.
   `vxn3.svg`. `/Applications/Blender.app/Contents/MacOS/Blender -b -P
   blender/faceplate.py -- --view top|hero|pads` renders to
   `target/blender/`; it prints any legend that overlaps a control.
+  A script can import it (`hardware(options([...]))`; `--live` gives
+  each lamp its own material, ticket 0063).
   `-- --bake` renders the editor's plate, pages and skins into
   `crates/vxn3/render/` (committed; a test fails when they are older
   than `vxn3.svg`): rerun it after any layout change, then re-bless.

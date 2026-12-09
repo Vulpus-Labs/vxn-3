@@ -22,6 +22,14 @@ Run headless from the repository's root:
 pads are lit, the view (top, hero, pads), engine, samples and size, and
 `--blend` to keep the scene.
 
+Importable (ticket 0063): a script that builds on the hardware adds this
+directory to `sys.path`, imports it, and calls `hardware(options([...]))`.
+With `--live`, each pad and each meter segment has a material of its
+own, named `pad <voice>` and `seg <meter> <i>` (the bottom segment 0),
+so the script can light them frame by frame: a pad's lamp through its
+`Map Range` node's `To Max` (`To Min` 0.12 of it), a segment's through
+its `Emission Strength`.
+
 `--bake` renders what the editor draws (ticket 0048) into
 `crates/vxn3/render/`, top down at 2 px per SVG unit: the plate without
 its controls (`plate.png`), each page's art where the SVG links it
@@ -79,8 +87,10 @@ VOICES = [
 ]
 
 
-def options():
-    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+def options(argv=None):
+    """The options, from `argv`, or else from the command line after `--`."""
+    if argv is None:
+        argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     p = argparse.ArgumentParser(prog="faceplate.py", description=__doc__.split("\n")[0])
     p.add_argument("--svg", default=os.path.join(ROOT, "crates/vxn3/vxn3.svg"))
     p.add_argument("--font", help="Jost Medium (default: silkscreen's, from cargo's git checkouts)")
@@ -95,6 +105,8 @@ def options():
     p.add_argument("--out", help="PNG to render (default target/blender/<view>.png)")
     p.add_argument("--blend", help="save the scene here too")
     p.add_argument("--no-render", action="store_true")
+    p.add_argument("--live", action="store_true",
+                   help="a material per pad and per meter segment, lit by the importing script")
     p.add_argument("--bake", nargs="?", const=os.path.join(ROOT, "crates/vxn3/render"),
                    help="render the editor's plate, pages and skins here (default crates/vxn3/render)")
     p.add_argument("--job", type=int, help="with --bake: render only this one, in this process")
@@ -610,7 +622,10 @@ def pad(i, sx, sy, sw, sh, o):
     """`sx`.. are the marker's: the pad and its ring."""
     sx, sy, sw, sh = sx + PAD_RING, sy + PAD_RING, sw - 2 * PAD_RING, sh - 2 * PAD_RING
     x, y, w, h = mm_rect(sx, sy, sw, sh)
-    if i in o.unheard:
+    if o.live:
+        # Its own material, its lamp at full: the importer sets it.
+        mat = pad_material(f"pad {VOICES[i]}", HEARD, 4.0)
+    elif i in o.unheard:
         mat = pad_material("pad unheard", UNHEARD, 4.0)
     elif i in o.heard:
         mat = pad_material("pad heard", HEARD, 4.0)
@@ -648,7 +663,7 @@ def fader(name, sx, sy, sw, sh, t=None):
          rrect(cx - cw / 2 + 0.6, cy + ch / 2 - 0.2, cw - 1.2, 0.4, 0.1, seg=1), 6.52)
 
 
-def meter(name, sx, sy, sw, sh, level, down=False, bake=False):
+def meter(name, sx, sy, sw, sh, level, down=False, bake=False, live=False):
     x, y, w, h = mm_rect(sx, sy, sw, sh)
     FOOT.append((name, x, y, x + w, y + h, None))
     if bake:
@@ -665,7 +680,11 @@ def meter(name, sx, sy, sw, sh, level, down=False, bake=False):
         else:
             color = HEARD if frac < 0.7 else UNHEARD if frac < 0.9 else SELECTED
         tint = "#161a16" if color == HEARD else "#1c1912" if color == UNHEARD else "#1e1414"
-        mat = lamp(f"seg {color} {lit}", color, 3.0 if lit else 0.0, base=tint)
+        if live:
+            # Its own material, lit: the importer sets its strength.
+            mat = lamp(f"seg {name} {i}", color, 3.0, base=tint)
+        else:
+            mat = lamp(f"seg {color} {lit}", color, 3.0 if lit else 0.0, base=tint)
         sy0 = y + 0.6 + i * pitch
         prism(geo(mat), rrect(x + 0.6, sy0, w - 1.2, pitch - 0.45, 0.15, seg=1), -0.2, 0.15)
 
@@ -795,7 +814,7 @@ def controls(plate, o):
                 level = 0.72 if i in o.heard else 0.0 if i in o.unheard else demo(name, 0.05, 0.45)
             else:
                 level = {"bus_gr": 0.22}.get(name, demo(name, 0.55, 0.75))
-            meter(name, sx, sy, sw, sh, level, down=name == "bus_gr", bake=o.bake)
+            meter(name, sx, sy, sw, sh, level, down=name == "bus_gr", bake=o.bake, live=o.live)
         elif kind == "dropdown":
             display(sx, sy, sw, sh, "NONE" if name.endswith("choke") else "1984", bake=o.bake)
         elif kind == "preset":
@@ -1210,18 +1229,25 @@ def bake_skin(o, out, skin, e):
         raise SystemExit(f"faceplate.py: no way to bake skin {skin!r} for {kind} {name!r}")
 
 
-def main():
-    o = options()
+def hardware(o):
+    """The hardware for options `o` (from `options`): the scene, the
+    controls, the printed art. Renders nothing."""
     font(o.font)
-    if o.bake:
-        bake(o)
-        return
     scene(o)
     plate = Plate(o.svg, o.voice, o.fx)
     controls(plate, o)
     print_art(plate)
     build_groups()
     report_overlaps()
+
+
+def main():
+    o = options()
+    if o.bake:
+        font(o.font)
+        bake(o)
+        return
+    hardware(o)
     if o.blend:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(o.blend))
     if not o.no_render:
@@ -1230,4 +1256,6 @@ def main():
         print(f"faceplate.py: wrote {o.out}")
 
 
-main()
+# Run by `blender -P`, not when imported.
+if __name__ == "__main__":
+    main()
