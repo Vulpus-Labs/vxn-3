@@ -13,6 +13,7 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 vxn3.workspace = true
 vxn3-engine.workspace = true
+vxn3-params.workspace = true
 silkscreen.workspace = true
 silkscreen-clap.workspace = true
 

@@ -13,6 +13,11 @@
 //! The output is [`LATENCY`] samples behind the notes: the DAC's hold
 //! draws its steps that late, the voices' drive and the bus's clipper
 //! add their oversampling's round trips, and every path waits for all.
+//!
+//! Handed more than the main pair, the engine puts each voice on its own
+//! pair after it, in [`Voice::ALL`]'s order: what the voice adds to the
+//! mix (after its chain, level and pan), dry, delayed to line up with
+//! the main output, which is unchanged (ADR 0001 §7, multi-out).
 
 pub mod balance;
 mod body;
@@ -31,7 +36,7 @@ pub mod rom;
 mod voice;
 
 use silkscreen_bridge::{Engine, LastNote, NoteEvent, ParamIndex, Transport};
-use vxn3_dsp::{Hold, Smoothed, StepTable};
+use vxn3_dsp::{Delay, Hold, Smoothed, StepTable};
 use vxn3_params::{COUNT, DEFAULTS, Global, KIT_VALUES, Param, Voice, VoiceParam, actions, meters};
 
 use echo::Echo;
@@ -54,6 +59,10 @@ pub const LATENCY: u32 = VOICES_LATENCY + bus::Bus::LATENCY as u32;
 
 /// The most samples rendered at once; longer host blocks are split.
 pub const BLOCK: usize = 64;
+
+/// The channels a host hands for every output: the main pair, then a pair
+/// for each voice.
+pub const OUTPUT_CHANNELS: usize = 2 + 2 * Voice::ALL.len();
 
 /// How fast the master level glides.
 const SMOOTH_MS: f32 = 5.0;
@@ -87,6 +96,14 @@ pub struct Drums {
     playing: bool,
     /// Each meter's peak since [`Engine::meters`] last took them.
     meters: [[f32; 2]; meters::COUNT],
+    /// Each voice's own output, this block: left, right.
+    outs: [[[f32; BLOCK]; 2]; Voice::ALL.len()],
+    /// Each voice's own output's delay, the bus's latency, so it lines up
+    /// with the main output.
+    out_delays: [[Delay; 2]; Voice::ALL.len()],
+    /// How many samples each voice's own output has been silent: past the
+    /// delay's length, its delay holds nothing and is left alone.
+    out_quiet: [usize; Voice::ALL.len()],
 }
 
 impl Drums {
@@ -120,6 +137,11 @@ impl Drums {
             layers: [[0.0; BLOCK]; LAYERS],
             playing: false,
             meters: [[0.0; 2]; meters::COUNT],
+            outs: [[[0.0; BLOCK]; 2]; Voice::ALL.len()],
+            out_delays: std::array::from_fn(|_| {
+                [Delay::new(bus::Bus::LATENCY), Delay::new(bus::Bus::LATENCY)]
+            }),
+            out_quiet: [usize::MAX; Voice::ALL.len()],
         };
         e.apply_macros();
         e.hear();
@@ -293,7 +315,9 @@ impl Drums {
     }
 
     /// Render `left` and `right` (the same length, at most [`BLOCK`]).
-    fn render(&mut self, n: usize) {
+    /// `n` samples into `left` and `right`; with `apart`, each voice's own
+    /// into `outs` too.
+    fn render(&mut self, n: usize, apart: bool) {
         let (left, right) = (&mut self.left[..n], &mut self.right[..n]);
         let send = &mut self.send[..n];
         let echo = &mut self.echo_send[..n];
@@ -301,14 +325,35 @@ impl Drums {
         right.fill(0.0);
         send.fill(0.0);
         echo.fill(0.0);
-        for v in &mut self.voices {
-            v.render(
-                left,
-                right,
-                [&mut *send, &mut *echo],
-                &mut self.layers,
-                &self.table,
-            );
+        for (v, [ol, or]) in self.voices.iter_mut().zip(&mut self.outs) {
+            if apart {
+                // Rendered alone, then added: the sum is the same, bit for
+                // bit, as each voice added in turn.
+                let (ol, or) = (&mut ol[..n], &mut or[..n]);
+                ol.fill(0.0);
+                or.fill(0.0);
+                v.render(
+                    ol,
+                    or,
+                    [&mut *send, &mut *echo],
+                    &mut self.layers,
+                    &self.table,
+                );
+                for (s, x) in left.iter_mut().zip(&*ol) {
+                    *s += x;
+                }
+                for (s, x) in right.iter_mut().zip(&*or) {
+                    *s += x;
+                }
+            } else {
+                v.render(
+                    left,
+                    right,
+                    [&mut *send, &mut *echo],
+                    &mut self.layers,
+                    &self.table,
+                );
+            }
         }
         self.reverb.render(send, left, right, &self.table);
         self.echo.render(echo, left, right);
@@ -330,6 +375,38 @@ impl Drums {
             let g = self.master.tick();
             *l *= g;
             *r *= g;
+        }
+    }
+}
+
+impl Drums {
+    /// Each voice's own output, this block's `n` samples, through its
+    /// delay into its pair of `channels` from `at`; the channels past
+    /// them silent. A voice silent longer than the delay writes silence.
+    fn write_outs(&mut self, channels: &mut [&mut [f32]], at: usize, n: usize) {
+        let (pairs, rest) = channels.split_at_mut(2 * Voice::ALL.len());
+        for c in rest {
+            c[at..at + n].fill(0.0);
+        }
+        for (((pair, out), delays), quiet) in pairs
+            .chunks_exact_mut(2)
+            .zip(&self.outs)
+            .zip(&mut self.out_delays)
+            .zip(&mut self.out_quiet)
+        {
+            let silent = out.iter().all(|c| c[..n].iter().all(|&x| x == 0.0));
+            *quiet = if silent { quiet.saturating_add(n) } else { 0 };
+            if *quiet > bus::Bus::LATENCY + n {
+                for c in pair {
+                    c[at..at + n].fill(0.0);
+                }
+                continue;
+            }
+            for ((c, o), d) in pair.iter_mut().zip(out).zip(delays.iter_mut()) {
+                for (y, &x) in c[at..at + n].iter_mut().zip(&o[..n]) {
+                    *y = d.tick(x);
+                }
+            }
         }
     }
 }
@@ -414,10 +491,11 @@ impl Engine for Drums {
 
     fn process(&mut self, channels: &mut [&mut [f32]]) {
         let len = channels.first().map_or(0, |c| c.len());
+        let apart = channels.len() >= OUTPUT_CHANNELS;
         let mut at = 0;
         while at < len {
             let n = BLOCK.min(len - at);
-            self.render(n);
+            self.render(n, apart);
             match channels {
                 [] => {}
                 [mono] => {
@@ -429,8 +507,12 @@ impl Engine for Drums {
                 [l, r, rest @ ..] => {
                     l[at..at + n].copy_from_slice(&self.left[..n]);
                     r[at..at + n].copy_from_slice(&self.right[..n]);
-                    for c in rest {
-                        c[at..at + n].fill(0.0);
+                    if apart {
+                        self.write_outs(rest, at, n);
+                    } else {
+                        for c in rest {
+                            c[at..at + n].fill(0.0);
+                        }
                     }
                 }
             }
@@ -442,6 +524,10 @@ impl Engine for Drums {
         for v in &mut self.voices {
             v.reset();
         }
+        for d in self.out_delays.iter_mut().flatten() {
+            d.clear();
+        }
+        self.out_quiet = [usize::MAX; Voice::ALL.len()];
         self.reverb.reset();
         self.echo.reset();
         self.bus.reset();

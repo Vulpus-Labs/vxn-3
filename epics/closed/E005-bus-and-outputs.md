@@ -1,7 +1,7 @@
 ---
 id: E005
 title: "Bus and outputs"
-status: open
+status: closed
 created: 2026-12-07
 ---
 
@@ -19,3 +19,7 @@ Decisions: ADR 0001 §7.
 | 0021 | Multi-out per voice |
 | 0032 | Metering: voices, return, bus in and out, gain reduction |
 | 0043 | A tape echo, a second send per voice (ADR 0003) |
+
+## Close-out (2026-12-09)
+
+Every ticket is closed. 0021 brought multi-out, through silkscreen 0027 (v0.5.2).

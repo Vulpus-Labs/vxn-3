@@ -8,6 +8,19 @@ use std::ffi::CStr;
 use silkscreen::PluginUi;
 use silkscreen_clap::{SilkscreenPlugin, export_clap, features};
 use vxn3_engine::Drums;
+use vxn3_params::def;
+
+/// A stereo output per voice beside the main mix, named as the voice, in
+/// the engine's order (ADR 0001 §7, multi-out).
+const PORTS: [&str; def::VOICES.len()] = {
+    let mut names = [""; def::VOICES.len()];
+    let mut i = 0;
+    while i < names.len() {
+        names[i] = def::VOICES[i].name;
+        i += 1;
+    }
+    names
+};
 
 /// The plugin.
 #[derive(Debug)]
@@ -25,6 +38,7 @@ impl SilkscreenPlugin for Vxn3Plugin {
         features::STEREO,
     ];
     const AUDIO_INPUT: bool = false;
+    const OUTPUT_PORTS: &'static [&'static str] = &PORTS;
     const LATENCY: u32 = vxn3_engine::LATENCY;
     const NOTE_INPUT: bool = true;
     const USER_PRESETS: bool = true;

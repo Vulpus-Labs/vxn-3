@@ -55,6 +55,13 @@ fn a_kit_playing() {
     println!("  the plate: {t:.0} ns ({:+.0})", t - all);
     let t = measure_bus_off();
     println!("  bus mix 0: {t:.0} ns ({:+.0})", t - all);
+    APART.with(|a| a.set(true));
+    let t = measure(&[], 0.0);
+    APART.with(|a| a.set(false));
+    println!(
+        "  every voice on its own output too: {t:.0} ns ({:+.0})",
+        t - all
+    );
 }
 
 /// The worst case at Bus Mix 0 (the bus a delay, its clipper and glue
@@ -68,6 +75,8 @@ fn measure_bus_off() -> f64 {
 
 thread_local! {
     static BUS_MIX: std::cell::Cell<f32> = const { std::cell::Cell::new(1.0) };
+    /// Whether the host hands a pair per voice (multi-out).
+    static APART: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 /// ns a sample for the kit, with `changes` over the worst case.
@@ -113,7 +122,12 @@ fn measure(changes: &[(VoiceParam, f32)], mode: f32) -> f64 {
         .map(|&v| e.value(Param::Voice(v, VoiceParam::Note)) as u8)
         .collect();
     let block = 256;
-    let (mut l, mut r) = (vec![0.0f32; block], vec![0.0f32; block]);
+    let channels = if APART.with(std::cell::Cell::get) {
+        vxn3_engine::OUTPUT_CHANNELS
+    } else {
+        2
+    };
+    let mut outs = vec![vec![0.0f32; block]; channels];
     let seconds = 4.0;
     let blocks = (seconds * SR) as usize / block;
     let t = std::time::Instant::now();
@@ -128,7 +142,8 @@ fn measure(changes: &[(VoiceParam, f32)], mode: f32) -> f64 {
                 });
             }
         }
-        e.process(&mut [&mut l, &mut r]);
+        let mut chans: Vec<&mut [f32]> = outs.iter_mut().map(Vec::as_mut_slice).collect();
+        e.process(&mut chans);
     }
     t.elapsed().as_secs_f64() / (blocks * block) as f64 * 1e9
 }
