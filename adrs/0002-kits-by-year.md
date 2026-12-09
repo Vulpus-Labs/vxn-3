@@ -51,13 +51,31 @@ setting or two: the user (2026-12-08) found "Kit" misleading, as it
 "suggests significantly different voicing when actually it's slightly
 changing quantising and resample noise", and chose to make the kits
 differ rather than rename the control. Each year now voices its drums
-too (`def::KITS`, a kit's `voices`); 1984 stays the voices' defaults:
+too (`def::KITS`, a kit's `voices`); 1984 stays the voices' defaults,
+but for its hats (0059, below):
 
 - **1980**: no ROM. Longer, deeper synthesis: kick decay 700 ms and a
   30-semitone fall, toms falling 8, a snappier snare, longer clap and
   open hat, cymbals carried by metal and noise.
 - **1982**: the ROM forward (0 dB) and the synthesis back (−12 dB),
-  short samples, noise-led hats, short cowbell and claves.
+  short samples, short cowbell and claves.
+- **The ROM hat on 1982 and 1984 (0059).** The LM-1's and `LinnDrum`'s
+  hats were recordings too, so both kits play the ROM's hat (0058)
+  alone, body and noise off, the closed hat the same hit cut short:
+  1982 at 45 ms and 700 ms, 1984 at 100 ms and 1.2 s. Their PCM Level,
+  +3 dB closed and +5 open, keeps 1984's hats as loud as its
+  synthesised ones were (within 0.7 dB over 500 ms). At 60 ms, 1984's
+  closed hat scored 1.0 dB from 1983's; at 100 ms, 24.6.
+
+  With body and noise off, the hats' Character (body against the rest)
+  had nothing to turn to. The metal body now sits under the ROM hat at
+  −24 dB on 1982, 1983 and 1984: as voiced it's the ROM's hat; at −1
+  the metal alone; at +1 the ROM hat alone. Under the halfway tilt
+  (§4), +1 was the ROM hat 14 dB quieter than as voiced; the user
+  (2026-12-09) chose to boost the quieter end rather than cut the
+  louder (§4, *Boost, don't cut*). So +1 now only takes out the
+  metal, scarcely heard (0.0–0.1 dB at 1984), and the test that every
+  Character moves at both ends excuses the hats' +1.
 - **1983** (0055): the TR-909's design. Every drum analogue, past the
   DAC, with no ROM layer: a clicking kick (20-semitone fall, 450 ms),
   a brighter, snappier snare, toms falling 6, a sharp rim shot. The
@@ -91,9 +109,9 @@ too (`def::KITS`, a kit's `voices`); 1984 stays the voices' defaults:
   *A ROM hat (0058).* The hats now play the ROM's hat, its ring stored
   and quantised at 6 bits. 8 → 6 on the open hat: 2.7 dB (0.7 with its
   PCM Decay at 600 ms, the fade taking it before its stored ring gets
-  quiet); the closed hat, cut at 60 ms, 0.1. Balance (body against
-  noise) does nothing on 1983's hats: neither layer sounds, and its
-  table holds 0 there.
+  quiet); the closed hat, cut at 60 ms, 0.1. With body and noise both
+  off, Balance did nothing on these hats; since 0059 the metal body
+  sits under them at −24 dB (below).
 - **1987**: ROM and synthesis layered (−3 dB), longer and fatter:
   snare down 3 semitones, toms falling 6, darker hats, cymbal samples
   pitched down and long, a longer clap.
@@ -226,11 +244,21 @@ So a Balance is the first layer against the rest: the third layer goes
 with the second, else a layer neither end touches (the ride's noise in
 1980, which has no PCM; the ROM kits' PCM under the hats) sits under
 both ends and they can't be evened. Toward each end that end's layers
-lean by half a tilt, in dB, measured per voice and kit
+leaned by half a tilt (until 0059: below), in dB, measured per voice and kit
 (`vxn3-engine/src/balance_table.rs`, written by `tests/balance.rs`
 under `VXN3_BLESS=1`, solved by the secant method through the chain's
 drive); the middle is the kit's. Tilts run from −8 dB (the ride, 1980)
-to 23 (the crash, 1988); the test holds every end pair within 0.5 dB.
+to 29 (the hats on their ROM hit, 1984, 0059); the test holds every
+end pair within 0.5 dB.
+
+*Boost, don't cut (0059).* Meeting halfway, a lopsided pair's ends
+were both quieter than the kit as voiced: the ROM hats (0059), their
+metal 24 dB under, lost 14 dB at +1. Now only the quieter end moves:
+its layers rise by the whole tilt, so both ends are as loud as the
+louder layer alone, and neither is cut. The tilt is the same number;
+only where it's spent changed. Measured at 1984 (`-- character`, −1 /
++1): snare 16.8 / 16.4, crash 8.4 / 0.4 (was 17.1), ride 4.1 / 2.9
+(was 10.9 / 2.8), closed hat 28.8 / 0.0, open hat 3.0 / 0.1.
 
 ### 5. Heard, measured
 

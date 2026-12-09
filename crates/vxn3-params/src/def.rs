@@ -534,7 +534,8 @@ pub enum Character {
     /// The first layer against the rest (the second, named for it, and
     /// the third with it): below 0 the rest turns down, to silence at
     /// -1; above 0 the first, to silence at +1. The ends are as loud
-    /// as each other: the engine leans each by a tilt measured per kit.
+    /// as each other: the engine raises the quieter by a tilt measured
+    /// per kit.
     Balance(Layer, Layer),
     /// The body's pitch envelope deeper or shallower, by up to
     /// [`SWEEP_SEMIS`], and below a fall of 0 a rise, to
@@ -973,20 +974,25 @@ pub const KITS: &[Kit] = &[
                     ("body_decay", 260.0),
                 ],
             ),
+            // The ROM's hat (0059), short: the closed cut at 45 ms.
             (
                 "closed_hat",
                 &[
-                    ("body_level", -9.0),
-                    ("body_decay", 35.0),
-                    ("noise_decay", 35.0),
+                    ("pcm_level", 3.0),
+                    ("pcm_hit", 8.0),
+                    ("pcm_decay", 45.0),
+                    ("body_level", -24.0),
+                    ("noise_level", -60.0),
                 ],
             ),
             (
                 "open_hat",
                 &[
-                    ("body_level", -9.0),
-                    ("body_decay", 350.0),
-                    ("noise_decay", 350.0),
+                    ("pcm_level", 5.0),
+                    ("pcm_hit", 8.0),
+                    ("pcm_decay", 700.0),
+                    ("body_level", -24.0),
+                    ("noise_level", -60.0),
                 ],
             ),
             (
@@ -1088,7 +1094,8 @@ pub const KITS: &[Kit] = &[
             ),
             // The hats: the ROM's, its own ring stored at 6 bits, cut
             // short by PCM Decay as the 909's VCA cut its one hat (0058).
-            // No synthesis under them.
+            // The metal body is under them at -24 dB, for Character to
+            // turn to (0059).
             (
                 "closed_hat",
                 &[
@@ -1096,7 +1103,7 @@ pub const KITS: &[Kit] = &[
                     ("pcm_level", 0.0),
                     ("pcm_hit", 8.0),
                     ("pcm_decay", 60.0),
-                    ("body_level", -60.0),
+                    ("body_level", -24.0),
                     ("noise_level", -60.0),
                 ],
             ),
@@ -1107,7 +1114,7 @@ pub const KITS: &[Kit] = &[
                     ("pcm_level", 0.0),
                     ("pcm_hit", 8.0),
                     ("pcm_decay", 1500.0),
-                    ("body_level", -60.0),
+                    ("body_level", -24.0),
                     ("noise_level", -60.0),
                 ],
             ),
@@ -1153,7 +1160,30 @@ pub const KITS: &[Kit] = &[
             ("dac_law", 1.0),
             ("pitch", 0.0),
         ],
-        voices: &[],
+        // The voices' defaults but the hats: the ROM's (0059), as the
+        // `LinnDrum`'s were recordings.
+        voices: &[
+            (
+                "closed_hat",
+                &[
+                    ("pcm_level", 3.0),
+                    ("pcm_hit", 8.0),
+                    ("pcm_decay", 100.0),
+                    ("body_level", -24.0),
+                    ("noise_level", -60.0),
+                ],
+            ),
+            (
+                "open_hat",
+                &[
+                    ("pcm_level", 5.0),
+                    ("pcm_hit", 8.0),
+                    ("pcm_decay", 1200.0),
+                    ("body_level", -24.0),
+                    ("noise_level", -60.0),
+                ],
+            ),
+        ],
         globals: &[("gate_comp", 0.5)],
     },
     // A 12-bit sampler at 26.04 kHz, read as a sampler at Resample.

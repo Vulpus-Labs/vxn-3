@@ -159,17 +159,20 @@ fn hat(set: &[(VoiceParam, f32)]) -> Vec<f32> {
 }
 
 /// A hat's Character is Body/Noise (ADR 0002 §4): at +1 the hat is its
-/// noise alone, as with its metal body silenced; at -1 its body alone;
-/// at 0 as the kit voices it. Each end leans by half the kit's tilt.
+/// noise and ROM hit alone, as with its metal body silenced (the default
+/// kit's hat is the ROM's, 0059); at -1 its body alone;
+/// at 0 as the kit voices it. The quieter end rises by the kit's tilt
+/// (0059).
 #[test]
 fn balance_takes_a_hat_to_its_noise_or_its_metal_alone() {
     let same = |a: &[f32], b: &[f32]| a.iter().zip(b).all(|(x, y)| x.to_bits() == y.to_bits());
     let close = |a: &[f32], b: &[f32]| a.iter().zip(b).all(|(x, y)| (x - y).abs() < 1e-5);
     let level = |q| DEFAULTS[Param::Voice(Voice::ClosedHat, q).slot()];
-    let half = vxn3_engine::balance::tilt(
+    let tilt = vxn3_engine::balance::tilt(
         Voice::ClosedHat,
         DEFAULTS[Param::Voice(Voice::ClosedHat, VoiceParam::Kit).slot()],
-    ) / 2.0;
+    );
+    let (up_body, up_rest) = (tilt.max(0.0), (-tilt).max(0.0));
     let kit = hat(&[]);
     let noise = hat(&[(VoiceParam::Character, 1.0)]);
     let metal = hat(&[(VoiceParam::Character, -1.0)]);
@@ -177,14 +180,22 @@ fn balance_takes_a_hat_to_its_noise_or_its_metal_alone() {
         &noise,
         &hat(&[
             (VoiceParam::BodyLevel, -60.0),
-            (VoiceParam::NoiseLevel, level(VoiceParam::NoiseLevel) - half),
+            (
+                VoiceParam::NoiseLevel,
+                level(VoiceParam::NoiseLevel) + up_rest
+            ),
+            (VoiceParam::PcmLevel, level(VoiceParam::PcmLevel) + up_rest),
         ])
     ));
     assert!(close(
         &metal,
         &hat(&[
             (VoiceParam::NoiseLevel, -60.0),
-            (VoiceParam::BodyLevel, level(VoiceParam::BodyLevel) + half),
+            (VoiceParam::PcmLevel, -60.0),
+            (
+                VoiceParam::BodyLevel,
+                level(VoiceParam::BodyLevel) + up_body
+            ),
         ])
     ));
     assert!(same(&kit, &hat(&[(VoiceParam::Character, 0.0)])));
@@ -193,7 +204,8 @@ fn balance_takes_a_hat_to_its_noise_or_its_metal_alone() {
     assert!(!same(&noise, &kit) && !same(&metal, &kit));
 }
 
-/// Every voice's Character moves its sound at both ends: the
+/// Every voice's Character moves its sound at both ends (but the
+/// hats' +1, below): the
 /// difference from the kit's render is at least a tenth of the render's
 /// level (-20 dB). 0035's harness scores it (`-- character`).
 #[test]
@@ -214,6 +226,13 @@ fn every_voices_character_is_heard_at_both_ends() {
     for v in Voice::ALL {
         let kit = render(v, 0.0);
         for x in [-1.0, 1.0] {
+            // The default kit's hats are the ROM's, their metal 24 dB
+            // under (0059): +1 takes out only the metal, and the ROM
+            // hat stays as loud. The user chose that end to boost, not
+            // cut, knowing it.
+            if x > 0.0 && matches!(v, Voice::ClosedHat | Voice::OpenHat) {
+                continue;
+            }
             let moved = render(v, x);
             let diff: Vec<f32> = kit.iter().zip(&moved).map(|(a, b)| a - b).collect();
             let db = 10.0 * (energy(&diff) / energy(&kit)).log10();

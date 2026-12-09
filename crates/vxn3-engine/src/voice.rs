@@ -676,15 +676,17 @@ impl VoiceState {
         match kind {
             // The first layer against the rest: the second, and the
             // third with it, so either end is all that sounds there.
-            // Toward either end, that end leans by half the tilt, so the
-            // two ends are as loud (ADR 0002 §4); the middle is the kit's.
+            // Toward the quieter end, its layers rise by the tilt, so the
+            // two ends are as loud as the louder alone (ADR 0002 §4,
+            // 0059): neither is cut. The middle is the kit's.
             Character::Balance(first, _) => {
-                let lean = |t: f32| 10f32.powf(t * self.tilt / 40.0);
+                let rise = |by: f32| 10f32.powf(by / 20.0);
+                let (up_first, up_rest) = (self.tilt.max(0.0), (-self.tilt).max(0.0));
                 for (n, gain) in gains.iter_mut().enumerate() {
                     *gain *= if n == first.position() {
-                        (1.0 - x).min(1.0) * lean((-x).max(0.0))
+                        (1.0 - x).min(1.0) * rise((-x).max(0.0) * up_first)
                     } else {
-                        (1.0 + x).min(1.0) * lean(-x.max(0.0))
+                        (1.0 + x).min(1.0) * rise(x.max(0.0) * up_rest)
                     };
                 }
             }

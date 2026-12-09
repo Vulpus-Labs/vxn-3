@@ -1,21 +1,21 @@
 | Voice | Context | 12 → 8 | 8 → 6 | 6 → 4 |
 |---|---|---:|---:|---:|
-| Closed Hat | through, µ-law | 0.2 | 0.3 | 2.5 |
-| Closed Hat | through, linear | 0.1 | 0.1 | 0.4 |
-| Closed Hat | through, linear, envelope first | 1.7 | 4.9 | 18.2 |
-| Closed Hat | 1982, µ-law | 0.1 | 0.3 | 3.5 |
-| Closed Hat | 1982, linear | 0.0 | 0.3 | 0.4 |
+| Closed Hat | through, µ-law | 0.0 | 0.1 | 0.9 |
+| Closed Hat | through, linear | 0.0 | 0.1 | 0.4 |
+| Closed Hat | through, linear, envelope first | 2.1 | 53.1 | 53.4 |
+| Closed Hat | 1982, µ-law | 0.0 | 0.1 | 0.6 |
+| Closed Hat | 1982, linear | 0.0 | 0.1 | 0.5 |
 | Closed Hat | 1983 | 0.0 | 0.1 | 1.1 |
 | Closed Hat | 1983, input filter | 0.0 | 0.1 | 0.4 |
-| Closed Hat | 1983, envelope first | 11.1 | 0.7 | 49.8 |
-| Open Hat | through, µ-law | 0.1 | 0.3 | 1.7 |
-| Open Hat | through, linear | 0.0 | 0.0 | 0.1 |
-| Open Hat | through, linear, envelope first | 1.6 | 56.5 | 57.1 |
-| Open Hat | 1982, µ-law | 0.1 | 0.3 | 1.8 |
-| Open Hat | 1982, linear | 0.0 | 0.0 | 0.1 |
-| Open Hat | 1983 | 0.3 | 2.7 | 57.3 |
-| Open Hat | 1983, input filter | 0.3 | 3.9 | 57.2 |
-| Open Hat | 1983, envelope first | 8.1 | 57.5 | 57.4 |
+| Closed Hat | 1983, envelope first | 10.9 | 0.7 | 23.8 |
+| Open Hat | through, µ-law | 0.0 | 0.1 | 0.7 |
+| Open Hat | through, linear | 0.1 | 1.1 | 35.4 |
+| Open Hat | through, linear, envelope first | 1.3 | 57.6 | 57.5 |
+| Open Hat | 1982, µ-law | 0.0 | 0.1 | 0.5 |
+| Open Hat | 1982, linear | 0.1 | 0.7 | 11.7 |
+| Open Hat | 1983 | 0.3 | 2.7 | 25.6 |
+| Open Hat | 1983, input filter | 0.2 | 3.9 | 26.0 |
+| Open Hat | 1983, envelope first | 8.0 | 25.6 | 25.1 |
 | Crash | through, µ-law | 0.1 | 0.3 | 1.9 |
 | Crash | through, linear | 0.0 | 0.0 | 0.2 |
 | Crash | through, linear, envelope first | 0.1 | 0.6 | 1.7 |

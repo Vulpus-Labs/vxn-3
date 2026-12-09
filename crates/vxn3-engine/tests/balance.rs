@@ -134,8 +134,8 @@ fn a_balance_is_as_loud_at_either_end() {
     let mut uneven = Vec::new();
     for voice in balanced() {
         for kit in 0..KIT_VALUES.len() {
-            // Neither layer sounds at this kit (1983's hats are the ROM's
-            // alone, 0058): there's nothing to balance, and no tilt.
+            // Neither layer sounds at this kit (as 1983's hats did for a
+            // while, 0058): there's nothing to balance, and no tilt.
             if !sounds(voice, kit) {
                 table[voice.position()][kit] = 0.0;
                 continue;
