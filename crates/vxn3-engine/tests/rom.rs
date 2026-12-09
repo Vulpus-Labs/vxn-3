@@ -7,7 +7,7 @@ use vxn3_dsp::Svf;
 use vxn3_engine::rom::{HITS, ROM_RATE, Rom, VARIANTS, VELOCITY_LAYERS};
 
 const NAMES: [&str; HITS] = [
-    "kick", "snare", "rim", "clap", "tom", "crash", "ride", "jingle",
+    "kick", "snare", "rim", "clap", "tom", "crash", "ride", "jingle", "hat",
 ];
 
 fn hash(x: &[f32]) -> u64 {
@@ -102,7 +102,9 @@ fn fold_ratio(x: &[f32]) -> f64 {
 /// The least fold ratio of each hit's middle layer (0034): enough
 /// above a 25 kHz clock's Nyquist that the clock is heard. Kick and tom
 /// reach it with their click alone; their 2–10 kHz is small too.
-const FOLD_FLOOR: [f64; HITS] = [-14.0, -11.0, -25.0, -16.0, -13.0, -18.0, -22.0, -17.0];
+const FOLD_FLOOR: [f64; HITS] = [
+    -14.0, -11.0, -25.0, -16.0, -13.0, -18.0, -22.0, -17.0, -12.0,
+];
 
 #[test]
 fn every_strike_reaches_where_the_clocks_fold() {
@@ -129,7 +131,7 @@ fn every_strike_reaches_where_the_clocks_fold() {
 fn its_hash_is_known() {
     assert_eq!(
         format!("{:016x}", hash(Rom::get().samples())),
-        "5a156a2a25358e5d"
+        "4eb968af0e513c8a"
     );
 }
 

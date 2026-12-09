@@ -5,17 +5,17 @@
 | Closed Hat | through, linear, envelope first | 1.7 | 4.9 | 18.2 |
 | Closed Hat | 1982, µ-law | 0.1 | 0.3 | 3.5 |
 | Closed Hat | 1982, linear | 0.0 | 0.3 | 0.4 |
-| Closed Hat | 1983 | 0.0 | 0.2 | 1.3 |
-| Closed Hat | 1983, input filter | 0.0 | 0.1 | 0.2 |
-| Closed Hat | 1983, envelope first | 3.7 | 0.7 | 44.8 |
+| Closed Hat | 1983 | 0.0 | 0.1 | 1.1 |
+| Closed Hat | 1983, input filter | 0.0 | 0.1 | 0.4 |
+| Closed Hat | 1983, envelope first | 11.1 | 0.7 | 49.8 |
 | Open Hat | through, µ-law | 0.1 | 0.3 | 1.7 |
 | Open Hat | through, linear | 0.0 | 0.0 | 0.1 |
 | Open Hat | through, linear, envelope first | 1.6 | 56.5 | 57.1 |
 | Open Hat | 1982, µ-law | 0.1 | 0.3 | 1.8 |
 | Open Hat | 1982, linear | 0.0 | 0.0 | 0.1 |
-| Open Hat | 1983 | 0.0 | 0.0 | 0.1 |
-| Open Hat | 1983, input filter | 0.0 | 0.0 | 0.1 |
-| Open Hat | 1983, envelope first | 1.7 | 56.4 | 57.0 |
+| Open Hat | 1983 | 0.3 | 2.7 | 57.3 |
+| Open Hat | 1983, input filter | 0.3 | 3.9 | 57.2 |
+| Open Hat | 1983, envelope first | 8.1 | 57.5 | 57.4 |
 | Crash | through, µ-law | 0.1 | 0.3 | 1.9 |
 | Crash | through, linear | 0.0 | 0.0 | 0.2 |
 | Crash | through, linear, envelope first | 0.1 | 0.6 | 1.7 |

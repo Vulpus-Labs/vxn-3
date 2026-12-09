@@ -103,6 +103,19 @@ fn loudness(voice: Voice, kit: usize, end: f32, lean: f32) -> f32 {
     lufs
 }
 
+/// Whether either of `voice`'s balanced layers sounds at `kit`: its
+/// level above the range's floor, which is off.
+fn sounds(voice: Voice, kit: usize) -> bool {
+    let mut e = Drums::loaded(SR);
+    e.set(Param::Voice(voice, VoiceParam::Kit), kit as f32);
+    let def::Character::Balance(first, second) = def::VOICES[voice.position()].character else {
+        unreachable!("only balances are measured")
+    };
+    [first, second]
+        .iter()
+        .any(|l| e.value(Param::Voice(voice, LEVELS[l.position()])) > -60.0)
+}
+
 /// The voices whose Character is a Balance.
 fn balanced() -> impl Iterator<Item = Voice> {
     Voice::ALL.into_iter().filter(|v| {
@@ -121,6 +134,12 @@ fn a_balance_is_as_loud_at_either_end() {
     let mut uneven = Vec::new();
     for voice in balanced() {
         for kit in 0..KIT_VALUES.len() {
+            // Neither layer sounds at this kit (1983's hats are the ROM's
+            // alone, 0058): there's nothing to balance, and no tilt.
+            if !sounds(voice, kit) {
+                table[voice.position()][kit] = 0.0;
+                continue;
+            }
             // How much louder the right end is than the left with the
             // tilt `d` dB past the table's.
             let off =

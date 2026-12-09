@@ -280,7 +280,7 @@ pub const VOICE: &[Param] = &[
         33,
         steps(
             &[
-                "Kick", "Snare", "Rim", "Clap", "Tom", "Crash", "Ride", "Jingle",
+                "Kick", "Snare", "Rim", "Clap", "Tom", "Crash", "Ride", "Jingle", "Hat",
             ],
             1,
         ),
@@ -1086,25 +1086,29 @@ pub const KITS: &[Kit] = &[
                     ("noise_level", -30.0),
                 ],
             ),
-            // The hats' sound through the ROM's DAC: there is no hat hit.
+            // The hats: the ROM's, its own ring stored at 6 bits, cut
+            // short by PCM Decay as the 909's VCA cut its one hat (0058).
+            // No synthesis under them.
             (
                 "closed_hat",
                 &[
-                    ("body_degrade", 1.0),
-                    ("noise_degrade", 1.0),
-                    ("body_level", -6.0),
-                    ("body_decay", 45.0),
-                    ("noise_decay", 45.0),
+                    ("pcm_degrade", 1.0),
+                    ("pcm_level", 0.0),
+                    ("pcm_hit", 8.0),
+                    ("pcm_decay", 60.0),
+                    ("body_level", -60.0),
+                    ("noise_level", -60.0),
                 ],
             ),
             (
                 "open_hat",
                 &[
-                    ("body_degrade", 1.0),
-                    ("noise_degrade", 1.0),
-                    ("body_level", -6.0),
-                    ("body_decay", 500.0),
-                    ("noise_decay", 500.0),
+                    ("pcm_degrade", 1.0),
+                    ("pcm_level", 0.0),
+                    ("pcm_hit", 8.0),
+                    ("pcm_decay", 1500.0),
+                    ("body_level", -60.0),
+                    ("noise_level", -60.0),
                 ],
             ),
             (

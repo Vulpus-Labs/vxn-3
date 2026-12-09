@@ -22,7 +22,7 @@ use vxn3_dsp::{Noise, Resampler, Svf};
 pub const ROM_RATE: f32 = 48_000.0;
 
 /// The hits, in PCM Hit's order.
-pub const HITS: usize = 8;
+pub const HITS: usize = 9;
 
 /// Velocity layers per hit.
 pub const VELOCITY_LAYERS: usize = 3;
@@ -37,7 +37,7 @@ const HARDNESS: [f64; VELOCITY_LAYERS] = [0.15, 0.5, 0.9];
 const PEAK: [f64; VELOCITY_LAYERS] = [0.45, 0.68, 0.9];
 
 /// Each hit's length before trimming, in seconds.
-const LENGTH: [f64; HITS] = [0.5, 0.5, 0.25, 0.6, 0.8, 2.0, 2.0, 0.8];
+const LENGTH: [f64; HITS] = [0.5, 0.5, 0.25, 0.6, 0.8, 2.0, 2.0, 0.8, 1.4];
 
 /// Where one sound sits in the ROM.
 #[derive(Clone, Copy, Debug, Default)]
@@ -578,7 +578,7 @@ fn render(hit: usize, seed: u64, s: Strike) -> Vec<f64> {
         }
         // Jingle: a tambourine's jingles, struck a little apart, over the
         // frame.
-        _ => {
+        7 => {
             let fc = s.corner(4_000.0, 1.6);
             for _ in 0..7 {
                 let at = rng.range(0.0, 0.015) * (1.2 - 0.5 * h);
@@ -604,6 +604,34 @@ fn render(hit: usize, seed: u64, s: Strike) -> Vec<f64> {
                 0.0005,
             );
             c.partial(0.0, 300.0 * s.tune, 0.1, 0.03, atk, 0.0);
+        }
+        // Hat (0058): a pair of plates, open, as the TR-909's ROM held
+        // one. Each plate's own dense inharmonic partials, the lower a
+        // little apart from the upper (a mismatched pair), most of the
+        // weight from 3 kHz up; a wash; the stick's tip. It rings about
+        // a second: a closed hat is this cut short by PCM Decay.
+        _ => {
+            let fc = s.corner(3_500.0, 2.0);
+            for plate in [1.0, 1.065] {
+                for _ in 0..70 {
+                    let f = 420.0 * 38f64.powf(rng.unit()) * plate * s.tune;
+                    // the plates' weight: low partials a tenth of the
+                    // rest, rising through 3 kHz
+                    let lift = 0.1 + bright(3_000.0, f);
+                    let amp = rng.range(0.3, 1.0) * bright(f, fc) * lift * 0.18;
+                    let t60 = rng.range(0.55, 1.0) * s.decay * (1.0 - 0.35 * f / 17_000.0);
+                    c.partial(0.0, f, amp, t60, 0.0003 + atk * 0.5, rng.phase());
+                }
+            }
+            c.noise(
+                rng.seed32(),
+                0.0,
+                (6_000.0, 17_000.0),
+                0.3 + 0.35 * h,
+                0.7 * s.decay,
+                0.0004,
+            );
+            c.click(rng.seed32(), 0.0, 0.15 + 0.4 * h, 0.002);
         }
     }
     c.x
