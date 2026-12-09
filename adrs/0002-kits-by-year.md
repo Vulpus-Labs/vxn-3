@@ -63,14 +63,27 @@ too (`def::KITS`, a kit's `voices`); 1984 stays the voices' defaults:
   a brighter, snappier snare, toms falling 6, a sharp rim shot. The
   hats' body and noise go through the DAC (the ROM has no hat hit),
   and the crash and ride lead with their ROM hits through it. The DAC:
-  30 kHz, 6 bits, linear, *envelope, then degrade* (each sound's decay
-  stored in the ROM with it, the one setting where 6 bits is heard
-  apart from 8: ADR 0001 §5, 0054), Pitch: Clock, a fixed 2-pole
-  reconstruction. The machine had no cowbell or claves: a short,
-  higher pair. Its tails crumble to silence once under the 6-bit step:
-  the open hat at about 300 ms (1984's rings past 700), the crash at
-  about 400 ms of its 1.8 s decay, the ride by 600 ms. Whether that's
-  too short is for the ear (0040).
+  30 kHz, 6 bits, linear, *degrade, then envelope*, Pitch: Clock, a
+  fixed 2-pole reconstruction. The machine had no cowbell or claves: a
+  short, higher pair.
+
+  *Crush, then fade (0057).* 0055 built it *envelope, then degrade*,
+  the one setting where 6 bits is heard apart from 8 (0054), and its
+  tails crumbled to silence under the 6-bit step: the open hat at
+  about 300 ms, the crash at about 400 ms. The TR-909 did the other:
+  its 6-bit ROM's output went through an analogue VCA, its envelope
+  analogue on the hats and driven from the ROM's address counter on the
+  crash and ride, then an analogue low-pass (Sound On Sound,
+  "Practical Cymbal Synthesis"; forum readings of the schematic,
+  unchecked against it). Its quantising noise fades with the hit, and
+  the tails ring out. The user (2026-12-09) chose the machine's order.
+  The cost: 6 bits is now scarcely heard apart from 8 on this kit (8 →
+  6 scores 0.0–0.4 dB on the hats and cymbals, `-- bits`), as 0054
+  measured for every *degrade, then envelope* context. The crash's and
+  ride's own decays are stored in the ROM and quantised at full scale,
+  as the 909's were; the hats' are synthesised at a steady level and
+  faded after, which the 909's (sampled, decaying in the ROM) weren't.
+  An input filter at the clock's Nyquist moves none of it (0.1–0.4).
 - **1987**: ROM and synthesis layered (−3 dB), longer and fatter:
   snare down 3 semitones, toms falling 6, darker hats, cymbal samples
   pitched down and long, a longer clap.
@@ -92,9 +105,10 @@ too (`def::KITS`, a kit's `voices`); 1984 stays the voices' defaults:
 *Measured* (`scratch/audibility -- kits`, 0035's score of each kit
 against 1984, voice by voice): every cell is at least 3.9 dB (1988's
 ride); most are over 10, and 1982's kick is 34.8. 1983 (`-- kits 1984`
-and `-- kits 1980`): at least 2.2 dB from 1984 (tambourine; low tom
-2.8, claves 2.9) and 3.5 from 1980 (closed hat); its open hat and
-crash score 54–58 against both, their tails cut. 1990: at least 2.8
+and `-- kits 1980`, crushing then fading since 0057): at least 1.5 dB
+from 1984 (ride; tambourine 2.2, open hat 2.6) and 2.9 from 1980
+(closed hat); as 0055 built it, its open hat and crash scored 54–58
+against both, their tails cut. 1990: at least 2.8
 dB from 1988 (ride; cowbell 3.0) and 5.5 from 1987 (tambourine). By
 ear is the user's call (0040).
 

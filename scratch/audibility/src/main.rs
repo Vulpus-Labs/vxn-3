@@ -372,6 +372,7 @@ fn bits() {
         Voice::Kick,
     ] {
         let kit_1982 = vec![(Param::Voice(v, VoiceParam::Kit), 1.0)];
+        let kit_1983 = vec![(Param::Voice(v, VoiceParam::Kit), 2.0)];
         let with = |base: &[(Param, f32)], more: &[(VoiceParam, f32)]| {
             let mut b = base.to_vec();
             b.extend(more.iter().map(|&(q, x)| (Param::Voice(v, q), x)));
@@ -388,6 +389,16 @@ fn bits() {
             ),
             ("1982, µ-law", kit_1982.clone()),
             ("1982, linear", with(&kit_1982, &linear)),
+            // 1983 crushes, then fades (0057); as 0055 built it, the other way.
+            ("1983", kit_1983.clone()),
+            (
+                "1983, input filter",
+                with(&kit_1983, &[(VoiceParam::DacInput, 1.0)]),
+            ),
+            (
+                "1983, envelope first",
+                with(&kit_1983, &[(VoiceParam::DacEnvelope, 1.0)]),
+            ),
         ] {
             print!("| {} | {name} |", def::VOICES[v.position()].name);
             for (from, to, _) in steps {

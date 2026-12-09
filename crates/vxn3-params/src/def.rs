@@ -1015,9 +1015,9 @@ pub const KITS: &[Kit] = &[
         globals: &[("return_dac_bits", 1.0)],
     },
     // A hybrid (0055): analogue drums, and hats and cymbals held in a
-    // 6-bit ROM at about 30 kHz, linear, each sound's own decay stored
-    // with it (envelope, then degrade), Tune moving the clock, a fixed
-    // low-pass after. The TR-909's design.
+    // 6-bit ROM at about 30 kHz, linear, Tune moving the clock. As the
+    // TR-909, the DAC's output is faded by an analogue VCA (degrade,
+    // then envelope: 0057) and low-passed by a fixed filter after it.
     Kit {
         year: "1983",
         all: &[
@@ -1028,7 +1028,6 @@ pub const KITS: &[Kit] = &[
             ("dac_clock", 3.0),
             ("dac_bits", 2.0),
             ("dac_law", 0.0),
-            ("dac_envelope", 1.0),
             ("pitch", 0.0),
             ("dac_recon", 1.0),
             ("dac_recon_fixed", 1.0),
