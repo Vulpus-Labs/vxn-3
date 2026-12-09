@@ -24,3 +24,9 @@ as 0060 found them.
       default kit) checked and re-blessed.
 - [ ] ADR 0002 §1 updated for each kit.
 - [ ] Plugin rebuilt and installed for the user to play.
+
+## Deferred (2026-12-09)
+
+0060 found no tail noise for the filter to take out: the kits degrade,
+then envelope (ADR 0001 §5, *No closing low-pass*). Reopen if a kit
+moves to the envelope first, or if a closing filter is wanted as a tone.

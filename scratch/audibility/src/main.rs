@@ -24,7 +24,9 @@
 #![allow(
     clippy::cast_possible_truncation,
     clippy::cast_precision_loss,
-    clippy::cast_sign_loss
+    clippy::cast_sign_loss,
+    clippy::many_single_char_names,
+    clippy::too_many_lines
 )] // measuring code
 
 use silkscreen_bridge::Engine;
@@ -191,6 +193,10 @@ fn main() {
         Some("kits") => return kits(),
         Some("bits") => return bits(),
         Some("clean") => return clean(),
+        Some("closing") if std::env::args().nth(2).as_deref() == Some("cost") => {
+            return closing_cost();
+        }
+        Some("closing") => return closing(),
         _ => {}
     }
     let voices = Voice::ALL;
@@ -448,5 +454,302 @@ fn clean() {
             print!(" {:.1} |", score2(&at(&kit), &at(&past)));
         }
         println!();
+    }
+}
+
+/// A closing low-pass's cutoff, in Hz, at sample `i` of a hit whose
+/// envelope is `env` (0 to 1).
+#[derive(Clone, Copy)]
+enum Drive {
+    /// From `hi` at full level to `lo` at none: `lo·(hi/lo)^env`, as an
+    /// exponential filter driven by the voice's envelope.
+    Envelope { lo: f32, hi: f32 },
+    /// From `hi` at the strike toward `lo`, in log frequency, with time
+    /// constant `tau` ms: as a separate envelope from the trigger.
+    Time { lo: f32, hi: f32, tau: f32 },
+}
+
+impl Drive {
+    fn cutoff(self, i: usize, env: f32) -> f32 {
+        match self {
+            Self::Envelope { lo, hi } => lo * (hi / lo).powf(env),
+            Self::Time { lo, hi, tau } => {
+                let t = i as f32 / SR * 1000.0;
+                lo * (hi / lo).powf((-t / tau).exp())
+            }
+        }
+    }
+}
+
+/// The render's envelope: the two channels' sum, its RMS over 2.5 ms
+/// windows (×√2, so a sine reads its peak), held at the loudest window
+/// and linearly interpolated, normalised to its peak.
+fn envelope(x: &[Vec<f32>; 2]) -> Vec<f32> {
+    const W: usize = 120;
+    let sum: Vec<f32> = x[0].iter().zip(&x[1]).map(|(a, b)| a + b).collect();
+    let rms: Vec<f32> = sum
+        .chunks(W)
+        .map(|c| (c.iter().map(|v| v * v).sum::<f32>() / c.len() as f32).sqrt() * 2f32.sqrt())
+        .collect();
+    let peak = rms.iter().copied().fold(1e-12, f32::max);
+    (0..sum.len())
+        .map(|i| {
+            let f = i as f32 / W as f32 - 0.5;
+            let k = (f.floor().max(0.0) as usize).min(rms.len() - 1);
+            let n = (k + 1).min(rms.len() - 1);
+            let t = (f - k as f32).clamp(0.0, 1.0);
+            (rms[k] * (1.0 - t) + rms[n] * t) / peak
+        })
+        .collect()
+}
+
+/// `x` through a closing low-pass of `poles` (2 or 4: one or two
+/// unresonant two-pole sections, Q 0.5), its cutoff from `drive` on
+/// `env`, retuned every sample.
+fn close(x: &[Vec<f32>; 2], env: &[f32], drive: Drive, poles: usize) -> [Vec<f32>; 2] {
+    let sections = poles / 2;
+    let mut out = [x[0].clone(), x[1].clone()];
+    for ch in &mut out {
+        let mut f = [Svf::new(16_000.0, 0.5, SR); 2];
+        for (i, v) in ch.iter_mut().enumerate() {
+            let c = drive.cutoff(i, env[i]).min(20_000.0);
+            for s in &mut f[..sections] {
+                s.set(c, 0.5, SR);
+                *v = s.tick(*v).low;
+            }
+        }
+    }
+    out
+}
+
+/// `cargo run --release -p audibility-measure -- closing`: a closing
+/// low-pass after the DAC (0060). For each kit and voice, each
+/// candidate is scored three ways on 0035's score: the filter in
+/// against out ("heard"); and how much of the DAC it leaves, the kit
+/// against the same with every layer past the DAC, both through the
+/// filter ("DAC left"), beside the same without it ("DAC").
+///
+/// The filter is put on the voice's output, after its chain, not
+/// between the reconstruction and the chain where it would sit: at
+/// these kits' settings the chain is near linear, and every layer goes
+/// through the DAC, so the difference is small.
+#[allow(dead_code)]
+fn closing() {
+    let candidates: [(&str, Drive, usize); 8] = [
+        (
+            "env 250, 4p",
+            Drive::Envelope {
+                lo: 250.0,
+                hi: 16_000.0,
+            },
+            4,
+        ),
+        (
+            "env 250, 2p",
+            Drive::Envelope {
+                lo: 250.0,
+                hi: 16_000.0,
+            },
+            2,
+        ),
+        (
+            "env 1k, 4p",
+            Drive::Envelope {
+                lo: 1_000.0,
+                hi: 16_000.0,
+            },
+            4,
+        ),
+        (
+            "env 1k, 2p",
+            Drive::Envelope {
+                lo: 1_000.0,
+                hi: 16_000.0,
+            },
+            2,
+        ),
+        (
+            "time 250/70ms, 4p",
+            Drive::Time {
+                lo: 250.0,
+                hi: 16_000.0,
+                tau: 70.0,
+            },
+            4,
+        ),
+        (
+            "time 250/70ms, 2p",
+            Drive::Time {
+                lo: 250.0,
+                hi: 16_000.0,
+                tau: 70.0,
+            },
+            2,
+        ),
+        (
+            "time 1k/70ms, 4p",
+            Drive::Time {
+                lo: 1_000.0,
+                hi: 16_000.0,
+                tau: 70.0,
+            },
+            4,
+        ),
+        (
+            "time 1k/200ms, 4p",
+            Drive::Time {
+                lo: 1_000.0,
+                hi: 16_000.0,
+                tau: 200.0,
+            },
+            4,
+        ),
+    ];
+    let cases: [(&str, Voice); 7] = [
+        ("1982", Voice::Kick),
+        ("1982", Voice::LowTom),
+        ("1982", Voice::HighTom),
+        ("1984", Voice::Kick),
+        ("1984", Voice::LowTom),
+        ("1984", Voice::HighTom),
+        ("1987", Voice::Kick),
+    ];
+    let cases = cases.iter().copied().chain([
+        ("1987", Voice::LowTom),
+        ("1987", Voice::HighTom),
+        ("1987", Voice::Snare),
+    ]);
+    if std::env::args().nth(2).as_deref() == Some("hiss") {
+        println!(
+            "| Kit | Voice | Frame | Level | Clean | DAC | DAC, env 1k 4p | DAC, env 250 4p |"
+        );
+        println!("|---|---|---:|---:|---:|---:|---:|---:|");
+    } else {
+        println!("| Kit | Voice | DAC | Candidate | Heard | DAC left |");
+        println!("|---|---|---:|---|---:|---:|");
+    }
+    for (year, v) in cases {
+        let k = def::YEARS.iter().position(|x| *x == year).expect("a kit") as f32;
+        let mut kit = vec![(Param::Voice(v, VoiceParam::Kit), k)];
+        if std::env::args().any(|a| a == "first") {
+            kit.push((Param::Voice(v, VoiceParam::DacEnvelope), 1.0));
+        }
+        let mut past = kit.clone();
+        for q in [
+            VoiceParam::BodyDegrade,
+            VoiceParam::NoiseDegrade,
+            VoiceParam::PcmDegrade,
+        ] {
+            past.push((Param::Voice(v, q), 0.0));
+        }
+        let degraded = render(engine(&kit), &[(0, v)]);
+        let clean = render(engine(&past), &[(0, v)]);
+        let env = envelope(&degraded);
+        let dac = score2(&stereo(&clean), &stereo(&degraded));
+        if std::env::args().nth(2).as_deref() == Some("hiss") {
+            hiss(year, v, &clean, &degraded, &env);
+            continue;
+        }
+        for (name, drive, poles) in candidates {
+            let d = close(&degraded, &env, drive, poles);
+            let c = close(&clean, &env, drive, poles);
+            let heard = score2(&stereo(&degraded), &stereo(&d));
+            let left = score2(&stereo(&c), &stereo(&d));
+            println!(
+                "| {year} | {} | {dac:.1} | {name} | {heard:.1} | {left:.1} |",
+                def::VOICES[v.position()].name
+            );
+        }
+    }
+}
+
+/// `closing hiss`: in some of a hit's frames, its level (dB under its
+/// loudest frame) and the share of its power above 4 kHz (dB): clean,
+/// through the DAC, and through the DAC and two closing filters.
+fn hiss(year: &str, v: Voice, clean: &[Vec<f32>; 2], degraded: &[Vec<f32>; 2], env: &[f32]) {
+    let lo1k = close(
+        degraded,
+        env,
+        Drive::Envelope {
+            lo: 1_000.0,
+            hi: 16_000.0,
+        },
+        4,
+    );
+    let lo250 = close(
+        degraded,
+        env,
+        Drive::Envelope {
+            lo: 250.0,
+            hi: 16_000.0,
+        },
+        4,
+    );
+    let first = centres()
+        .iter()
+        .position(|&c| c >= 4_000.0)
+        .expect("a band");
+    let b = [clean, degraded, &lo1k, &lo250].map(|x| bands(&x[0]));
+    let total = |f: &Vec<f64>| f.iter().sum::<f64>();
+    let loudest = b[1].iter().map(total).fold(1e-30, f64::max);
+    for frame in [1, 5, 10, 15, 20, 24] {
+        print!(
+            "| {year} | {} | {} ms | {:.0} |",
+            def::VOICES[v.position()].name,
+            frame * 20,
+            10.0 * (total(&b[1][frame]) / loudest).log10()
+        );
+        for x in &b {
+            let f = &x[frame];
+            let high: f64 = f[first..].iter().sum();
+            print!(
+                " {:.0} |",
+                10.0 * (high.max(1e-30) / total(f).max(1e-30)).log10()
+            );
+        }
+        println!();
+    }
+}
+
+/// `closing cost`: ns a sample for the closing filter retuned every
+/// sample, its cutoff mapped from an envelope (`lo·(hi/lo)^env`), 2 and
+/// 4 poles; and the same with the map by a cheaper exp2.
+#[allow(dead_code)]
+fn closing_cost() {
+    use std::hint::black_box;
+    use std::time::Instant;
+    const N: usize = 4_800_000;
+    let x: Vec<f32> = (0..4096)
+        .map(|i| ((i * 7919) % 4096) as f32 / 2048.0 - 1.0)
+        .collect();
+    for (name, poles, cheap) in [
+        ("2 poles, powf", 2, false),
+        ("4 poles, powf", 4, false),
+        ("4 poles, exp2 + tan", 4, true),
+    ] {
+        let mut f = [Svf::new(16_000.0, 0.5, SR); 2];
+        let (lo, ratio) = (250.0f32, (16_000.0f32 / 250.0).log2());
+        let mut env = 1.0f32;
+        let mut acc = 0.0;
+        let start = Instant::now();
+        for i in 0..N {
+            env *= 0.9999;
+            let c = if cheap {
+                lo * (ratio * black_box(env)).exp2()
+            } else {
+                lo * (16_000.0f32 / lo).powf(black_box(env))
+            };
+            let mut v = x[i & 4095];
+            for s in &mut f[..poles / 2] {
+                s.set(c, 0.5, SR);
+                v = s.tick(v).low;
+            }
+            acc += v;
+        }
+        black_box(acc);
+        println!(
+            "{name}: {:.1} ns",
+            start.elapsed().as_nanos() as f64 / N as f64
+        );
     }
 }

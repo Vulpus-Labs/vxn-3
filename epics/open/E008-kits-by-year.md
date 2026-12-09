@@ -32,5 +32,5 @@ Decisions: ADR 0002.
 | 0058 | A hi-hat in the ROM, and 1983's hats on it |
 | 0059 | 1982 and 1984 play the ROM hat |
 | 0060 | The closing low-pass: sources and a measurement |
-| 0061 | The closing low-pass in the DAC |
-| 0062 | The kits that had a closing low-pass use it |
+| 0061 | The closing low-pass in the DAC (deferred) |
+| 0062 | The kits that had a closing low-pass use it (deferred) |
