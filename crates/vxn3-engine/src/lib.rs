@@ -25,7 +25,6 @@ mod bus;
 mod chain;
 mod dac;
 mod echo;
-mod macros;
 mod noise;
 mod nonlinear;
 mod notes;
@@ -143,7 +142,6 @@ impl Drums {
             }),
             out_quiet: [usize::MAX; Voice::ALL.len()],
         };
-        e.apply_macros();
         e.hear();
         e
     }
@@ -172,20 +170,6 @@ impl Drums {
         rom::Rom::ready().is_some()
     }
 
-    /// The snare macros' offsets, pushed to what they move.
-    fn apply_macros(&mut self) {
-        let snare = &mut self.voices[macros::VOICE_OF.position()];
-        for &(_, moved) in &macros::MACROS {
-            for &(target, _) in moved {
-                if let macros::Target::Voice(vp) = target {
-                    snare.set(vp, macros::voice_value(vp, &self.values));
-                }
-            }
-        }
-        snare.set_shelf(macros::shelf_db(&self.values));
-        self.reverb.set_hold_scale(macros::hold_scale(&self.values));
-    }
-
     /// The sample rate it was built for.
     #[must_use]
     pub fn sample_rate(&self) -> f32 {
@@ -200,6 +184,13 @@ impl Drums {
         match p {
             Param::Global(Global::Master) => self.master.set(master_gain(value)),
             Param::Global(Global::Kit) => self.kit_wide(value),
+            // Degrade (0038): every voice's machine, and the return's DAC.
+            Param::Global(Global::Degrade) => {
+                for v in &mut self.voices {
+                    v.set_degradation(value);
+                }
+                self.reverb.set(Global::Degrade, value, &self.values);
+            }
             Param::Global(Global::Modern) => {
                 for v in &mut self.voices {
                     v.set_modern(value >= 0.5);
@@ -214,15 +205,7 @@ impl Drums {
                 self.notes.rebuild(&self.values);
             }
             Param::Voice(_, VoiceParam::Mute | VoiceParam::Solo) => self.hear(),
-            // A parameter a snare macro moves plays as set plus the offset.
-            Param::Voice(v, vp)
-                if v == macros::VOICE_OF && macros::moves(macros::Target::Voice(vp)) =>
-            {
-                let played = macros::voice_value(vp, &self.values);
-                self.voices[v.position()].set(vp, played);
-            }
             Param::Voice(v, vp) => self.voices[v.position()].set(vp, value),
-            Param::Global(g) if macros::is_macro(g) => self.apply_macros(),
             Param::Global(g) => {
                 self.reverb.set(g, value, &self.values);
                 self.echo.set(g, value);

@@ -184,12 +184,13 @@ fn sweep(base: &[(Param, f32)], param: Param, kind: Kind, hits: &[(usize, Voice)
     worst
 }
 
-/// The snare macros, scored per voice.
-const VOICE_GLOBALS: [Global; 3] = [Global::Weight, Global::Crack, Global::Size];
+/// The kit-wide macro, scored per voice.
+const VOICE_GLOBALS: [Global; 1] = [Global::Degrade];
 
 fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("character") => return balance(),
+        Some("macros") => return macros(),
         Some("kits") => return kits(),
         Some("bits") => return bits(),
         Some("clean") => return clean(),
@@ -317,6 +318,65 @@ fn balance() {
             alone(VoiceParam::NoiseLevel),
             alone(VoiceParam::PcmLevel)
         );
+    }
+}
+
+/// `cargo run --release -p audibility-measure -- macros`: each macro
+/// (0038) on every voice at every kit, on 0035's score: Character at
+/// −1 / +1, and Degrade at 0.5 / 1, against the kit as voiced.
+#[allow(dead_code)]
+fn macros() {
+    let only_degrade = std::env::args().nth(2).as_deref() == Some("degrade");
+    let clip: Option<f32> = (std::env::args().nth(3).as_deref() == Some("clip"))
+        .then(|| std::env::args().nth(4).and_then(|d| d.parse().ok()))
+        .flatten();
+    for (title, param, at) in [
+        ("Character, −1 / +1", None, [-1.0, 1.0]),
+        ("Degrade, 0.5 / 1", Some(Global::Degrade), [0.5, 1.0]),
+    ] {
+        if only_degrade && param.is_none() {
+            continue;
+        }
+        println!("\n## {title}\n");
+        print!("| Voice |");
+        for y in def::YEARS {
+            print!(" {y} |");
+        }
+        print!("\n|---|");
+        for _ in def::YEARS {
+            print!("---:|");
+        }
+        println!();
+        let mut least = f64::INFINITY;
+        for v in Voice::ALL {
+            print!("| {} |", def::VOICES[v.position()].name);
+            for k in 0..def::YEARS.len() {
+                let kit = (Param::Voice(v, VoiceParam::Kit), k as f32);
+                // `macros degrade clip <dB>`: the bus in, Clip Drive up.
+                let mut base = vec![kit];
+                if let Some(db) = clip {
+                    base.push((Param::Global(Global::BusMix), 1.0));
+                    base.push((Param::Global(Global::ClipDrive), db));
+                }
+                let r = stereo(&render(engine(&base), &[(0, v)]));
+                let cells: Vec<String> = at
+                    .iter()
+                    .map(|&x| {
+                        let p = param.map_or(Param::Voice(v, VoiceParam::Character), Param::Global);
+                        let mut setup = base.clone();
+                        setup.push((p, x));
+                        let s = score2(&r, &stereo(&render(engine(&setup), &[(0, v)])));
+                        if (x - at[1]).abs() < 1e-6 || param.is_none() {
+                            least = least.min(s);
+                        }
+                        format!("{s:.1}")
+                    })
+                    .collect();
+                print!(" {} |", cells.join(" / "));
+            }
+            println!();
+        }
+        println!("\nLeast (Character either end, Degrade at 1): {least:.1} dB");
     }
 }
 

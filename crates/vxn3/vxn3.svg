@@ -32,12 +32,14 @@
   <text x="891" y="553" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">THRESH</text>
   <circle cx="941" cy="524" r="18" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="941" y="553" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">MAKEUP</text>
-  <rect x="822" y="573" width="60" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
-  <text x="852" y="606" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
-  <rect x="901" y="574" width="38" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
-  <text x="920" y="603" font-size="7" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">MODERN</text>
-  <circle cx="981" cy="580" r="18" fill="#1a1b1e" stroke="#6a6d72"/>
-  <text x="981" y="609" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">MASTER</text>
+  <circle cx="991" cy="524" r="18" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="991" y="553" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">MASTER</text>
+  <rect x="836" y="573" width="60" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="866" y="606" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
+  <circle cx="928" cy="580" r="18" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="928" y="609" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DEGRADE</text>
+  <rect x="963" y="574" width="38" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="982" y="603" font-size="7" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">MODERN</text>
   <rect x="1022" y="510" width="16" height="92" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="1030" y="613" font-size="7" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">IN</text>
   <rect x="1048" y="510" width="16" height="92" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
@@ -431,7 +433,7 @@
   <circle cx="924" cy="96" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="924" y="127" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DECAY</text>
   <circle cx="996" cy="96" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
-  <text x="996" y="127" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">BODY·NOISE</text>
+  <text x="996" y="127" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">WEIGHT·CRACK</text>
   <circle cx="1068" cy="96" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="1068" y="127" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">NOTE</text>
   <circle cx="852" cy="164" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
@@ -444,12 +446,6 @@
   <text x="1068" y="187" font-size="7" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEARN</text>
   <rect x="825" y="223" width="54" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="852" y="256" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
-  <circle cx="924" cy="232" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
-  <text x="924" y="263" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">WEIGHT</text>
-  <circle cx="996" cy="232" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
-  <text x="996" y="263" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CRACK</text>
-  <circle cx="1068" cy="232" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
-  <text x="1068" y="263" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SIZE</text>
   <image href="render/page.voice.1.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.2">
@@ -762,9 +758,10 @@
     <circle id="knob.clip_drive" cx="841" cy="524" r="18.5" data-skin="knob_28" fill="#ff00ff"/>
     <circle id="knob.glue_threshold" cx="891" cy="524" r="18.5" data-skin="knob_28" fill="#ff00ff"/>
     <circle id="knob.glue_makeup" cx="941" cy="524" r="18.5" data-skin="knob_28" fill="#ff00ff"/>
-    <rect id="dropdown.kit" x="824" y="575" width="56" height="16" fill="#ff00ff"/>
-    <rect id="button.modern" x="903" y="576" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
-    <circle id="knob.master" cx="981" cy="580" r="18.5" data-skin="knob_28" fill="#ff00ff"/>
+    <circle id="knob.master" cx="991" cy="524" r="18.5" data-skin="knob_28" fill="#ff00ff"/>
+    <rect id="dropdown.kit" x="838" y="575" width="56" height="16" fill="#ff00ff"/>
+    <circle id="knob.degrade" cx="928" cy="580" r="18.5" data-skin="knob_28" fill="#ff00ff"/>
+    <rect id="button.modern" x="965" y="576" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
     <rect id="meter.bus_in" x="1024" y="512" width="12" height="88" fill="#ff00ff"/>
     <rect id="meter.bus_gr" x="1050" y="512" width="12" height="88" fill="#ff00ff"/>
     <rect id="meter.bus_out" x="1076" y="512" width="12" height="88" fill="#ff00ff"/>
@@ -965,9 +962,6 @@
     <circle id="knob.snare_transient" cx="996" cy="164" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
     <rect id="button.snare_learn" x="1051" y="160" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
     <rect id="dropdown.snare_choke" x="827" y="225" width="50" height="16" fill="#ff00ff"/>
-    <circle id="knob.weight" cx="924" cy="232" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
-    <circle id="knob.crack" cx="996" cy="232" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
-    <circle id="knob.size" cx="1068" cy="232" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
   </g>
   <g data-page="voice.2">
     <rect id="dropdown.rim_kit" x="821" y="89" width="62" height="16" fill="#ff00ff"/>

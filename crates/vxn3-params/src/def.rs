@@ -448,10 +448,6 @@ pub const GLOBAL: &[Param] = &[
     .kit(),
     Param::new("glue_makeup", "Glue Makeup", 205, lin(0.0, 18.0, 0.0)).unit("dB", 1),
     Param::new("bus_mix", "Bus Mix", 206, lin(0.0, 1.0, 1.0)).kit(),
-    // macros
-    Param::new("weight", "Snare Weight", 300, bip(1.0)),
-    Param::new("crack", "Snare Crack", 301, bip(1.0)),
-    Param::new("size", "Snare Size", 302, bip(1.0)),
     // the machine's kit (ADR 0002 §2): the kit-wide controls' values
     Param::new("kit", "Kit", 500, steps(YEARS, DEFAULT_KIT)),
     // the tape echo (ADR 0003)
@@ -471,6 +467,10 @@ pub const GLOBAL: &[Param] = &[
     Param::new("echo_level", "Echo Level", 607, LEVEL).unit("dB", 1),
     // every layer and the return past their DACs, whatever the kit
     Param::new("modern", "Modern", 501, toggle(false)),
+    // the kit-wide macro (ADR 0002 §4, 0038), among the macros' ids:
+    // 300–302 were the snare's Weight, Crack and Size, now its
+    // Character's, and 303 Era (all retired, kept in the ledger)
+    Param::new("degrade", "Degrade", 304, lin(0.0, 1.0, 0.0)),
 ];
 
 /// A voice's body model (ADR 0001 §3).
@@ -537,6 +537,12 @@ pub enum Character {
     /// as each other: the engine raises the quieter by a tilt measured
     /// per kit.
     Balance(Layer, Layer),
+    /// The snare's: a Body/Noise [`Balance`](Self::Balance), each end
+    /// shaped as well (0024's Weight and Crack, folded in by 0038).
+    /// Toward −1, Weight: the body lower by up to [`WEIGHT_SEMIS`] and
+    /// a low shelf up by up to [`WEIGHT_SHELF_DB`]; toward +1, Crack:
+    /// Transient up by up to [`CRACK_TRANSIENT`].
+    WeightCrack,
     /// The body's pitch envelope deeper or shallower, by up to
     /// [`SWEEP_SEMIS`], and below a fall of 0 a rise, to
     /// [`SWEEP_FLOOR`]: a voice the kit gives no fall still moves.
@@ -555,6 +561,42 @@ pub const SWEEP_FLOOR: f32 = -12.0;
 pub const SNAP_REACH: f32 = 0.25;
 /// Band's reach, in octaves.
 pub const BAND_OCTAVES: f32 = 1.5;
+/// Weight's body tune at −1, semitones.
+pub const WEIGHT_SEMIS: f32 = -2.0;
+/// Weight's low shelf at −1, dB.
+pub const WEIGHT_SHELF_DB: f32 = 6.0;
+/// Crack's Transient at +1.
+pub const CRACK_TRANSIENT: f32 = 0.5;
+
+/// Degrade (ADR 0002 §4, 0038), the kit-wide macro, at 1: each layer's
+/// own machine worked past its spec. A layer through the DAC loses this
+/// many bits of resolution, a fraction at a time.
+pub const DEGRADE_BITS: f32 = 4.0;
+/// And its clock runs slower, by this many octaves: less bandwidth, and
+/// images lower, the hit's pitch kept.
+pub const DEGRADE_OCTAVES: f32 = 1.0;
+/// A layer past the DAC, analogue: the voice's body this far off pitch,
+/// in cents (flat on some voices, sharp on others: [`degrade_sign`]) ...
+pub const DEGRADE_CENTS: f32 = 30.0;
+/// ... wandering by up to this many cents more, toward a new point every
+/// [`DEGRADE_WANDER_MS`] ...
+pub const DEGRADE_WANDER_CENTS: f32 = 10.0;
+/// ... (in ms) ...
+pub const DEGRADE_WANDER_MS: f32 = 1500.0;
+/// ... and hiss riding each analogue layer's envelope, this far under it
+/// in dB.
+pub const DEGRADE_HISS_DB: f32 = -24.0;
+
+/// Whether a degraded voice runs sharp (1) or flat (−1): by its place,
+/// alternately, so neighbours part.
+#[must_use]
+pub const fn degrade_sign(position: usize) -> f32 {
+    if position.is_multiple_of(2) {
+        1.0
+    } else {
+        -1.0
+    }
+}
 
 impl Character {
     /// What hosts call it, after the voice's name.
@@ -564,6 +606,7 @@ impl Character {
             Self::Balance(Layer::Body, Layer::Noise) => "Body/Noise",
             Self::Balance(Layer::Body, Layer::Pcm) => "Body/PCM",
             Self::Balance(_, _) => "Balance",
+            Self::WeightCrack => "Weight/Crack",
             Self::Sweep => "Sweep",
             Self::Snap => "Snap",
             Self::Band => "Band",
@@ -577,9 +620,21 @@ impl Character {
             Self::Balance(Layer::Body, Layer::Noise) => "BODY·NOISE",
             Self::Balance(Layer::Body, Layer::Pcm) => "BODY·PCM",
             Self::Balance(_, _) => "BALANCE",
+            Self::WeightCrack => "WEIGHT·CRACK",
             Self::Sweep => "SWEEP",
             Self::Snap => "SNAP",
             Self::Band => "BAND",
+        }
+    }
+
+    /// The layers it balances, first against second (and the third
+    /// with the second), if it balances any.
+    #[must_use]
+    pub const fn balance(self) -> Option<(Layer, Layer)> {
+        match self {
+            Self::Balance(first, second) => Some((first, second)),
+            Self::WeightCrack => Some((Layer::Body, Layer::Noise)),
+            Self::Sweep | Self::Snap | Self::Band => None,
         }
     }
 }
@@ -616,7 +671,7 @@ pub const VOICES: &[Voice] = &[
             ("pcm_level", -18.0),
             ("send", 0.3),
         ],
-        character: Character::Balance(Layer::Body, Layer::Noise),
+        character: Character::WeightCrack,
     },
     Voice {
         key: "rim",

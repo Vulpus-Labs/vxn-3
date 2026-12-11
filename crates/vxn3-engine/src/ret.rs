@@ -50,7 +50,11 @@ impl Return {
             degrade: degrades(values),
             clock,
             hold: Hold::new(clock, sample_rate),
-            quantiser: dac::quantiser(get(Global::ReturnDacBits), get(Global::ReturnLaw)),
+            quantiser: dac::quantiser(
+                get(Global::ReturnDacBits),
+                get(Global::ReturnLaw),
+                get(Global::Degrade),
+            ),
             prefilters: [OnePole::new(1_000.0, sample_rate); 2],
             recon: [Reconstruction::new(POLES, 1_000.0, sample_rate); 2],
             high: [Svf::new(get(Global::ReturnHp), Q, sample_rate); 2],
@@ -94,8 +98,12 @@ impl Return {
                 self.clock = value;
                 self.retune();
             }
-            Global::ReturnDacBits | Global::ReturnLaw => {
-                self.quantiser = dac::quantiser(get(Global::ReturnDacBits), get(Global::ReturnLaw));
+            Global::ReturnDacBits | Global::ReturnLaw | Global::Degrade => {
+                self.quantiser = dac::quantiser(
+                    get(Global::ReturnDacBits),
+                    get(Global::ReturnLaw),
+                    get(Global::Degrade),
+                );
             }
             _ => {}
         }

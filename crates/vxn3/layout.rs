@@ -733,6 +733,7 @@ fn column(p: &mut Plate) {
             g("clip_drive", "CLIP"),
             g("glue_threshold", "THRESH"),
             g("glue_makeup", "MAKEUP"),
+            g("master", "MASTER"),
         ],
         RX,
         y + 26.0,
@@ -741,9 +742,9 @@ fn column(p: &mut Plate) {
         row,
         28.0,
     );
-    // Under it, the machine: its kit (choosing a year sets every
-    // voice's Kit too, src/kit.rs), Modern (every DAC bypassed) and
-    // master.
+    // Master ends the bus's row. Under it, the machine: its kit
+    // (choosing a year sets every voice's Kit too, src/kit.rs), its Degrade
+    // (0038) and Modern (every DAC bypassed), spaced evenly.
     let my_row = y + 26.0 + row;
     p.control(
         &Item {
@@ -753,18 +754,18 @@ fn column(p: &mut Plate) {
             )),
             ..g("kit", "KIT").dropdown().wide(56.0)
         },
-        RX + 36.0,
+        RX + 50.0,
         my_row,
         28.0,
     );
+    p.control(&g("degrade", "DEGRADE"), RX + 112.0, my_row, 28.0);
     p.button(
         "modern",
         format!("Box::new(ParamToggle::new({}))", global_index("modern")),
-        RX + 104.0,
+        RX + 166.0,
         my_row + 16.0,
         "MODERN",
     );
-    p.control(&g("master", "MASTER"), RX + 165.0, my_row, 28.0);
     // In, gain reduction (clip and glue), out.
     let (my, mh) = (y + 34.0, PY + PH - y - 58.0);
     let mx = RX + 208.0;
@@ -908,8 +909,8 @@ fn mixer(p: &mut Plate) {
 }
 
 /// Page `n` of group `voice`: voice `n`'s own controls (Kit, Decay,
-/// Character, Note; the chain and LEARN; Choke, then its macros or a
-/// pitched voice's Pitch Channel and Glide), shown while
+/// Character, Note; the chain and LEARN; Choke, then a pitched
+/// voice's Pitch Channel and Glide), shown while
 /// its pad is the last pressed. Every page draws the whole panel, so the
 /// region is the panel.
 fn voice_panel(p: &mut Plate, n: usize, voice: &Voice) {
@@ -957,21 +958,15 @@ fn voice_panel(p: &mut Plate, n: usize, voice: &Voice) {
         top + ch + 18.0,
         "LEARN",
     );
-    // Its choke group, and its macros (0038): the snare's, for now; or,
-    // on a voice a note can pitch, its channel and glide (ADR 0004).
+    // Its choke group, and on a voice a note can pitch, its channel and
+    // glide (ADR 0004). Its macro, Character, is with the voice's own
+    // controls above (0038).
     let mut last = vec![v(voice, "", "choke", "CHOKE").dropdown().wide(50.0)];
     let pitched = voice_param("pitch_channel").only.contains(&voice.key);
     if pitched {
         last.extend([
             v(voice, "", "pitch_channel", "PITCH CH").wide(50.0),
             v(voice, "", "glide", "GLIDE"),
-        ]);
-    }
-    if voice.key == "snare" {
-        last.extend([
-            g("weight", "WEIGHT"),
-            g("crack", "CRACK"),
-            g("size", "SIZE"),
         ]);
     }
     p.grid(&last, RX, top + 2.0 * ch, 4, cw, ch, knob);

@@ -32,6 +32,17 @@ impl Quantiser {
         Self { scale, mu }
     }
 
+    /// `bits` of resolution, a fraction allowed (clamped to 2–24): its
+    /// steps between those of the depths either side. Whole bits give
+    /// [`new`](Self::new)'s quantiser.
+    #[must_use]
+    pub fn fractional(bits: f32, mu: bool) -> Self {
+        Self {
+            scale: (bits.clamp(2.0, 24.0) - 1.0).exp2(),
+            mu,
+        }
+    }
+
     /// Whether it does anything.
     #[must_use]
     pub fn is_off(&self) -> bool {

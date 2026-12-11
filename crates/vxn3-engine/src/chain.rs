@@ -11,8 +11,8 @@
 //!   the lows lowered and the highs raised by half the tilt each, unity
 //!   at the pivot: `A·(s + ω/A)/(s + ω·A)` with `A` half the tilt, built
 //!   as a one-pole split at `ω·A`. Exactly bypassed at 0.
-//! - **Low shelf** (dB, set by the snare's Weight macro, not a
-//!   parameter): first order at 200 Hz, `x + (G − 1)·lowpass(x)`. Its
+//! - **Low shelf** (dB, set by the snare's Character toward Weight,
+//!   not a parameter): first order at 200 Hz, `x + (G − 1)·lowpass(x)`. Its
 //!   low-pass always runs; exactly bypassed at 0 dB.
 //! - **Transient** (±1): the signal's envelope (instant attack, 100 ms
 //!   release) against a slow copy of it (15 ms attack, following it

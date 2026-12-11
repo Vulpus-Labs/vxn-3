@@ -328,10 +328,21 @@ pub struct VoiceState {
     kit_snappy: f32,
     /// What Character does on this voice, and where it's set.
     character: (Character, f32),
+    /// Weight's and Crack's shares (the snare's Character): the body's
+    /// tune offset, semitones, and Transient's.
+    weight_semis: f32,
+    crack: f32,
     /// A metal body's band-pass, scaled by Character (Band).
     band_scale: f32,
     /// Balance's tilt for the voice's kit, dB ([`crate::balance`]).
     tilt: f32,
+    /// Degrade (0038), `0..=1`, and what it does past the DAC: the body's
+    /// wander, and the hiss's gain under the layers' envelopes.
+    degradation: f32,
+    wander: Wander,
+    hiss: f32,
+    /// The PRNG Degrade draws from (xorshift32), apart from Variation's.
+    degrade_rng: u32,
     /// Drive, tilt and transient.
     chain: Chain,
     /// Drive and Transient as set: the chain's at full velocity.
@@ -466,6 +477,12 @@ impl VoiceState {
                 get(VoiceParam::Character),
             ),
             band_scale: 1.0,
+            weight_semis: 0.0,
+            crack: 0.0,
+            degradation: 0.0,
+            wander: Wander::REST,
+            hiss: 0.0,
+            degrade_rng: degrade_seed(voice),
             tilt: crate::balance::tilt(voice, get(VoiceParam::Kit)),
             chain: Chain::new(
                 get(VoiceParam::Drive),
@@ -517,6 +534,7 @@ impl VoiceState {
             group: choke_group(get(VoiceParam::Choke)),
             sample_rate,
         };
+        v.set_degradation(values[Param::Global(vxn3_params::Global::Degrade).slot()]);
         v.apply_character();
         v.snap();
         v.retune();
@@ -539,7 +557,8 @@ impl VoiceState {
         } else {
             (0.0, 1.0)
         };
-        self.dac.running = self.dac.clock * octaves.exp2() * self.clock_scale * note;
+        let slower = (-def::DEGRADE_OCTAVES * self.degradation).exp2();
+        self.dac.running = self.dac.clock * octaves.exp2() * self.clock_scale * note * slower;
         self.hold.set_clock(self.dac.running, sr);
         if self.dac.prefilter > 0.0 {
             let cutoff = self.dac.prefilter_cutoff();
@@ -550,7 +569,7 @@ impl VoiceState {
         // A fixed filter stays where the base clock (and the hit's
         // jitter) puts it; a tracking one follows Tune's clock.
         let cut = if self.dac.fixed {
-            self.dac.clock * self.clock_scale
+            self.dac.clock * self.clock_scale * slower
         } else {
             self.dac.running
         };
@@ -559,9 +578,49 @@ impl VoiceState {
         self.requantise();
     }
 
-    /// The quantiser from Bits and Law.
+    /// The quantiser from Bits and Law, degraded.
     fn requantise(&mut self) {
-        self.quantisers = [dac::quantiser(self.dac.bits, self.dac.law); LAYERS];
+        self.quantisers = [dac::quantiser(self.dac.bits, self.dac.law, self.degradation); LAYERS];
+    }
+
+    /// Degrade changed (0038): through the DAC, fewer bits; past it, the
+    /// body's drift and the layers' hiss.
+    pub fn set_degradation(&mut self, degradation: f32) {
+        self.degradation = degradation.clamp(0.0, 1.0);
+        self.retune();
+        self.hiss = if self.degradation > 0.0 {
+            self.degradation * 10f32.powf(def::DEGRADE_HISS_DB / 20.0)
+        } else {
+            0.0
+        };
+    }
+
+    /// The body's pitch ratio from Degrade for the next `n` samples: off by
+    /// the voice's detune, wandering; exactly 1 at 0, or with the body
+    /// through the DAC.
+    #[allow(
+        clippy::cast_precision_loss,
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss
+    )]
+    fn drift(&mut self, n: usize) -> f32 {
+        if self.degradation == 0.0 || !self.bypass[0] {
+            return 1.0;
+        }
+        if self.wander.left == 0 {
+            let to = bipolar(&mut self.degrade_rng) * def::DEGRADE_WANDER_CENTS;
+            let period = (def::DEGRADE_WANDER_MS * 0.001 * self.sample_rate).max(1.0);
+            self.wander = Wander {
+                now: self.wander.now,
+                step: (to - self.wander.now) / period,
+                left: period as usize,
+            };
+        }
+        let w = &mut self.wander;
+        w.now += w.step * n as f32;
+        w.left = w.left.saturating_sub(n);
+        let detune = def::degrade_sign(self.voice.position()) * def::DEGRADE_CENTS;
+        (self.degradation * (detune + w.now) / 1200.0).exp2()
     }
 
     /// A parameter of this voice's changed.
@@ -587,7 +646,7 @@ impl VoiceState {
             }
             VoiceParam::Tune => {
                 self.tunes.0 = value;
-                self.tune.set(self.tunes.0 + self.tunes.1);
+                self.tune.set(self.body_semis());
                 self.noise_cut.set(self.noise_cutoff_octaves());
                 self.pcm_semis.set(self.tunes.0 + self.pcm_tune);
                 if self.dac.tracks {
@@ -596,7 +655,7 @@ impl VoiceState {
             }
             VoiceParam::BodyTune => {
                 self.tunes.1 = value;
-                self.tune.set(self.tunes.0 + self.tunes.1);
+                self.tune.set(self.body_semis());
             }
             VoiceParam::BodyBend => {
                 self.kit_bend = value;
@@ -673,23 +732,35 @@ impl VoiceState {
         let (kind, x) = (self.character.0, self.character.1.clamp(-1.0, 1.0));
         let mut gains = self.levels;
         let (mut bend, mut snappy, mut band_scale) = (self.kit_bend, self.kit_snappy, 1.0);
-        match kind {
-            // The first layer against the rest: the second, and the
-            // third with it, so either end is all that sounds there.
-            // Toward the quieter end, its layers rise by the tilt, so the
-            // two ends are as loud as the louder alone (ADR 0002 §4,
-            // 0059): neither is cut. The middle is the kit's.
-            Character::Balance(first, _) => {
-                let rise = |by: f32| 10f32.powf(by / 20.0);
-                let (up_first, up_rest) = (self.tilt.max(0.0), (-self.tilt).max(0.0));
-                for (n, gain) in gains.iter_mut().enumerate() {
-                    *gain *= if n == first.position() {
-                        (1.0 - x).min(1.0) * rise((-x).max(0.0) * up_first)
-                    } else {
-                        (1.0 + x).min(1.0) * rise(x.max(0.0) * up_rest)
-                    };
-                }
+        // The first layer against the rest: the second, and the third
+        // with it, so either end is all that sounds there. Toward the
+        // quieter end, its layers rise by the tilt, so the two ends are
+        // as loud as the louder alone (ADR 0002 §4, 0059): neither is
+        // cut. The middle is the kit's.
+        if let Some((first, _)) = kind.balance() {
+            let rise = |by: f32| 10f32.powf(by / 20.0);
+            let (up_first, up_rest) = (self.tilt.max(0.0), (-self.tilt).max(0.0));
+            for (n, gain) in gains.iter_mut().enumerate() {
+                *gain *= if n == first.position() {
+                    (1.0 - x).min(1.0) * rise((-x).max(0.0) * up_first)
+                } else {
+                    (1.0 + x).min(1.0) * rise(x.max(0.0) * up_rest)
+                };
             }
+        }
+        // The snare's ends shaped too (0024's macros, 0038): Weight a
+        // lower body and a low shelf, Crack more transient.
+        let (weight, crack) = match kind {
+            Character::WeightCrack => ((-x).max(0.0), x.max(0.0)),
+            _ => (0.0, 0.0),
+        };
+        self.weight_semis = def::WEIGHT_SEMIS * weight;
+        self.crack = def::CRACK_TRANSIENT * crack;
+        self.tune.set(self.body_semis());
+        self.chain.set_shelf(def::WEIGHT_SHELF_DB * weight);
+        self.rechain();
+        match kind {
+            Character::Balance(..) | Character::WeightCrack => {}
             Character::Sweep => {
                 bend = (bend + def::SWEEP_SEMIS * x).clamp(def::SWEEP_FLOOR, 48.0);
             }
@@ -724,13 +795,15 @@ impl VoiceState {
     /// softness.
     fn rechain(&mut self) {
         self.chain.set_drive(self.drive * (1.0 - self.soft));
+        let transient = (self.transient + self.crack).clamp(-1.0, 1.0);
         self.chain
-            .set_transient((self.transient - ACCENT_TRANSIENT * self.soft).max(-1.0));
+            .set_transient((transient - ACCENT_TRANSIENT * self.soft).max(-1.0));
     }
 
-    /// The low shelf's new target, in dB (the snare's Weight macro).
-    pub fn set_shelf(&mut self, db: f32) {
-        self.chain.set_shelf(db);
+    /// The body's pitch, semitones from the voice's own: Tune, Body
+    /// Tune and Weight's share.
+    fn body_semis(&self) -> f32 {
+        self.tunes.0 + self.tunes.1 + self.weight_semis
     }
 
     /// Its Choke Group, 1–3, or 0 for none.
@@ -899,9 +972,7 @@ impl VoiceState {
         };
         // The note's ratio: the body lands on it whatever Tune and the
         // kit's Body Tune say; the other layers keep their offsets.
-        self.note_ratio = note.map_or(1.0, |semis| {
-            ((semis - self.tunes.0 - self.tunes.1) / 12.0).exp2()
-        });
+        self.note_ratio = note.map_or(1.0, |semis| ((semis - self.body_semis()) / 12.0).exp2());
         let pitch = pitch * self.note_ratio;
         let (glide, glide_step) = glide.unwrap_or((0.0, 0.0));
         self.clock_glide = (glide, glide_step);
@@ -954,13 +1025,14 @@ impl VoiceState {
     /// The body's controls for the next `n` samples.
     fn control(&mut self, n: usize, table: &StepTable) {
         let base = body::pitch(self.voice) / self.sample_rate;
+        let drift = self.drift(n);
         let c = &mut self.ctl;
         let mut dt = base * (self.tune.target() / 12.0).exp2();
         for i in 0..n {
             if !self.tune.settled() {
                 dt = base * (self.tune.tick() / 12.0).exp2();
             }
-            c.dt[i] = dt;
+            c.dt[i] = dt * drift;
             c.bend[i] = self.bend.tick();
             c.wave[i] = self.wave.tick();
             c.gain[i] = self.body_gain.tick();
@@ -1062,6 +1134,8 @@ impl VoiceState {
     /// whatever played before it.
     pub fn reseed(&mut self) {
         self.rng = seed(self.voice);
+        self.degrade_rng = degrade_seed(self.voice);
+        self.wander = Wander::REST;
         self.variant = 0;
         if !self.active() && self.tail == 0 {
             self.reset_bank();
@@ -1219,6 +1293,18 @@ impl VoiceState {
                     dac += y;
                 }
             }
+            // Degrade's hiss, under the analogue layers' envelopes.
+            if self.hiss > 0.0 {
+                let env: f32 = envs
+                    .iter()
+                    .zip(&self.bypass)
+                    .filter(|(_, b)| **b)
+                    .map(|(e, _)| e[i])
+                    .sum();
+                if env > 0.0 {
+                    dry += self.hiss * env * bipolar(&mut self.degrade_rng);
+                }
+            }
             *o = self.recon.tick(dac) + dry;
         }
     }
@@ -1331,6 +1417,39 @@ fn seed(voice: Voice) -> u32 {
     0x9E37_79B9 ^ i.wrapping_mul(0x85EB_CA6B)
 }
 
+/// A voice's first draw for Degrade.
+fn degrade_seed(voice: Voice) -> u32 {
+    seed(voice) ^ 0x5BD1_E995
+}
+
+/// A draw in `-1..1` from xorshift32 state `x`.
+#[allow(clippy::cast_precision_loss)]
+fn bipolar(x: &mut u32) -> f32 {
+    *x ^= *x << 13;
+    *x ^= *x >> 17;
+    *x ^= *x << 5;
+    (*x >> 8) as f32 * (2.0 / 16_777_216.0) - 1.0
+}
+
+/// Degrade's wander of an analogue body's pitch (0038), in cents at Degrade 1.
+#[derive(Clone, Copy, Debug)]
+struct Wander {
+    /// Where it is.
+    now: f32,
+    /// Its move a sample, and the samples left before the next point.
+    step: f32,
+    left: usize,
+}
+
+impl Wander {
+    /// At pitch, a point due.
+    const REST: Self = Self {
+        now: 0.0,
+        step: 0.0,
+        left: 0,
+    };
+}
+
 /// Where a voice's parameter sits in the values.
 fn at(voice: Voice, param: VoiceParam) -> usize {
     Param::Voice(voice, param).slot()
@@ -1423,10 +1542,10 @@ mod tests {
 
     #[test]
     fn the_settings_decode() {
-        assert_eq!(quantiser(0.0, 0.0), Quantiser::new(12, false));
-        assert_eq!(quantiser(1.0, 1.0), Quantiser::new(8, true));
-        assert_eq!(quantiser(2.0, 0.0), Quantiser::new(6, false));
-        assert_eq!(quantiser(3.0, 0.0), Quantiser::new(4, false));
+        assert_eq!(quantiser(0.0, 0.0, 0.0), Quantiser::new(12, false));
+        assert_eq!(quantiser(1.0, 1.0, 0.0), Quantiser::new(8, true));
+        assert_eq!(quantiser(2.0, 0.0, 0.0), Quantiser::new(6, false));
+        assert_eq!(quantiser(3.0, 0.0, 0.0), Quantiser::new(4, false));
         assert_eq!([0.0, 1.0, 2.0, 3.0].map(dac::poles), [0, 2, 4, 6]);
         let clocks = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0].map(dac::clock);
         assert_eq!(

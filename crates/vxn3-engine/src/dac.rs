@@ -4,18 +4,30 @@
 //! `vxn3-dsp`'s `Hold`, `Quantiser`, `OnePole` and `Reconstruction`.
 
 use vxn3_dsp::Quantiser;
-use vxn3_params::def::{DAC_BITS, DAC_CLOCKS};
+use vxn3_params::def::{DAC_BITS, DAC_CLOCKS, DEGRADE_BITS};
 
 /// A tracking reconstruction filter's cutoff, against the clock: just
 /// under the clock's Nyquist.
 pub const RECON_TRACKING: f32 = 0.45;
 
 /// A Bits parameter's position (12, 8, 6 or 4 bits) and a Law parameter's
-/// (linear, µ-law) as a quantiser.
-#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-pub fn quantiser(bits: f32, law: f32) -> Quantiser {
+/// (linear, µ-law) as a quantiser, coarsened by Degrade (`0..=1`): up to
+/// [`DEGRADE_BITS`] fewer bits. At 0, exactly the position's depth.
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::cast_precision_loss
+)]
+pub fn quantiser(bits: f32, law: f32, degradation: f32) -> Quantiser {
     let i = (bits.round().max(0.0) as usize).min(DAC_BITS.len() - 1);
-    Quantiser::new(DAC_BITS[i], law >= 0.5)
+    if degradation > 0.0 {
+        Quantiser::fractional(
+            DAC_BITS[i] as f32 - DEGRADE_BITS * degradation.min(1.0),
+            law >= 0.5,
+        )
+    } else {
+        Quantiser::new(DAC_BITS[i], law >= 0.5)
+    }
 }
 
 /// A Clock parameter's position as its rate in Hz.

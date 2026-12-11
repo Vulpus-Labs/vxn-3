@@ -18,9 +18,6 @@ Generated from `crates/vxn3-params/src/def.rs` by its tests (`VXN3_BLESS=1 cargo
 | 200 | Clip Drive | 0 dB .. 24 dB | 0 dB |
 | 201 | Glue Threshold | -40 dB .. 0 dB | -12 dB |
 | 205 | Glue Makeup | 0 dB .. 18 dB | 0 dB |
-| 300 | Snare Weight | -1 .. 1, bipolar | 0 |
-| 301 | Snare Crack | -1 .. 1, bipolar | 0 |
-| 302 | Snare Size | -1 .. 1, bipolar | 0 |
 | 500 | Kit | 1980 / 1982 / 1983 / 1984 / 1987 / 1988 / 1990 | 1984 |
 | 600 | Echo Time | 20 ms .. 1000 ms, exp (mid 250 ms) | 375 ms |
 | 601 | Echo Sync | Off / On | Off |
@@ -31,6 +28,7 @@ Generated from `crates/vxn3-params/src/def.rs` by its tests (`VXN3_BLESS=1 cargo
 | 606 | Echo Drive | 0 dB .. 24 dB | 6 dB |
 | 607 | Echo Level | -60 dB .. 6 dB | 0 dB |
 | 501 | Modern | Off / On | Off |
+| 304 | Degrade | 0 .. 1 | 0 |
 
 ## Every voice's
 

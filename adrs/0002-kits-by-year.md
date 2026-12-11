@@ -194,20 +194,21 @@ of every layer's decay time together. The default kit is 1984.
 Parameters: 16 globals (Master, Kit, Reverb Mode and Density, Gate
 Hold, Sync, Division and Release, Return Level and High-pass, Clip
 Drive, Glue Threshold and Makeup, and the snare's macros until 0038)
-and 15 a voice: 226, from 578.
+and 15 a voice: 226, from 578. At 0038 the snare's three gave way to
+Degrade: 14 globals, 224.
 
 ### 4. A few macros
 
-The user (2026-12-08): both kinds, few of each. The starting point:
+The user (2026-12-08): both kinds, few of each. The starting point
+was about four kit-wide (Age, Room, Punch, Tone) and one or two a
+voice. As decided (the user, 2026-12-11): one kit-wide, **Degrade**
+(first called Age, renamed by the user, as a DAC's clock doesn't slow
+with age), the only one that reaches what a voice's controls can't (Room, Punch and
+Tone are the reverb's, the bus's and each voice's chain); and one a
+voice, **Character**. The snare's Weight, Crack and Size (0024) fold
+into its Character; Size, the send and the gate's hold, is gone.
 
-- Kit-wide, about four: **Age** (how hard the kit's DAC works, within
-  its own machine), **Room** (gate and reverb), **Punch** (transient
-  and bus), **Tone** (tilt).
-- Per voice, one or two, as the snare's Weight, Crack and Size (0024)
-  are.
-
-A macro offsets the kit's values, as 0024's do; at 0 the kit plays as
-voiced.
+A macro offsets the kit's values; at 0 the kit plays as voiced.
 
 *Character (0038).* The layers' levels are the kit's, so nothing
 exposed reached the hats' metal (the user, 2026-12-08). A body-against-
@@ -218,8 +219,15 @@ macro, Character, bipolar, 0 the kit as voiced, whose action is the
 voice's own (`def::Character`), named for it in the host and on the
 faceplate:
 
-- **Body/Noise** (snare, hats, crash): below 0 the noise turns down,
-  to silence at −1; above 0 the body.
+- **Body/Noise** (hats, crash): below 0 the noise turns down, to
+  silence at −1; above 0 the body.
+- **Weight/Crack** (snare, 0038): Body/Noise, each end shaped as
+  0024's macros were. Toward −1, Weight: the body up to 2 semitones
+  lower and a 200 Hz low shelf up to +6 dB; toward +1, Crack: Transient
+  up to +0.5 (added to Transient as set, held to its range). Their
+  level moves are the balance's. The tilt is solved with the shaping
+  in: the snare's moved by −1.0 to −1.8 dB (`tests/balance.rs`), and
+  `tests/macros.rs` checks each end against the same moves by hand.
 - **Body/PCM** (ride): the same, between body and ROM hit (and its
   noise, with the ROM hit).
 - **Sweep** (kick, toms, rim, claves): the body's pitch envelope ±24
@@ -259,6 +267,44 @@ louder layer alone, and neither is cut. The tilt is the same number;
 only where it's spent changed. Measured at 1984 (`-- character`, −1 /
 +1): snare 16.8 / 16.4, crash 8.4 / 0.4 (was 17.1), ride 4.1 / 2.9
 (was 10.9 / 2.8), closed hat 28.8 / 0.0, open hat 3.0 / 0.1.
+
+*Every kit (0038, `scratch/audibility -- macros`, −1 / +1):* every
+voice clears 1.5 dB at one end or both on every kit but the rim at
+1982 and 1990 (0.7–1.2 at both: its ROM hit leaves the body little to
+move); Weight/Crack 5.1 to 45.1. Under 1.5 at one end: the hats',
+crash's and ride's +1 on the kits with a ROM hit (0.0–0.7: the end
+takes away a metal body the kit sets 24 dB under the hit, by design,
+0059).
+
+*Degrade (0038).* One knob, 0 to 1, by the kit (beside it on the
+faceplate). It works each layer's own machine past its spec, so it
+reaches what no voice's control does:
+
+- A layer through the DAC: its converter up to 4 bits coarser
+  (`Quantiser::fractional`, a fraction at a time) and its clock up to
+  an octave slower (the hit's pitch kept: the hold and a tracking
+  reconstruction follow the clock, as Variation's jitter moves them).
+  The reverb return's DAC loses the bits too.
+- A layer past it, analogue (1980, 1983's drums, Modern): the voice's
+  body up to 30 cents off (sharp and flat alternately by voice, so
+  neighbours part), wandering up to 10 cents more toward a new point
+  every 1.5 s, and hiss riding each analogue layer's envelope up to
+  24 dB under it. Degrade has its own PRNG, so Variation's draws don't
+  move; at 0 every render is bit for bit as before (the goldens).
+
+*Measured* (`-- macros age`, at 1, dB): 1982 and 1984 2.0–20.3 on
+most voices (clap, rim, ride and open hat 0.7–2.8); on every kit with
+a DAC the closed hat, crash and tambourine 1.8–27.4, most over 5;
+1983's open hat 25.5 already at 0.5 (6 bits to 4, linear). Not heard
+on the score: the kick, toms, cowbell and claves at 1987–1990 (0.0–0.4:
+8 bits and a 13 kHz clock don't touch them), and 1980 (0.1–1.0).
+Tried and dropped: the hit sinking in the converter as it decays (a
+step toward envelope first) scored ~0 or broke the hit (56–58 dB on
+1983's cymbals); detune to a semitone and hiss to −12 dB left 1980's
+clap and tambourine under 1.5, as a lone voice gives the score no pitch
+to hear against; Clip Drive at 12 or 24 dB changed nothing that
+failed. So Degrade's "audible on every kit" is the user's ear, not the
+score: auditioned in REAPER and kept (the user, 2026-12-11).
 
 ### 5. Heard, measured
 
@@ -301,13 +347,13 @@ voicing):
   Transient, Variation, Note, Choke, Mute, Solo, and its macros.
 - Globals: Master, Kit, Reverb Mode, Reverb Density, Gate Hold, Gate
   Sync, Gate Division, Gate Release, Return Level, Return High-pass,
-  Clip Drive, Glue Threshold, Glue Makeup, and the kit-wide macros.
+  Clip Drive, Glue Threshold, Glue Makeup, and Degrade (§4).
 - To the kits: every layer control, the DAC (Clock, Bits, Pitch, the
   layers' switches, Law, Reconstruction, Envelope, Input Filter, the
   return's DAC), Velocity → PCM, Pre-gate Compression, Reverb
   Envelope, Accent to Hold, Return Low-pass and Width, Glue Ratio,
-  Attack and Release, Bus Mix. Snare Weight, Crack and Size become the
-  snare's per-voice macros (0038).
+  Attack and Release, Bus Mix. Snare Weight and Crack became the
+  snare's Character, Size went (0038).
 
 That's 15 a voice before macros: 210, and about 13 globals: under 230
 with the macros, from 578.
@@ -328,6 +374,5 @@ with the macros, from 578.
 
 ## Open questions
 
-- Which macros exactly, kit-wide and per voice (§4, 0038).
 - Whether a voice's Kit should also choose its PCM hit, or the hit stay
   the voice's.

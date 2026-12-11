@@ -1,4 +1,5 @@
-//! Balance (ADR 0002 §4): a voice whose Character is a Balance is as
+//! Balance (ADR 0002 §4): a voice whose Character is a Balance (the
+//! snare's Weight/Crack among them, its ends' shaping included) is as
 //! loud at full left (its first layer alone) as at full right (its
 //! second), at every kit.
 //!
@@ -71,7 +72,7 @@ fn loudness(voice: Voice, kit: usize, end: f32, lean: f32) -> f32 {
     e.set(param(VoiceParam::Send), 0.0);
     e.set(param(VoiceParam::EchoSend), 0.0);
     e.set(param(VoiceParam::Variation), 0.0);
-    let def::Character::Balance(first, _) = def::VOICES[voice.position()].character else {
+    let Some((first, _)) = def::VOICES[voice.position()].character.balance() else {
         unreachable!("only balances are measured")
     };
     for (n, q) in LEVELS.into_iter().enumerate() {
@@ -108,7 +109,7 @@ fn loudness(voice: Voice, kit: usize, end: f32, lean: f32) -> f32 {
 fn sounds(voice: Voice, kit: usize) -> bool {
     let mut e = Drums::loaded(SR);
     e.set(Param::Voice(voice, VoiceParam::Kit), kit as f32);
-    let def::Character::Balance(first, second) = def::VOICES[voice.position()].character else {
+    let Some((first, second)) = def::VOICES[voice.position()].character.balance() else {
         unreachable!("only balances are measured")
     };
     [first, second]
@@ -118,12 +119,9 @@ fn sounds(voice: Voice, kit: usize) -> bool {
 
 /// The voices whose Character is a Balance.
 fn balanced() -> impl Iterator<Item = Voice> {
-    Voice::ALL.into_iter().filter(|v| {
-        matches!(
-            def::VOICES[v.position()].character,
-            def::Character::Balance(..)
-        )
-    })
+    Voice::ALL
+        .into_iter()
+        .filter(|v| def::VOICES[v.position()].character.balance().is_some())
 }
 
 #[test]

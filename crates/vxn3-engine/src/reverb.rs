@@ -198,8 +198,6 @@ pub struct Reverb {
     last_scale: f32,
     /// Accent to Hold.
     accent_hold: f32,
-    /// The hold's scale from the snare's Size macro.
-    hold_scale: f32,
 }
 
 impl Reverb {
@@ -235,7 +233,6 @@ impl Reverb {
             first_scale: 1.0,
             last_scale: 1.0,
             accent_hold: get(Global::AccentHold).clamp(0.0, 1.0),
-            hold_scale: crate::macros::hold_scale(values),
         }
     }
 
@@ -274,22 +271,15 @@ impl Reverb {
         };
     }
 
-    /// The hold, in ms: Gate Hold, or Gate Division at the tempo, scaled
-    /// by the snare's Size.
+    /// The hold, in ms: Gate Hold, or Gate Division at the tempo.
     #[must_use]
     #[allow(clippy::cast_possible_truncation)]
     pub fn hold_ms(&self) -> f32 {
-        let hold = if self.sync {
+        if self.sync {
             (DIVISION_BEATS[self.division] * 60_000.0 / self.tempo) as f32
         } else {
             self.hold_ms
-        };
-        hold * self.hold_scale
-    }
-
-    /// The hold's scale (the snare's Size macro).
-    pub fn set_hold_scale(&mut self, scale: f32) {
-        self.hold_scale = scale;
+        }
     }
 
     /// The hold in samples, scaled.

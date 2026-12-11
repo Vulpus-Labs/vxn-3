@@ -91,3 +91,22 @@ fn the_steps_are_the_bit_depths() {
         }
     }
 }
+
+#[test]
+fn fractional_bits_fall_between_whole_ones() {
+    // Whole bits are `new`'s quantiser; a fraction between them, its
+    // noise between theirs.
+    for mu in [false, true] {
+        for bits in [4u32, 8, 12] {
+            let f = Quantiser::fractional(bits as f32, mu);
+            assert_eq!(f, Quantiser::new(bits, mu), "{bits} bits, µ-law {mu}");
+        }
+        let (coarse, mid, fine) = (
+            snr(Quantiser::new(6, mu), -6.0),
+            snr(Quantiser::fractional(6.5, mu), -6.0),
+            snr(Quantiser::new(7, mu), -6.0),
+        );
+        println!("µ-law {mu}: 6 bits {coarse:.1} dB, 6.5 {mid:.1}, 7 {fine:.1}");
+        assert!(coarse < mid && mid < fine, "{coarse} {mid} {fine}");
+    }
+}
