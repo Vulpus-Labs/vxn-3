@@ -20,7 +20,7 @@ effects section rearranged around each effect's time and output.
       name's capitals. Not like any other maker's mark.
 - [x] Reverb and echo: Hold and Time at the top left, Sync under each;
       Ret HP/Return and Drive/Level beside the OUT meter; the reverb's
-      Mode lever under its Sync.
+      Mode lever at the top right.
 - [x] The smudge over the Mode lever gone.
 - [x] Plate re-baked (0 overlaps), snapshots re-blessed, the manual's
       tour updated.
@@ -36,3 +36,5 @@ effects section rearranged around each effect's time and output.
   thrown down, the lever cast it up its skin's frame, where the plate
   under it has none. `faceplate.py` bakes the lever without the rim's
   shadow; the frame's top now peaks at alpha 11, from 36.
+- Then (the user, the same day): the Mode lever at the top right, over
+  the OUT meter, where the row had room, not under Sync.

@@ -111,10 +111,10 @@ rest of its sound along the top, and its output controls at the bottom
 right beside its #legend[OUT] meter.
 
 - #legend[GATED REVERB]: #legend[HOLD], #legend[RELEASE] and
-  #legend[DENSITY] along the top; #legend[SYNC] under #legend[HOLD], and
-  under that #legend[MODE] (a lever, #legend[NL] or #legend[PLT]);
-  #legend[RET HP] and #legend[RETURN] beside the meter for the reverb's
-  return.
+  #legend[DENSITY] along the top, and #legend[MODE] (a lever,
+  #legend[NL] or #legend[PLT]) at the top right; #legend[SYNC] under
+  #legend[HOLD]; #legend[RET HP] and #legend[RETURN] beside the meter
+  for the reverb's return.
 - #legend[TAPE ECHO]: #legend[TIME], #legend[FEEDBACK], #legend[TONE]
   and #legend[WOW] along the top; #legend[SYNC] under #legend[TIME];
   #legend[DRIVE] and #legend[LEVEL] beside the echo's meter.

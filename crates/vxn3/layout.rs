@@ -692,9 +692,9 @@ fn column(p: &mut Plate) {
     let top = y + 28.0;
     let ry = top + ch;
     let col = |n: usize| RX + cw * n as f32 + cw / 2.0;
-    let (sync_y, mode_y) = (top + 44.0, top + 87.0);
-    // Page 0: the reverb; its mode under the sync, its return beside
-    // its meter.
+    let sync_y = top + 44.0;
+    // Page 0: the reverb; its mode at the top right, over its meter,
+    // its return beside the meter.
     p.begin_page("fx", 0);
     body(p);
     p.control(
@@ -706,7 +706,7 @@ fn column(p: &mut Plate) {
     p.control(&g("gate_release", "RELEASE"), col(1), top, k);
     p.control(&g("reverb_density", "DENSITY"), col(2), top, k);
     p.control(&g("gate_sync", "SYNC"), col(0), sync_y, k);
-    p.control(&g("reverb_mode", "MODE"), col(0), mode_y, k);
+    p.control(&g("reverb_mode", "MODE"), col(4), top, k);
     p.control(&g("return_hp", "RET HP"), col(2), ry, k);
     p.control(&g("return_level", "RETURN"), col(3), ry, k);
     p.meter(

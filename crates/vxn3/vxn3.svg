@@ -368,9 +368,9 @@
   <text x="960" y="373" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DENSITY</text>
   <rect x="829.8" y="378" width="30" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="844.8" y="409" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SYNC</text>
-  <text x="855.8" y="423" font-size="6.5" fill="#2e3035" text-anchor="start" letter-spacing="0" font-family="'Jost*'" font-weight="500">PLT</text>
-  <text x="855.8" y="446" font-size="6.5" fill="#2e3035" text-anchor="start" letter-spacing="0" font-family="'Jost*'" font-weight="500">NL</text>
-  <text x="844.8" y="460" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">MODE</text>
+  <text x="1086.2001" y="336" font-size="6.5" fill="#2e3035" text-anchor="start" letter-spacing="0" font-family="'Jost*'" font-weight="500">PLT</text>
+  <text x="1086.2001" y="359" font-size="6.5" fill="#2e3035" text-anchor="start" letter-spacing="0" font-family="'Jost*'" font-weight="500">NL</text>
+  <text x="1075.2001" y="373" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">MODE</text>
   <circle cx="960" cy="416" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="960" y="447" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">RET HP</text>
   <circle cx="1017.6" cy="416" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
@@ -927,7 +927,7 @@
     <circle id="knob.gate_release" cx="902.39996" cy="342" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
     <circle id="knob.reverb_density" cx="960" cy="342" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
     <rect id="toggle.gate_sync" x="831.8" y="380" width="26" height="14" data-skin="key_toggle" fill="#ff00ff"/>
-    <rect id="toggle.reverb_mode" x="836.8" y="416" width="16" height="32" data-skin="paddle" fill="#ff00ff"/>
+    <rect id="toggle.reverb_mode" x="1067.2001" y="329" width="16" height="32" data-skin="paddle" fill="#ff00ff"/>
     <circle id="knob.return_hp" cx="960" cy="416" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
     <circle id="knob.return_level" cx="1017.6" cy="416" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
     <rect id="meter.return_out" x="1069.2" y="400" width="12" height="44" fill="#ff00ff"/>
