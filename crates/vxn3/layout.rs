@@ -149,6 +149,9 @@ pub struct Plate {
     /// Each skin the markers name, and its count of frames, rendered to
     /// `render/{skin}.{frame}.png`.
     pub skins: Vec<(String, usize)>,
+    /// The plate's areas by name (`header`, `mixer`, `voice`, `fx`,
+    /// `bus`), each `[x, y, w, h]`: what the manual's figures crop to.
+    pub regions: Vec<(&'static str, [f32; 4])>,
 }
 
 impl Plate {
@@ -162,6 +165,7 @@ impl Plate {
             meters: Vec::new(),
             widgets: Vec::new(),
             skins: Vec::new(),
+            regions: vec![("plate", [0.0, 0.0, W, H]), ("header", [0.0, 0.0, W, PY])],
         }
     }
 
@@ -605,6 +609,7 @@ fn column(p: &mut Plate) {
     let (cw, ch, k) = (RW / 5.0, 74.0, 32.0);
     let mut y = PY + VPH + 8.0;
     let h = 30.0 + 2.0 * ch;
+    p.regions.push(("fx", [RX, y, RW, h]));
     // The section, its title row the tabs of page group `fx`: a tab
     // and its legend each.
     let _ = writeln!(
@@ -727,6 +732,7 @@ fn column(p: &mut Plate) {
     p.end_page();
     y += h + 8.0;
     p.section(RX, y, RW, PY + PH - y, "BUS", BUS);
+    p.regions.push(("bus", [RX, y, RW, PY + PH - y]));
     let row = 56.0;
     p.grid(
         &[
@@ -809,6 +815,7 @@ const VPH: f32 = 236.0;
 
 /// The mixer: a strip per voice.
 fn mixer(p: &mut Plate) {
+    p.regions.push(("mixer", [PX, PY, PW, PH]));
     let _ = writeln!(
         p.art(),
         "  <rect x=\"{PX}\" y=\"{PY}\" width=\"{PW}\" height=\"{PH}\" rx=\"5\" fill=\"{MIXER}\" stroke=\"{EDGE}\"/>"
@@ -1002,6 +1009,7 @@ pub fn plate() -> Plate {
     for (i, voice) in def::VOICES.iter().enumerate() {
         voice_panel(&mut p, i, voice);
     }
+    p.regions.push(("voice", [RX, PY, RW, VPH]));
     p
 }
 

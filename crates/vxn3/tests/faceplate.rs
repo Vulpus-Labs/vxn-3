@@ -70,9 +70,13 @@ fn previews() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/faceplate/preview");
     std::fs::create_dir_all(&root).expect("target/ is writable");
     let plate = layout::plate();
-    for page in 0..layout::PAGES {
-        let svg = root.join(format!("page{page}.svg"));
-        let linked = layout::linked(&plate.preview_svg(page, 0), env!("CARGO_MANIFEST_DIR"));
+    // Each voice's page with the reverb; the first's with the echo too.
+    let views = (0..layout::PAGES)
+        .map(|page| (format!("page{page}"), page, 0))
+        .chain([("echo".to_owned(), 0, 1)]);
+    for (name, page, fx) in views {
+        let svg = root.join(format!("{name}.svg"));
+        let linked = layout::linked(&plate.preview_svg(page, fx), env!("CARGO_MANIFEST_DIR"));
         std::fs::write(&svg, linked).expect("target/ is writable");
         silkscreen_build::Faceplate::new(&svg)
             .font_dir(silkscreen_build::TEXT_FONT_DIR)
@@ -113,4 +117,30 @@ fn every_parameter_is_on_the_faceplate() {
         }
     }
     assert!(missing.is_empty(), "no control for: {missing:?}");
+}
+
+/// The manual's figures crop the previews to the layout's regions:
+/// `manual/generated/regions.typ`, rewritten by `VXN3_BLESS=1`.
+#[test]
+fn the_manuals_regions_are_the_layouts() {
+    use std::fmt::Write as _;
+    let mut want = String::from(
+        "// Generated from crates/vxn3/layout.rs by its tests (`VXN3_BLESS=1 cargo test -p vxn3`\n\
+         // rewrites it): the faceplate's areas, in layout units, for the manual's figures.\n\n\
+         #let regions = (\n",
+    );
+    for (name, [x, y, w, h]) in &layout::plate().regions {
+        let _ = writeln!(want, "  {name}: (x: {x}, y: {y}, w: {w}, h: {h}),");
+    }
+    want.push_str(")\n");
+    let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../manual/generated/regions.typ");
+    let have = std::fs::read_to_string(&file).unwrap_or_default();
+    if have == want {
+        return;
+    }
+    if std::env::var_os("VXN3_BLESS").is_some() {
+        std::fs::write(&file, want).expect("manual/ is writable");
+        return;
+    }
+    panic!("manual/generated/regions.typ is not layout.rs's: run VXN3_BLESS=1 cargo test -p vxn3");
 }

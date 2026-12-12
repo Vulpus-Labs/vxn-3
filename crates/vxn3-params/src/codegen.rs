@@ -921,40 +921,160 @@ pub fn markdown() -> Result<String, String> {
     }
     s.push_str("\n## The kits\n\nWhat each sets, over the voices' own defaults below.\n\n");
     for kit in KITS {
-        let show = |list: &[Param], key: &str, value: f32| {
-            list.iter().find(|p| p.key == key).map_or_else(
-                || format!("{key} {value}"),
-                |p| {
-                    let (_, shown) = describe(with_value(p.kind, value), p.unit);
-                    format!("{} {shown}", p.name)
-                },
-            )
-        };
-        let mut line: Vec<String> = kit.all.iter().map(|(k, x)| show(VOICE, k, *x)).collect();
-        for (voice, list) in kit.voices {
-            for (k, x) in *list {
-                line.push(format!("{voice}: {}", show(VOICE, k, *x)));
-            }
-        }
-        line.extend(kit.globals.iter().map(|(k, x)| show(GLOBAL, k, *x)));
-        let _ = writeln!(s, "- **{}**: {}.", kit.year, line.join(", "));
+        let _ = writeln!(s, "- **{}**: {}.", kit.year, kit_settings(kit).join(", "));
     }
     s.push_str(
         "\n## Voices' own defaults\n\nWhere a voice's default differs from the table above.\n\n",
     );
     for v in VOICES {
-        let rows = voice_rows(v)?;
-        let mut line = Vec::new();
-        for (key, _) in v.defaults {
-            let r = rows
-                .iter()
-                .find(|r| r.param.key == *key)
-                .ok_or_else(|| format!("{}: no parameter `{key}`", v.key))?;
-            let (_, default) = describe(r.kind, r.param.unit);
-            line.push(format!("{} {default}", r.param.name));
-        }
-        let _ = writeln!(s, "- **{}**: {}.", v.name, line.join(", "));
+        let _ = writeln!(s, "- **{}**: {}.", v.name, own_defaults(v)?.join(", "));
     }
+    Ok(s)
+}
+
+/// What a kit sets, each as "Name value", a voice's own prefixed with
+/// the voice's key.
+fn kit_settings(kit: &crate::def::Kit) -> Vec<String> {
+    let show = |list: &[Param], key: &str, value: f32| {
+        list.iter().find(|p| p.key == key).map_or_else(
+            || format!("{key} {value}"),
+            |p| {
+                let (_, shown) = describe(with_value(p.kind, value), p.unit);
+                format!("{} {shown}", p.name)
+            },
+        )
+    };
+    let mut line: Vec<String> = kit.all.iter().map(|(k, x)| show(VOICE, k, *x)).collect();
+    for (voice, list) in kit.voices {
+        for (k, x) in *list {
+            line.push(format!("{voice}: {}", show(VOICE, k, *x)));
+        }
+    }
+    line.extend(kit.globals.iter().map(|(k, x)| show(GLOBAL, k, *x)));
+    line
+}
+
+/// A voice's defaults that differ from [`VOICE`]'s, each as "Name value".
+fn own_defaults(v: &Voice) -> Result<Vec<String>, String> {
+    let rows = voice_rows(v)?;
+    let mut line = Vec::new();
+    for (key, _) in v.defaults {
+        let r = rows
+            .iter()
+            .find(|r| r.param.key == *key)
+            .ok_or_else(|| format!("{}: no parameter `{key}`", v.key))?;
+        let (_, default) = describe(r.kind, r.param.unit);
+        line.push(format!("{} {default}", r.param.name));
+    }
+    Ok(line)
+}
+
+/// A Typst string literal.
+fn typst_str(text: &str) -> String {
+    format!("\"{}\"", text.replace('\\', "\\\\").replace('"', "\\\""))
+}
+
+/// A Typst array of strings.
+fn typst_strs(items: &[String]) -> String {
+    let quoted: Vec<String> = items.iter().map(|x| typst_str(x)).collect();
+    format!("({},)", quoted.join(", ")).replace("(,)", "()")
+}
+
+/// The manual's reference (`manual/generated/parameters.typ`): the
+/// tables of `PARAMETERS.md` as Typst data, which the manual lays out.
+/// Every host parameter is in `globals`, `every` or `few`.
+///
+/// # Errors
+///
+/// As [`rows`].
+pub fn typst() -> Result<String, String> {
+    let rows = rows()?;
+    let mut s = String::from(
+        "// Generated from crates/vxn3-params/src/def.rs by vxn3-params' tests\n\
+         // (`VXN3_BLESS=1 cargo test -p vxn3-params` rewrites it): don't edit.\n\n",
+    );
+    let param = |s: &mut String, id: u32, p: &Param, kind: Kind, extra: &str| {
+        let (range, default) = describe(kind, p.unit);
+        let _ = writeln!(
+            s,
+            "  (id: {id}, name: {}, {extra}range: {}, default: {}, automatable: {}),",
+            typst_str(p.name),
+            typst_str(&range),
+            typst_str(&default),
+            p.automatable
+        );
+    };
+    s.push_str("#let globals = (\n");
+    for r in rows.iter().take(GLOBAL.len()).filter(|r| !r.param.kit) {
+        param(&mut s, r.id, &r.param, r.kind, "");
+    }
+    s.push_str(")\n\n#let voices = (\n");
+    for v in VOICES {
+        let _ = writeln!(s, "  (name: {}, base: {}),", typst_str(v.name), v.base);
+    }
+    s.push_str(")\n\n#let every = (\n");
+    for p in VOICE.iter().filter(|p| !p.kit && p.only.is_empty()) {
+        param(&mut s, p.id, p, p.kind, "");
+    }
+    s.push_str(")\n\n#let few = (\n");
+    for p in VOICE.iter().filter(|p| !p.only.is_empty()) {
+        let names: Vec<&str> = VOICES
+            .iter()
+            .filter(|v| has(v, p))
+            .map(|v| v.name)
+            .collect();
+        let extra = format!("voices: {}, ", typst_str(&names.join(", ")));
+        param(&mut s, p.id, p, p.kind, &extra);
+    }
+    s.push_str(")\n\n#let kits = (\n");
+    for kit in KITS {
+        let dict = |list: &[Param], set: &[(&str, f32)]| {
+            let pairs: Vec<String> = set
+                .iter()
+                .filter_map(|(k, x)| {
+                    let p = list.iter().find(|p| p.key == *k)?;
+                    let (_, shown) = describe(with_value(p.kind, *x), p.unit);
+                    Some(format!("{}: {}", typst_str(p.name), typst_str(&shown)))
+                })
+                .collect();
+            if pairs.is_empty() {
+                "(:)".to_owned()
+            } else {
+                format!("({})", pairs.join(", "))
+            }
+        };
+        // Every kit control's value on every voice: the kit's, or the
+        // control's default.
+        let resolved: Vec<(&str, f32)> = VOICE
+            .iter()
+            .filter(|p| p.kit)
+            .map(|p| {
+                let x = kit
+                    .all
+                    .iter()
+                    .find(|(k, _)| *k == p.key)
+                    .map_or(default_of(p.kind), |(_, x)| *x);
+                (p.key, x)
+            })
+            .collect();
+        let _ = writeln!(
+            s,
+            "  (year: {}, every: {}, machine: {}),",
+            typst_str(kit.year),
+            dict(VOICE, &resolved),
+            dict(GLOBAL, kit.globals)
+        );
+    }
+    s.push_str(")\n\n#let own-defaults = (\n");
+    for v in VOICES {
+        let _ = writeln!(
+            s,
+            "  (voice: {}, sets: {}),",
+            typst_str(v.name),
+            typst_strs(&own_defaults(v)?)
+        );
+    }
+    s.push_str(")\n");
     Ok(s)
 }
 

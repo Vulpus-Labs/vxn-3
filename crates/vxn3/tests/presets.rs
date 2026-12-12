@@ -102,6 +102,47 @@ fn the_files_are_the_drafts() {
     );
 }
 
+/// The manual's table of the bank (`manual/generated/presets.typ`): each
+/// category in the drafts' order, its presets by name, as the browser
+/// lists them, with their comments.
+#[test]
+fn the_manuals_table_is_the_drafts() {
+    use std::fmt::Write as _;
+    let quote = |t: &str| format!("\"{}\"", t.replace('\\', "\\\\").replace('"', "\\\""));
+    let mut categories: Vec<&str> = Vec::new();
+    for d in DRAFTS {
+        if !categories.contains(&d.category) {
+            categories.push(d.category);
+        }
+    }
+    let mut want = String::from(
+        "// Generated from crates/vxn3/presets.rs by its tests (`VXN3_BLESS=1 cargo test -p vxn3\n\
+         // --test presets` rewrites it): the factory bank, by category.\n\n#let bank = (\n",
+    );
+    for c in categories {
+        let mut list: Vec<&Draft> = DRAFTS.iter().filter(|d| d.category == c).collect();
+        list.sort_by_key(|d| d.name);
+        let _ = writeln!(want, "  ({}, (", quote(c));
+        for d in list {
+            let _ = writeln!(want, "    ({}, {}),", quote(d.name), quote(d.comment));
+        }
+        want.push_str("  )),\n");
+    }
+    want.push_str(")\n");
+    let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../manual/generated/presets.typ");
+    let have = std::fs::read_to_string(&file).unwrap_or_default();
+    if have == want {
+        return;
+    }
+    if std::env::var_os("VXN3_BLESS").is_some() {
+        std::fs::write(&file, want).expect("manual/ is writable");
+        return;
+    }
+    panic!(
+        "manual/generated/presets.typ isn't the drafts': VXN3_BLESS=1 cargo test -p vxn3 --test presets"
+    );
+}
+
 #[test]
 fn the_bank_is_embedded_and_sound() {
     assert_eq!(UI.factory.len(), DRAFTS.len(), "rebuild after blessing");
