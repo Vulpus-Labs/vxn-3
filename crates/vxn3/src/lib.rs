@@ -12,6 +12,7 @@ mod gr;
 pub mod kit;
 pub mod knob;
 pub mod pad;
+pub mod random;
 
 use silkscreen::core::MeterStyle;
 use silkscreen::core::tiny_skia::Color;
@@ -86,6 +87,10 @@ pub fn state(link: Box<dyn EngineLink>) -> EditorState {
         faceplate::ids::KIT,
         kit::kit_list(faceplate::ids::KIT, host(Param::Global(Global::Kit))),
     );
+    // The browser's Random: a factory kit, varied.
+    state.set_randomiser(|rng, before, defaults| {
+        random::vary(rng, FACTORY, &PARAMS, before, defaults)
+    });
     state
 }
 
@@ -118,6 +123,9 @@ fn theme() -> Theme {
     }
 }
 
+// The factory bank, `FACTORY`, from `presets/factory` (ticket 0064).
+include!(concat!(env!("OUT_DIR"), "/factory_presets.rs"));
+
 /// What every host needs to know about the editor.
 pub const UI: PluginUi = PluginUi {
     vendor: "Vulpus Labs",
@@ -125,7 +133,7 @@ pub const UI: PluginUi = PluginUi {
     version: env!("CARGO_PKG_VERSION"),
     web_prefix: "vxn-3",
     specs: &PARAMS,
-    factory: &[],
+    factory: FACTORY,
     faceplate: &faceplate::FACEPLATE,
     frame: 0,
     state,

@@ -1537,8 +1537,10 @@ name = "vxn3"
 version = "0.0.1"
 dependencies = [
  "silkscreen",
+ "silkscreen-bridge",
  "silkscreen-build",
  "silkscreen-harness",
+ "vxn3-engine",
  "vxn3-params",
 ]
 

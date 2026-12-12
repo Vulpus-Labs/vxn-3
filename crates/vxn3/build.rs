@@ -42,6 +42,10 @@ fn main() {
     faceplate.build();
     std::fs::write(out.join("bindings.rs"), bindings(&plate)).expect("OUT_DIR is writable");
 
+    // The factory bank (ticket 0064), checked and embedded: the files
+    // `tests/presets.rs` writes from `presets.rs`.
+    silkscreen_build::FactoryBank::new("presets/factory").build();
+
     let table = match vxn3_params::codegen::table() {
         Ok(table) => table,
         Err(e) => {

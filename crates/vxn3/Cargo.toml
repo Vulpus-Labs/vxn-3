@@ -16,8 +16,10 @@ silkscreen-build.workspace = true
 vxn3-params.workspace = true
 
 [dev-dependencies]
+silkscreen-bridge.workspace = true
 silkscreen-build.workspace = true
 silkscreen-harness.workspace = true
+vxn3-engine.workspace = true
 vxn3-params.workspace = true
 
 [lints]
