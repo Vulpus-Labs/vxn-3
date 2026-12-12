@@ -1,7 +1,9 @@
 // vxn-3's manual. Build with manual/build.sh.
 #import "helpers.typ": legend, faceplate
 
-#let version = toml("/Cargo.toml").workspace.package.version
+// The workspace's version, unless the build names the release it
+// documents (`VXN3_VERSION=0.1.0 manual/build.sh`).
+#let version = sys.inputs.at("version", default: toml("/Cargo.toml").workspace.package.version)
 #let accent = rgb("#a8441c")
 
 #set document(title: "vxn-3 Manual", author: "Vulpus Labs")
