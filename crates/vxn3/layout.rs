@@ -574,9 +574,35 @@ fn header(p: &mut Plate) {
         W - 8.0,
         H - 8.0
     );
-    // The name, and what it is beside it.
-    p.text(24.0, 35.0, 24.0, INK, "start", 6.0, "VXN-3");
-    p.text(140.0, 35.0, 8.0, LABEL, "start", 2.5, "DRUM MACHINE");
+    // The name; beside it a quantised ramp, three steps (the layers),
+    // then who made it. Placed by the printed plate's type, measured
+    // from a bake: a name's capitals print 0.50 of its size tall, and
+    // VXN-3 at 30 with tracking 5 prints 78.5 wide.
+    let (size, base, track) = (30.0, 33.5, 5.0);
+    let cap = 0.50 * size;
+    p.text(24.0, base, size, INK, "start", track, "VXN-3");
+    let ramp = 24.0 + 78.5 + 11.0;
+    let (step_w, gap) = (5.0, 2.5);
+    for (i, colour) in ["#c8641a", "#2c7fa3", "#a8457f"].into_iter().enumerate() {
+        let h = cap * (i + 1) as f32 / 3.0;
+        let x = ramp + (step_w + gap) * i as f32;
+        let _ = writeln!(
+            p.art(),
+            "  <rect x=\"{x}\" y=\"{}\" width=\"{step_w}\" height=\"{h}\" rx=\"1\" fill=\"{colour}\"/>",
+            base - h
+        );
+    }
+    let by = ramp + 3.0 * step_w + 2.0 * gap + 12.0;
+    let by_size = 14.0;
+    p.text(
+        by,
+        base - cap / 2.0 + 0.25 * by_size,
+        by_size,
+        LABEL,
+        "start",
+        3.0,
+        "HERR DOKTOR",
+    );
 
     // Presets, one row mid-header: the name (‹ › step, a click
     // browses), then save, save as and init.
@@ -660,34 +686,29 @@ fn column(p: &mut Plate) {
         )),
         ..g(time, label)
     };
-    // Page 0: the reverb, and its return under it.
+    // Each page: its time at the top left, with its sync under it;
+    // the rest of its sound along the top; its return or output
+    // controls at the bottom right, beside its meter.
+    let top = y + 28.0;
+    let ry = top + ch;
+    let col = |n: usize| RX + cw * n as f32 + cw / 2.0;
+    let (sync_y, mode_y) = (top + 44.0, top + 87.0);
+    // Page 0: the reverb; its mode under the sync, its return beside
+    // its meter.
     p.begin_page("fx", 0);
     body(p);
-    p.grid(
-        &[
-            g("reverb_mode", "MODE"),
-            synced("gate_hold", "gate_division", "gate_sync", "HOLD"),
-            g("gate_sync", "SYNC"),
-            g("gate_release", "RELEASE"),
-            g("reverb_density", "DENSITY"),
-        ],
-        RX,
-        y + 28.0,
-        5,
-        cw,
-        ch,
+    p.control(
+        &synced("gate_hold", "gate_division", "gate_sync", "HOLD"),
+        col(0),
+        top,
         k,
     );
-    let ry = y + 28.0 + ch;
-    p.grid(
-        &[g("return_hp", "RET HP"), g("return_level", "RETURN")],
-        RX,
-        ry,
-        5,
-        cw,
-        ch,
-        k,
-    );
+    p.control(&g("gate_release", "RELEASE"), col(1), top, k);
+    p.control(&g("reverb_density", "DENSITY"), col(2), top, k);
+    p.control(&g("gate_sync", "SYNC"), col(0), sync_y, k);
+    p.control(&g("reverb_mode", "MODE"), col(0), mode_y, k);
+    p.control(&g("return_hp", "RET HP"), col(2), ry, k);
+    p.control(&g("return_level", "RETURN"), col(3), ry, k);
     p.meter(
         "return_out",
         "MeterSource::Engine(meters::RETURN)",
@@ -699,26 +720,22 @@ fn column(p: &mut Plate) {
     );
     render(p, 0);
     p.end_page();
-    // Page 1: the tape echo (ADR 0003).
+    // Page 1: the tape echo (ADR 0003); its drive and level beside its
+    // meter.
     p.begin_page("fx", 1);
     body(p);
-    p.grid(
-        &[
-            synced("echo_time", "echo_division", "echo_sync", "TIME"),
-            g("echo_sync", "SYNC"),
-            g("echo_feedback", "FEEDBACK"),
-            g("echo_tone", "TONE"),
-            g("echo_wobble", "WOW"),
-            g("echo_drive", "DRIVE"),
-            g("echo_level", "LEVEL"),
-        ],
-        RX,
-        y + 28.0,
-        5,
-        cw,
-        ch,
+    p.control(
+        &synced("echo_time", "echo_division", "echo_sync", "TIME"),
+        col(0),
+        top,
         k,
     );
+    p.control(&g("echo_feedback", "FEEDBACK"), col(1), top, k);
+    p.control(&g("echo_tone", "TONE"), col(2), top, k);
+    p.control(&g("echo_wobble", "WOW"), col(3), top, k);
+    p.control(&g("echo_sync", "SYNC"), col(0), sync_y, k);
+    p.control(&g("echo_drive", "DRIVE"), col(2), ry, k);
+    p.control(&g("echo_level", "LEVEL"), col(3), ry, k);
     p.meter(
         "echo_out",
         "MeterSource::Engine(meters::ECHO)",

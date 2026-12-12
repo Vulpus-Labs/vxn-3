@@ -1186,10 +1186,15 @@ def bake_skin(o, out, skin, e):
         render_rect(frame(1), box, transparent=True)
     elif skin == "paddle":
         # Down then up, a frame per position, over a shadow catcher;
-        # the collar is the plate's.
+        # the collar is the plate's. The rim light, low in front, casts
+        # no shadow here: thrown down, the lever's would lie up the
+        # frame, a grey smudge over the plate where the plate has none.
         box = (num(e, "x"), num(e, "y"), num(e, "width"), num(e, "height"))
         for i, up in enumerate((False, True)):
             fresh()
+            # The scene's objects are new each time (its lights' data
+            # may not be: "rim.001"), so find the light by its object.
+            bpy.data.objects["rim"].data.use_shadow = False
             control_paddle(e, o, up)
             layers = build_groups()
             hide(layers.get("plate", []))
