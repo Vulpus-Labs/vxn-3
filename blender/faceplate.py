@@ -816,7 +816,10 @@ def controls(plate, o):
                 level = {"bus_gr": 0.22}.get(name, demo(name, 0.55, 0.75))
             meter(name, sx, sy, sw, sh, level, down=name == "bus_gr", bake=o.bake, live=o.live)
         elif kind == "dropdown":
-            display(sx, sy, sw, sh, "NONE" if name.endswith("choke") else "1984", bake=o.bake)
+            # What each shows at its default: the choke group None, the
+            # kick's pitch channel 2, a kit 1984.
+            shown = "NONE" if name.endswith("choke") else "2" if name.endswith("pitch_channel") else "1984"
+            display(sx, sy, sw, sh, shown, bake=o.bake)
         elif kind == "preset":
             display(sx, sy, sw, sh, "‹        INIT        ›", bake=o.bake)
         elif kind == "selector" and not o.bake:

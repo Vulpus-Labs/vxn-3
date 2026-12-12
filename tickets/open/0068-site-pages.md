@@ -19,3 +19,11 @@ videos), and a manual page with the PDF, as the other products have.
       the faceplate image from the current render, the videos embedded.
 - [ ] `hugo` builds clean; every download link fetches.
 - [ ] The user has approved the pages; the site deployed.
+
+## Progress (2026-12-12)
+
+- The manual is on the site: `content/manuals/vxn-3/` (the 0.1.0 PDF,
+  built with `VXN3_VERSION=0.1.0 manual/build.sh`, and the hardware
+  render as its cover, `faceplate.py -- --view top`). The render's
+  displays now show their defaults (the kick's pitch channel 2, not
+  1984).
