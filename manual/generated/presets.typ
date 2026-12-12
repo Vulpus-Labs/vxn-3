@@ -6,7 +6,7 @@
     ("Init", "The 1984 kit as voiced, every control at its default"),
   )),
   ("Electro", (
-    ("1969", "1980's analogue kit as an early rhythm box: a short boxy kick, a hissing snare and hat, a long plate"),
+    ("1969", "1980's analogue kit as an early rhythm box: a short boxy kick, a hissing snare and hat, a short, sparse plate"),
     ("Bleep", "1980's rim, claves and cowbell up front, the rim echoing in sixteenths"),
     ("Breaker", "1980's analogue kit: a long swept kick, the clap and cowbell up, an echo on the clap"),
     ("Freestyle", "1984's ROM kit with a 1980 kick and toms, a gated snare and syncopated cowbell"),
