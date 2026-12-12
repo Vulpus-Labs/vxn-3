@@ -1,0 +1,243 @@
+# Release builds (ticket 0065): the CLAP and VST3 for macOS (universal,
+# signed and notarized), Windows x64 and Linux x64, each checked and
+# zipped with the licences and notices. A `v*` tag drafts a GitHub
+# release holding the six zips and their SHA256SUMS; a manual run
+# (workflow_dispatch) builds and checks the same and keeps them as
+# artifacts, to prove the packaging before tagging.
+#
+# macOS signing needs these repository secrets; without them a manual
+# run builds unsigned, and a tag fails:
+#   MACOS_CERT_P12       a Developer ID Application certificate, .p12, base64
+#   MACOS_CERT_PASSWORD  its password
+#   MACOS_SIGN_IDENTITY  "Developer ID Application: <name> (<team id>)"
+#   NOTARY_KEY_P8        an App Store Connect API key's .p8, as text
+#   NOTARY_KEY_ID        its key id
+#   NOTARY_ISSUER_ID     its issuer id
+
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # silkscreen's build tool, at the tag Cargo.toml pins.
+  SILKSCREEN_TAG: v0.5.2
+  CLAP_VALIDATOR: "0.4.1"
+  CLAP_VALIDATOR_BUILD: "0.4.1-127-g152b982"
+
+jobs:
+  bundle:
+    name: Bundle (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macos, os: macos-15, validator: macos-universal }
+          - { name: windows, os: windows-2025, validator: windows }
+          - { name: linux, os: ubuntu-24.04, validator: ubuntu-22.04 }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libasound2-dev libx11-dev libx11-xcb-dev libxcb1-dev \
+            libxcb-icccm4-dev libxcursor-dev libxkbcommon-dev libgl1-mesa-dev \
+            libwayland-dev libgtk-3-dev libgtkmm-3.0-dev jq
+
+      # rust-toolchain.toml pins the compiler; a universal build needs
+      # both macOS targets.
+      - name: Toolchain
+        run: |
+          rustup toolchain install
+          if [ "$RUNNER_OS" = macOS ]; then
+            rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          fi
+      - uses: Swatinem/rust-cache@v2
+
+      - name: silkscreen's build tool
+        run: cargo install --locked --git https://github.com/Vulpus-Labs/silkscreen --tag "$SILKSCREEN_TAG" silkscreen-tool
+
+      # The version: the workspace's, which a tag must match.
+      - name: Version
+        run: |
+          v=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "vxn3-plugin") | .version')
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+          if [ "${GITHUB_REF_TYPE}" = tag ] && [ "${GITHUB_REF_NAME}" != "v$v" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} isn't the workspace's version v$v"; exit 1
+          fi
+
+      # A throwaway keychain with the Developer ID, and the notary key
+      # as a file; both go when the job ends.
+      - name: Signing keychain
+        if: runner.os == 'macOS'
+        env:
+          MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+          MACOS_SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+          NOTARY_KEY_P8: ${{ secrets.NOTARY_KEY_P8 }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+        run: |
+          if [ -z "$MACOS_CERT_P12" ]; then
+            if [ "${GITHUB_REF_TYPE}" = tag ]; then
+              echo "::error::a release must be signed: set the MACOS_* and NOTARY_* secrets"; exit 1
+            fi
+            echo "::warning::no signing secrets: building unsigned"
+            exit 0
+          fi
+          kc="$RUNNER_TEMP/signing.keychain-db"
+          pw=$(uuidgen)
+          echo "$MACOS_CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$pw" "$kc"
+          security set-keychain-settings -lut 21600 "$kc"
+          security unlock-keychain -p "$pw" "$kc"
+          security import "$RUNNER_TEMP/cert.p12" -k "$kc" -P "$MACOS_CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$pw" "$kc" > /dev/null
+          security list-keychains -d user -s "$kc" $(security list-keychains -d user | tr -d '"')
+          rm "$RUNNER_TEMP/cert.p12"
+          printf '%s' "$NOTARY_KEY_P8" > "$RUNNER_TEMP/notary.p8"
+          {
+            echo "SIGNED=1"
+            echo "SILKSCREEN_SIGN_IDENTITY=$MACOS_SIGN_IDENTITY"
+            echo "SILKSCREEN_NOTARY_KEY=$RUNNER_TEMP/notary.p8"
+            echo "SILKSCREEN_NOTARY_KEY_ID=$NOTARY_KEY_ID"
+            echo "SILKSCREEN_NOTARY_ISSUER=$NOTARY_ISSUER_ID"
+          } >> "$GITHUB_ENV"
+
+      # The CLAP, then the VST3 from clap-wrapper with Steinberg's
+      # validator over it; on macOS both universal, and signed and
+      # notarized when the secrets are there.
+      - name: Bundle and validate
+        run: |
+          flags="--vst3 --validate"
+          if [ "$RUNNER_OS" = macOS ]; then
+            flags="$flags --universal"
+            if [ "${SIGNED:-}" = 1 ]; then flags="$flags --notarize"; fi
+          fi
+          cargo silkscreen bundle vxn3-plugin $flags
+
+      # A VST3 whose static library wasn't taken in still links and
+      # still passes for a bundle, with an empty factory: check the
+      # plugin's id is in the binary.
+      - name: The VST3 holds the engine
+        run: |
+          case "$RUNNER_OS" in
+            macOS) bin=target/bundled/vxn-3.vst3/Contents/MacOS/vxn-3 ;;
+            Windows) bin=target/bundled/vxn-3.vst3/Contents/x86_64-win/vxn-3.vst3 ;;
+            Linux) bin=target/bundled/vxn-3.vst3/Contents/x86_64-linux/vxn-3.so ;;
+          esac
+          grep -a -q 'labs.vulpus.vxn3' "$bin" \
+            || { echo "::error::$bin doesn't hold labs.vulpus.vxn3"; exit 1; }
+          echo "ok: $bin"
+
+      - name: Both macOS bundles universal, signed and sealed
+        if: runner.os == 'macOS'
+        run: |
+          for b in target/bundled/vxn-3.clap target/bundled/vxn-3.vst3; do
+            exe="$b/Contents/MacOS/vxn-3"
+            archs=$(lipo -archs "$exe")
+            for a in arm64 x86_64; do
+              case " $archs " in *" $a "*) ;; *) echo "::error::$b has no $a slice ($archs)"; exit 1 ;; esac
+            done
+            if [ "${SIGNED:-}" = 1 ]; then
+              codesign --verify --strict --verbose=2 "$b"
+              test -d "$b/Contents/_CodeSignature" \
+                || { echo "::error::$b has no resource seal"; exit 1; }
+              for a in arm64 x86_64; do
+                codesign -dvv --arch "$a" "$b" 2>&1 | grep -q 'Authority=Developer ID Application' \
+                  || { echo "::error::$b's $a slice isn't signed with the Developer ID"; exit 1; }
+              done
+              xcrun stapler validate "$b"
+            fi
+            echo "ok: $b ($archs)"
+          done
+
+      - name: clap-validator
+        run: |
+          zip="clap-validator-$CLAP_VALIDATOR_BUILD-${{ matrix.validator }}.zip"
+          curl -sSfL -o "$RUNNER_TEMP/cv.zip" \
+            "https://github.com/free-audio/clap-validator/releases/download/$CLAP_VALIDATOR/$zip"
+          mkdir -p "$RUNNER_TEMP/cv"
+          # The zip holds the build, as a tarball on some platforms.
+          (cd "$RUNNER_TEMP/cv" && unzip -q ../cv.zip \
+            && for t in *.tar.gz; do [ -e "$t" ] && tar xzf "$t"; done; true)
+          cv=$(find "$RUNNER_TEMP/cv" -type f \( -name clap-validator -o -name clap-validator.exe \) | head -n 1)
+          chmod +x "$cv"
+          "$cv" validate --only-failed target/bundled/vxn-3.clap
+
+      # Each format zipped with the licences, the notices and the list
+      # of crates the workspace resolves. ditto keeps macOS's signature and ticket.
+      - name: Package
+        run: |
+          os=${{ matrix.name }}
+          docs="$RUNNER_TEMP/docs"
+          mkdir -p dist "$docs"
+          cp LICENSE-MIT LICENSE-APACHE THIRD-PARTY-NOTICES.md "$docs/"
+          cargo metadata --format-version 1 --filter-platform "$(rustc -vV | sed -n 's/^host: //p')" \
+            | jq -r '.packages[] | select(.source != null) | "\(.name) \(.version) (\(.license // "see its repository"))"' \
+            | sort -u > "$docs/CRATES.txt"
+          for f in clap vst3; do
+            name="vxn-3-$VERSION-$os.$f"
+            stage="$RUNNER_TEMP/$name"
+            mkdir -p "$stage"
+            cp -R "target/bundled/vxn-3.$f" "$stage/"
+            cp "$docs"/* "$stage/"
+            if [ "$RUNNER_OS" = macOS ]; then
+              ditto -c -k --keepParent "$stage" "dist/$name.zip"
+            elif [ "$RUNNER_OS" = Windows ]; then
+              (cd "$RUNNER_TEMP" && 7z a -tzip -r "$GITHUB_WORKSPACE/dist/$name.zip" "$name" > /dev/null)
+            else
+              (cd "$RUNNER_TEMP" && zip -qry "$GITHUB_WORKSPACE/dist/$name.zip" "$name")
+            fi
+          done
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vxn-3-${{ matrix.name }}
+          path: dist/*.zip
+          if-no-files-found: error
+
+      - name: Remove the signing keychain
+        if: always() && runner.os == 'macOS'
+        run: |
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP/notary.p8"
+
+  # On a tag: a draft release with the six zips and their checksums,
+  # checked and published by hand (ticket 0067).
+  release:
+    name: Draft release
+    if: github.ref_type == 'tag'
+    needs: bundle
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: vxn-3-*
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: cd dist && sha256sum *.zip > SHA256SUMS && cat SHA256SUMS
+      - name: Draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+            --title "vxn-3 ${GITHUB_REF_NAME#v}" --generate-notes

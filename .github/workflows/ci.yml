@@ -14,7 +14,7 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   # silkscreen's build tool, at the tag Cargo.toml pins.
-  SILKSCREEN_TAG: v0.3.6
+  SILKSCREEN_TAG: v0.5.2
 
 jobs:
   macos:
