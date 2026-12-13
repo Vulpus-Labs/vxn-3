@@ -1,9 +1,10 @@
 #import "../helpers.typ": legend, faceplate
 = Degrade
 
-#legend[DEGRADE], beside the machine's Kit under the bus, ages the
-whole machine. At 0 every kit plays exactly as voiced. Turning it up
-pushes each layer's own technology past its specification, so what it
+#legend[DEGRADE], beside the machine's Kit under the bus, builds the
+whole machine cheaper. At 0 every kit plays exactly as voiced. Turning
+it up works each layer's own technology below its specification, as if
+it had been made with a cruder converter or looser parts, so what it
 does depends on whether the layer plays through a converter or past it.
 
 == On a converter
@@ -24,7 +25,7 @@ has one.
 
 For a layer that goes past the converter (every layer on 1980, the
 drums on 1983, and every layer when #legend[MODERN] is on), Degrade
-models ageing analogue circuits:
+loosens the analogue circuits, as if built with cheaper parts:
 
 - each voice's body drifts off pitch, by up to 30 cents at full,
   alternately sharp and flat from voice to voice so neighbours part;
@@ -56,5 +57,5 @@ equally strong everywhere:
   voices drift apart from each other.
 
 If you want a lo-fi kit, start from 1982 or 1984 and raise Degrade;
-if you want a clean low end with worn hats and cymbals, use 1987 to
+if you want a clean low end with gritty hats and cymbals, use 1987 to
 1990, where Degrade leaves the kick and toms nearly alone.

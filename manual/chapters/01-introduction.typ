@@ -67,7 +67,7 @@ also has a stereo output of its own, dry, for mixing in your host
   [3 The faceplate], [A tour of the editor, section by section.],
   [4 The voices], [A voice's layers and controls.],
   [5 Kits], [The seven years and what each converter does to the sound.],
-  [6 Degrade], [The machine's ageing control.],
+  [6 Degrade], [Building the machine cheaper: fewer bits, a slower clock, looser analogue.],
   [7 Effects and bus], [The gated reverb, the tape echo and the bus.],
   [8 Notes and MIDI], [The note map, learning notes, and playing the kick and toms at pitch.],
   [9 Outputs], [The main output and the outputs per voice.],

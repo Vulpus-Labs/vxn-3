@@ -133,7 +133,7 @@ Beneath them are the controls for the whole machine:
 
 - #legend[KIT]: choosing a year here sets the machine and every voice to
   it at once (chapter 5).
-- #legend[DEGRADE]: ages the whole machine (chapter 6).
+- #legend[DEGRADE]: builds the whole machine cheaper (chapter 6).
 - #legend[MODERN]: takes every voice and the reverb's return past its
   converter, so you hear the kits' voicing without their digital
   colour (chapter 5).
