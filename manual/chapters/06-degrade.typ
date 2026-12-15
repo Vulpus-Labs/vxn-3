@@ -50,8 +50,11 @@ equally strong everywhere:
   than the rest of those kits.
 - *Barely*: the kick, toms, cowbell and claves on 1987, 1988 and 1990.
   Their sound has little high-frequency content for a slower clock to
-  affect, and 12 bits less 4 still leaves 8, so they stay close to
-  as voiced.
+  affect, and 12 bits less 4 still leaves 8: at full, what Degrade
+  adds to the kick is 24 to 28 dB under it. Taking these kits further,
+  down to 4 bits, was tried and heard: it added only about 4 dB more
+  grit to the kick and toms, and it broke the 1990 rim, so it was left
+  out. This is deliberate, not a fault.
 - *Subtly*: 1980. Measured one voice at a time, its change is small: a
   lone voice has no other pitch to drift against. In a whole kit the
   voices drift apart from each other.

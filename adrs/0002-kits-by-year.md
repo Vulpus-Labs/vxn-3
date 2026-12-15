@@ -306,6 +306,20 @@ to hear against; Clip Drive at 12 or 24 dB changed nothing that
 failed. So Degrade's "audible on every kit" is the user's ear, not the
 score: auditioned in REAPER and kept (the user, 2026-12-11).
 
+*Revisited (0073):* the 12-bit kits taken down to 4 bits at full
+(4 / 4 / 4 rather than 8 / 4 / 2) scored 0.2–1.2 on the kick, low tom
+and cowbell at 1987–1990 against 0.0–0.1, and what Degrade adds there
+(`-- residual`, the difference from the voice as voiced) rose only
+~4 dB: the kick at 1987 −28 to −24 dB under the hit (above 2 kHz −35
+to −29), at 1990 −24 to −20. With *degrade, then envelope* the
+oscillator is quantised at full scale, so even 4 bits on a sine leaves
+harmonics about 26 dB down whatever the hit: bits are a weak lever on
+these voices. That law also quantised 1990's rim to silence as it
+decayed (43.3) and made 1983's cymbals gentler (6 bits to 4, not 2).
+Heard against the current law and dropped (the user, 2026-12-15): the
+law stays a fixed 4 bits, and the kick and toms on 1987–1990 stay
+nearly untouched.
+
 ### 5. Heard, measured
 
 A control is exposed only if it's heard. The audibility sweep (0035)

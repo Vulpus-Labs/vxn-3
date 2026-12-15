@@ -18,12 +18,12 @@ to 6 of 12) rather than a fixed 4, or do something else to low voices.
 
 ## Acceptance criteria
 
-- [ ] A scratch harness (or `scratch/degradation` extended) scores
+- [x] A scratch harness (or `scratch/degradation` extended) scores
       Degrade at 0, 0.5 and 1 per voice per kit, before and after
       candidate laws; figures in ADR 0001's Degrade section.
-- [ ] The user picks a law from the figures; it lands, with the 1982
+- [x] The user picks a law from the figures; it lands, with the 1982
       and 1984 kits no harsher than now at full.
-- [ ] Chapter 6's "Where you will hear it" rewritten from the new
+- [x] Chapter 6's "Where you will hear it" rewritten from the new
       figures.
 
 ## Progress (2026-12-15)
@@ -71,3 +71,14 @@ Findings:
 
 Waiting on the user's ear: keep the law, take 12-bit kits further, or
 reach the low voices another way.
+
+## Close-out (2026-12-15)
+
+The user heard the renders and kept the current law (4 bits fewer at
+full, everywhere); nothing in the engine changed. The figures went into
+ADR 0002 §4 (where Degrade's measurements live, not ADR 0001) as a
+"Revisited (0073)" paragraph, with the reason the deeper law was
+dropped. Chapter 6's "Barely" entry now gives the kick's residual and
+says the deeper law was tried, so the gentle low end reads as
+deliberate. `scratch/audibility -- residual` stays for later
+measurement.
