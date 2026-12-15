@@ -198,7 +198,9 @@ jobs:
             "https://github.com/free-audio/clap-validator/releases/download/$CLAP_VALIDATOR/$zip"
           mkdir -p "$RUNNER_TEMP/cv"
           # The zip holds the build, as a tarball on some platforms.
-          (cd "$RUNNER_TEMP/cv" && unzip -q ../cv.zip \
+          # Windows' Git Bash has no unzip; 7-Zip is on its runners.
+          if command -v unzip > /dev/null; then x="unzip -q"; else x="7z x -y -bso0"; fi
+          (cd "$RUNNER_TEMP/cv" && $x ../cv.zip \
             && for t in *.tar.gz; do [ -e "$t" ] && tar xzf "$t"; done; true)
           cv=$(find "$RUNNER_TEMP/cv" -type f \( -name clap-validator -o -name clap-validator.exe \) | head -n 1)
           chmod +x "$cv"
