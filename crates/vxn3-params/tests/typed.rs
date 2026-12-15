@@ -67,10 +67,11 @@ fn only_the_kick_and_toms_have_pitch_channel_and_glide() {
         Param::Voice(Voice::HighTom, VoiceParam::Glide).index(),
         Some(ParamIndex(u32::try_from(HOST_COUNT - 1).unwrap()))
     );
-    // A voice without it keeps it at Off.
+    // Off on every voice, with it or without (0070).
     let channel = |v| DEFAULTS[Param::Voice(v, VoiceParam::PitchChannel).slot()].to_bits();
-    assert_eq!(channel(Voice::Snare), 0f32.to_bits());
-    assert_eq!(channel(Voice::Kick), 2f32.to_bits());
+    for v in Voice::ALL {
+        assert_eq!(channel(v), 0f32.to_bits(), "{v:?}");
+    }
 }
 
 #[test]

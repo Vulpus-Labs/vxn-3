@@ -80,13 +80,13 @@
 )
 
 #let own-defaults = (
-  (voice: "Kick", sets: ("Pitch Channel 2", "Note 36", "Body Decay 400 ms", "Body Pitch Env 24 st", "Noise Level -24 dB", "Noise Decay 10 ms", "PCM Level -60 dB", "PCM Hit Kick",)),
+  (voice: "Kick", sets: ("Note 36", "Body Decay 400 ms", "Body Pitch Env 24 st", "Noise Level -24 dB", "Noise Decay 10 ms", "PCM Level -60 dB", "PCM Hit Kick",)),
   (voice: "Snare", sets: ("Note 38", "Body Decay 120 ms", "Noise Decay 180 ms", "PCM Level -18 dB", "Reverb Send 0.3",)),
   (voice: "Rim", sets: ("Note 37", "Body Decay 25 ms", "Body Detune 1×", "Noise Level -30 dB", "Noise Decay 8 ms", "PCM Level -18 dB", "PCM Hit Rim",)),
   (voice: "Clap", sets: ("Note 39", "Body Level -60 dB", "Noise Decay 200 ms", "Noise Bursts 4", "PCM Level -18 dB", "PCM Hit Clap", "Reverb Send 0.2",)),
-  (voice: "Low Tom", sets: ("Pitch Channel 3", "Note 41", "Body Decay 400 ms", "Noise Level -30 dB", "PCM Level -60 dB", "PCM Hit Tom",)),
-  (voice: "Mid Tom", sets: ("Pitch Channel 4", "Note 45", "Body Decay 350 ms", "Noise Level -30 dB", "PCM Level -60 dB", "PCM Hit Tom",)),
-  (voice: "High Tom", sets: ("Pitch Channel 5", "Note 48", "Body Decay 300 ms", "Noise Level -30 dB", "PCM Level -60 dB", "PCM Hit Tom",)),
+  (voice: "Low Tom", sets: ("Note 41", "Body Decay 400 ms", "Noise Level -30 dB", "PCM Level -60 dB", "PCM Hit Tom",)),
+  (voice: "Mid Tom", sets: ("Note 45", "Body Decay 350 ms", "Noise Level -30 dB", "PCM Level -60 dB", "PCM Hit Tom",)),
+  (voice: "High Tom", sets: ("Note 48", "Body Decay 300 ms", "Noise Level -30 dB", "PCM Level -60 dB", "PCM Hit Tom",)),
   (voice: "Closed Hat", sets: ("Note 42", "Choke Group 1", "Body Decay 50 ms", "Noise Filter High-pass", "Noise Tune 7000 Hz", "Noise Decay 50 ms", "PCM Level -60 dB",)),
   (voice: "Open Hat", sets: ("Note 46", "Choke Group 1", "Body Decay 450 ms", "Noise Filter High-pass", "Noise Tune 7000 Hz", "Noise Decay 450 ms", "PCM Level -60 dB",)),
   (voice: "Crash", sets: ("Note 49", "Body Level -12 dB", "Body Decay 1500 ms", "Noise Filter High-pass", "Noise Tune 5000 Hz", "Noise Decay 1500 ms", "PCM Hit Crash", "PCM Decay 2000 ms",)),

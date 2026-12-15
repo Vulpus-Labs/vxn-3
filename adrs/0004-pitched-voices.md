@@ -30,9 +30,12 @@ A note-on on that channel plays the voice at the note's own pitch,
 whatever the key; a bass line reads at true pitch in the piano roll.
 The user's choice (2026-12-08) over a split high range.
 
-- Defaults: kick 2, low tom 3, mid tom 4, high tom 5. Channel 10, the
-  General MIDI drum channel, is left alone, so a GM part sent there
-  still plays the note map.
+- Default: Off on all four (0070, the user, 2026-12-15). Pitching is
+  something the player turns on, so the note map plays on every channel
+  until they do. Until 0070 the defaults were kick 2, low tom 3, mid
+  tom 4, high tom 5; an outside review found a drum part on those
+  channels silently left the note map, which the manual had to explain
+  twice.
 - A note on a channel some voice pitches plays only the voices pitched
   on it; the note map is skipped for it. On any other channel, the note
   map plays as now. Two voices may share a channel; both play, as two
@@ -140,8 +143,8 @@ the other ten. On the faceplate in the voice panel (0041) of those four.
 
 - An instance plays drums and an 808 bass, or melodic toms, from one
   MIDI track per channel, at true pitch.
-- Channels 2–5 stop playing the note map by default. A part that sent
-  drums on those channels needs the voice's Pitch Channel set to Off.
+- A channel stops playing the note map only once a voice is set to
+  it; by default none is (0070).
 - The note map gains a channel table; the cost is a lookup per note.
 
 ## Open questions

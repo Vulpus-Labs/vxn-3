@@ -104,8 +104,23 @@ mod tests {
     }
 
     #[test]
-    fn the_kick_and_toms_are_pitched_on_channels_two_to_five() {
+    fn no_channel_is_pitched_by_default() {
         let map = NoteMap::new(&DEFAULTS);
+        assert!((0..16).all(|c| !map.is_pitched(c)));
+    }
+
+    #[test]
+    fn a_voice_is_pitched_on_the_channel_it_names() {
+        let mut values = DEFAULTS;
+        for (v, c) in [
+            (Voice::Kick, 2.0),
+            (Voice::LowTom, 3.0),
+            (Voice::MidTom, 4.0),
+            (Voice::HighTom, 5.0),
+        ] {
+            values[Param::Voice(v, VoiceParam::PitchChannel).slot()] = c;
+        }
+        let map = NoteMap::new(&values);
         let on = |c| map.pitched(c).collect::<Vec<_>>();
         assert_eq!(on(1), [Voice::Kick]);
         assert_eq!(on(2), [Voice::LowTom]);

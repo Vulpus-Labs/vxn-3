@@ -18,14 +18,12 @@ MIDI plays the right voices:
 #let note-default = every.find(p => p.name == "Note").default
 
 #table(
-  columns: (1fr, auto, auto),
-  align: (left, right, right),
-  table.header[*Voice*][*Note*][*Pitch channel*],
+  columns: (1fr, auto),
+  align: (left, right),
+  table.header[*Voice*][*Note*],
   ..voices.map(v => {
     let n = after(v.name, "Note ")
-    let c = after(v.name, "Pitch Channel ")
-    (v.name, if n == none { note-default } else { n },
-      if v.name in pitched { if c == none { "Off" } else { c } } else { "–" })
+    (v.name, if n == none { note-default } else { n })
   }).flatten(),
 )
 
@@ -47,19 +45,17 @@ offered to the host for automation.
 
 == MIDI channels
 
-The note map listens on every MIDI channel, except the channels that
-play the kick and toms at pitch (below): by default channels
-#pitched.map(n => after(n, "Pitch Channel ")).join(", ", last: " and ").
-So a drum part on channel 1, or on channel 10 as General MIDI uses,
-plays the note map. If a part on one of the pitch channels plays the
-wrong thing, set that voice's #legend[PITCH CH] to Off.
+The note map listens on every MIDI channel, so a drum part plays it
+on whichever channel it is sent, channel 10 as General MIDI uses
+included. The one exception is a channel you have set a voice to play
+at pitch (below): that channel then plays only the pitched voices.
 
 == Playing the kick and toms at pitch
 
 The #pitched.join(", ", last: " and ") can be played at the pitch of a
 note, for a bass line on the kick or melodies on the toms.
-Each has a #legend[PITCH CH] in its panel: Off, or a MIDI channel from 1
-to 16. Any note on that channel plays the voice with its body at the
+Each has a #legend[PITCH CH] in its panel: Off, as it starts, or a MIDI
+channel from 1 to 16. Any note on that channel plays the voice with its body at the
 note's pitch, whatever the key, so the part reads at true pitch in your
 piano roll. The same voice still plays at its own pitch from its
 #legend[NOTE] on every other channel, so a drum part and a bass part can

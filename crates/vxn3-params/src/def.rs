@@ -648,7 +648,6 @@ pub const VOICES: &[Voice] = &[
         base: 1000,
         body: Body::Kick,
         defaults: &[
-            ("pitch_channel", 2.0),
             ("note", 36.0),
             ("body_decay", 400.0),
             ("body_bend", 24.0),
@@ -711,7 +710,6 @@ pub const VOICES: &[Voice] = &[
         base: 1400,
         body: Body::BridgedT,
         defaults: &[
-            ("pitch_channel", 3.0),
             ("note", 41.0),
             ("body_decay", 400.0),
             ("noise_level", -30.0),
@@ -726,7 +724,6 @@ pub const VOICES: &[Voice] = &[
         base: 1500,
         body: Body::BridgedT,
         defaults: &[
-            ("pitch_channel", 4.0),
             ("note", 45.0),
             ("body_decay", 350.0),
             ("noise_level", -30.0),
@@ -741,7 +738,6 @@ pub const VOICES: &[Voice] = &[
         base: 1600,
         body: Body::BridgedT,
         defaults: &[
-            ("pitch_channel", 5.0),
             ("note", 48.0),
             ("body_decay", 300.0),
             ("noise_level", -30.0),

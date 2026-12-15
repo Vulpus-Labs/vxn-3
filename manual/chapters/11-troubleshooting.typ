@@ -28,9 +28,9 @@ please report it (below).
 - Press the pad. If the pad plays but your notes don't, the problem is
   the notes: check the voice's #legend[NOTE] in its panel, and watch
   whether the pad flashes when you play.
-- A part on MIDI channels 2 to 5 plays the kick and toms at pitch
-  (chapter 8), not the note map. Move the part to channel 1 or 10, or
-  set those voices' #legend[PITCH CH] to Off.
+- If you have set the kick's or a tom's #legend[PITCH CH], a part on
+  that channel plays the voice at pitch (chapter 8), not the note map.
+  Move the part to another channel, or set #legend[PITCH CH] to Off.
 - If you use the voices' outputs, check that the host is routing the
   ones you're listening to (chapter 9).
 

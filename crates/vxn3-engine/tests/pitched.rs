@@ -18,7 +18,8 @@ use vxn3_params::{Global, Param, Voice, VoiceParam};
 
 const SR: f32 = 48_000.0;
 
-/// The kick's and toms' default Pitch Channels, 0-based.
+/// The kick's and low tom's Pitch Channels here, 0-based: 2 and 3 as
+/// the player sets them (every voice's is Off by default, 0070).
 const KICK_CHANNEL: u8 = 1;
 const LOW_TOM_CHANNEL: u8 = 2;
 
@@ -26,11 +27,29 @@ fn set(e: &mut Drums, v: Voice, p: VoiceParam, x: f32) {
     e.set(Param::Voice(v, p), x);
 }
 
+/// A loaded engine with the kick on channel 2 and the low tom on 3.
+fn drums(sample_rate: f32) -> Drums {
+    let mut e = Drums::loaded(sample_rate);
+    set(
+        &mut e,
+        Voice::Kick,
+        VoiceParam::PitchChannel,
+        f32::from(KICK_CHANNEL + 1),
+    );
+    set(
+        &mut e,
+        Voice::LowTom,
+        VoiceParam::PitchChannel,
+        f32::from(LOW_TOM_CHANNEL + 1),
+    );
+    e
+}
+
 /// An engine with `voice`'s body alone at the voice's `kit`: dry, past
 /// the DAC, no pitch envelope, one resonator, a long decay; Tune and
 /// Body Tune well off 0, which a pitched hit must ignore.
 fn body_only(voice: Voice, kit: f32) -> Drums {
-    let mut e = Drums::loaded(SR);
+    let mut e = drums(SR);
     e.set(Param::Global(Global::BusMix), 0.0);
     set(&mut e, voice, VoiceParam::Kit, kit);
     for (p, x) in [
@@ -119,7 +138,7 @@ fn a_note_beyond_two_octaves_plays_at_the_nearest_end() {
 
 #[test]
 fn a_pitched_channel_plays_only_its_voices() {
-    let mut e = Drums::loaded(SR);
+    let mut e = drums(SR);
     let sounding = |e: &Drums, v| {
         e.slots(v)
             .iter()
@@ -142,7 +161,7 @@ fn a_pitched_channel_plays_only_its_voices() {
 
 #[test]
 fn pitched_hits_are_mono_and_note_hits_overlap() {
-    let mut e = Drums::loaded(SR);
+    let mut e = drums(SR);
     let states = |e: &Drums| e.slots(Voice::Kick).map(|s| s.state);
     e.note(on(KICK_CHANNEL, 33));
     render(&mut e, 480);
@@ -244,7 +263,7 @@ fn at_pitch_clock_the_clock_follows_the_note() {
         (0.0, low - f0, 25_000.0 - f0),
         (1.0, 25_000.0 - f0, low - f0),
     ] {
-        let mut e = Drums::loaded(SR96);
+        let mut e = drums(SR96);
         e.set(Param::Global(Global::BusMix), 0.0);
         for (p, x) in [
             (VoiceParam::NoiseLevel, -60.0),
@@ -288,7 +307,7 @@ fn a_pitched_toms_second_resonance_dies_first() {
     // On a note-map hit they fall together; on a pitched hit the second
     // falls 4× as fast, about 36 dB more over those 80 ms.
     let fall = |pitched: bool| {
-        let mut e = Drums::loaded(SR);
+        let mut e = drums(SR);
         e.set(Param::Global(Global::BusMix), 0.0);
         for (p, x) in [
             (VoiceParam::BodyDegrade, 0.0),
