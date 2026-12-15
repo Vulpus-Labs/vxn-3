@@ -1,3 +1,4 @@
+#import "../helpers.typ": legend
 #import "../generated/parameters.typ": globals, voices, every, few, own-defaults
 
 = Parameter reference
@@ -51,8 +52,26 @@ These only on the voices named.
 
 == Voices' own defaults
 
-Where a voice starts somewhere other than the table above.
+Where a voice starts somewhere other than the tables above.
+
+#let names = (every + few).map(p => p.name)
+#let is-param(s) = names.any(n => s.starts-with(n + " "))
+#for v in own-defaults [
+  #let sets = v.sets.filter(is-param)
+  #if sets.len() > 0 [- *#v.voice*: #sets.join(", ").]
+]
+
+== The kits' voicing
+
+Behind each voice's controls is its voicing: each layer's level,
+tuning, decay and filter, which ROM hit it plays, and its converter's
+design. These are not parameters. There is no control for them, the
+host can't see them and presets don't store them; a voice's
+#legend[KIT] sets them all, and #legend[DECAY], #legend[TUNE] and
+#legend[CHARACTER] move them from there. Each voice's voicing starts
+from this, and each kit changes what it needs:
 
 #for v in own-defaults [
-  - *#v.voice*: #v.sets.join(", ").
+  #let sets = v.sets.filter(s => not is-param(s))
+  #if sets.len() > 0 [- *#v.voice*: #sets.join(", ").]
 ]

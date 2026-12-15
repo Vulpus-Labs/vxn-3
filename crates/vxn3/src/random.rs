@@ -20,8 +20,6 @@ pub const VOICE_KIT_CHANCE: f32 = 0.1;
 /// What Master gives up on a varied sound, dB: the nudges together can
 /// lift a hit's peak about that far over its preset's.
 pub const HEADROOM_DB: f32 = 1.0;
-/// The chance any other stepped control (a wave, a filter, a hit) moves.
-pub const STEP_CHANCE: f32 = 0.1;
 
 /// What happens to a parameter.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -32,7 +30,8 @@ pub enum Rule {
     Preset,
     /// A Kit: moved by the kit rules.
     Kit,
-    /// Moved a little.
+    /// Moved a little: a continuous control (the bank's test checks
+    /// none is stepped).
     Vary,
 }
 
@@ -125,17 +124,8 @@ pub fn vary(
                 }
             }
             Rule::Vary => {
-                let positions = spec.position_labels().len();
-                if positions > 0 {
-                    if rng.chance(STEP_CHANCE) {
-                        #[allow(clippy::cast_precision_loss)]
-                        let step = spec.min + rng.below(positions) as f32;
-                        *x = spec.clamp(step);
-                    }
-                } else {
-                    let n = spec.normalize(*x) + (rng.unit() * 2.0 - 1.0) * NUDGE;
-                    *x = spec.denormalize(n.clamp(0.0, 1.0));
-                }
+                let n = spec.normalize(*x) + (rng.unit() * 2.0 - 1.0) * NUDGE;
+                *x = spec.denormalize(n.clamp(0.0, 1.0));
             }
         }
     }

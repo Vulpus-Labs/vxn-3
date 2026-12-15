@@ -278,6 +278,21 @@ mod random {
             .collect()
     }
 
+    /// Every control Random nudges is continuous: the stepped ones (Kit,
+    /// Mode, Sync, Division, Modern, the setup) each have their own rule
+    /// (0071).
+    #[test]
+    fn varies_only_continuous_controls() {
+        for (i, s) in PARAMS.iter().enumerate() {
+            let p = Param::from_index(ParamIndex(i as u32)).expect("a parameter");
+            assert!(
+                rule(p) != Rule::Vary || s.position_labels().is_empty(),
+                "{} is stepped: give it a rule in random::rule",
+                s.name
+            );
+        }
+    }
+
     #[test]
     fn keeps_the_setup_and_stays_in_range() {
         let before = setup();

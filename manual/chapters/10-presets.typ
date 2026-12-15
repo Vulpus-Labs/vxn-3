@@ -47,9 +47,9 @@ to a file of your choice and loading one from a file, and you can drop
 
 Random in the browser's footer makes a new kit from a factory one: it
 picks a factory preset at random and moves its sound a little. Tunings,
-decays, Character, the chain, the sends and the effects shift by small
-amounts; now and then the whole machine moves to another year, a voice
-takes a year of its own, or a wave, filter or ROM hit changes. Your
+decays, Character, the chain, the sends and the effects' knobs shift by
+small amounts; now and then the whole machine moves to another year, or
+a voice takes a year of its own. Your
 setup stays as it was: mute, solo, each voice's note, the pitch channels
 and the choke groups. The preset's levels, bus and sync settings are
 kept, with Master 1 dB lower to leave room for the peaks the changes

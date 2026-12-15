@@ -23,11 +23,26 @@ host parameters, and presets don't store them. Two things misled it:
 
 ## Acceptance criteria
 
-- [ ] Chapter 10's Random says what it does: which stepped controls can
+- [x] Chapter 10's Random says what it does: which stepped controls can
       move, if any do; `STEP_CHANCE`'s comment matches (or the constant
       goes if nothing stepped is varied).
-- [ ] The reference's kit and voice tables sit under a heading that says
+- [x] The reference's kit and voice tables sit under a heading that says
       they are the kits' voicing, set by the kit, with no control and
       not stored in presets.
-- [ ] No other chapter names a kit-voicing value as if it were a
+- [x] No other chapter names a kit-voicing value as if it were a
       control.
+
+## Close-out (2026-12-15)
+
+- Random never moved a stepped control: every stepped host parameter is
+  Keep, Preset or Kit in `random::rule`, so the `STEP_CHANCE` branch
+  was dead. It and the constant are gone; `Rule::Vary` nudges only, and
+  `tests/presets.rs` (`varies_only_continuous_controls`) fails, naming
+  the parameter, if a stepped one is ever ruled Vary.
+- Chapter 10's Random no longer mentions waves, filters or hits.
+- Chapter 12: "Voices' own defaults" lists only parameters (Note,
+  Choke Group, Reverb Send); a new "The kits' voicing" section says
+  what voicing is (no control, not seen by the host, not in presets)
+  and lists each voice's starting voicing under it.
+- No other chapter names a voicing value as a control (checked by
+  grep). `PARAMETERS.md` already separates "Set by the kits".
