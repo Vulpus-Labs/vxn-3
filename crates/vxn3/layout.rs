@@ -231,15 +231,27 @@ impl Plate {
         );
     }
 
-    /// A section: a panel with its title and an accent rule.
-    fn section(&mut self, x: f32, y: f32, w: f32, h: f32, title: &str, accent: &str) {
+    /// A section: a panel filled `fill`, with its title in `ink` and an
+    /// accent rule.
+    #[allow(clippy::too_many_arguments)]
+    fn section(
+        &mut self,
+        x: f32,
+        y: f32,
+        w: f32,
+        h: f32,
+        title: &str,
+        accent: &str,
+        fill: &str,
+        ink: &str,
+    ) {
         let _ = writeln!(
             self.art(),
-            "  <rect x=\"{x}\" y=\"{y}\" width=\"{w}\" height=\"{h}\" rx=\"5\" fill=\"{PANEL}\" stroke=\"{EDGE}\"/>\n  <rect x=\"{}\" y=\"{}\" width=\"18\" height=\"2\" fill=\"{accent}\"/>",
+            "  <rect x=\"{x}\" y=\"{y}\" width=\"{w}\" height=\"{h}\" rx=\"5\" fill=\"{fill}\" stroke=\"{EDGE}\" data-layer=\"panel\"/>\n  <rect x=\"{}\" y=\"{}\" width=\"18\" height=\"2\" fill=\"{accent}\"/>",
             x + 10.0,
             y + 19.0
         );
-        self.text(x + 34.0, y + 21.0, 10.0, accent, "start", 2.0, title);
+        self.text(x + 34.0, y + 21.0, 10.0, ink, "start", 2.0, title);
     }
 
     /// One control in a cell `w` wide whose top is `y`, centred on `cx`.
@@ -798,7 +810,7 @@ fn column(p: &mut Plate) {
     render(p, 1);
     p.end_page();
     y += h + 8.0;
-    p.section(RX, y, RW, PY + PH - y, "BUS", BUS);
+    p.section(RX, y, RW, PY + PH - y, "BUS", BUS, PANEL, BUS);
     p.regions.push(("bus", [RX, y, RW, PY + PH - y]));
     let row = 56.0;
     p.grid(
@@ -1027,7 +1039,19 @@ fn mixer(p: &mut Plate) {
 fn voice_panel(p: &mut Plate, n: usize, voice: &Voice) {
     p.begin_page("voice", n);
     let (cw, ch, knob) = (RW / 4.0, 68.0, 32.0);
-    p.section(RX, PY, RW, VPH, &def_name(voice), GROUPS[group(voice)]);
+    // The panel in its group's wash, as its strip is in the mixer; the
+    // title dark, as the group colour on the panel was too faint to read.
+    let accent = GROUPS[group(voice)];
+    p.section(
+        RX,
+        PY,
+        RW,
+        VPH,
+        &def_name(voice),
+        accent,
+        &wash(accent),
+        INK,
+    );
     let top = PY + 26.0;
     // Its kit, the length and balance of its layers, its note.
     p.grid(

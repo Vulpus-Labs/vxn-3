@@ -525,7 +525,9 @@ def print_art(plate):
             sx, sy, sw, sh = num(e, "x"), num(e, "y"), num(e, "width"), num(e, "height")
             x, y, w, h = mm_rect(sx, sy, sw, sh)
             r = num(e, "rx") * K
-            big = fill in (PANEL, MIXER)
+            # A section's panel, whatever its fill (a voice's is its
+            # group's wash).
+            big = fill in (PANEL, MIXER) or e.get("data-layer") == "panel"
             well = fill == WELL
             # A group's wash (0074): printed on the mixer, under its wells.
             tint = e.get("data-layer") == "tint"

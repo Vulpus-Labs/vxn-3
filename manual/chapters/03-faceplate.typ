@@ -55,7 +55,8 @@ The mixer has a strip for each of the fourteen voices, in the order
 tinted its own colour, with a coloured line over the names: the drums
 (kick to clap) in orange, the toms in magenta, the hats and cymbals in
 blue, and the percussion (cowbell, claves and tambourine) in green. The
-voice panel's title takes the selected voice's group colour.
+voice panel is tinted the selected voice's group colour, as its strip
+is, with a bar of that colour beside its name.
 
 From the top, each strip has:
 
