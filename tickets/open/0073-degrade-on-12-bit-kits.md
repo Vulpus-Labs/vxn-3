@@ -65,7 +65,7 @@ Findings:
   quantised before its envelope, so 4 bits on a sine leaves harmonics
   about 26 dB down whatever the hit: 4 bits instead of 8 adds ~4 dB.
 - *To 4* breaks 1990's rim (it quantises to silence as it decays) and
-  makes 1983's cymbals gentler (6 to 4, not 2), which the user liked.
+  makes 1983's cymbals gentler (6 to 4, not 2).
 - Listening renders (clean, current at 1, to 4 at 1; each twice) for
   the kick, toms and cowbell at 1987–1990 were made for the user.
 
