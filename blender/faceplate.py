@@ -527,7 +527,9 @@ def print_art(plate):
             r = num(e, "rx") * K
             big = fill in (PANEL, MIXER)
             well = fill == WELL
-            z = 0.02 if big else 0.04 if well else 0.05
+            # A group's wash (0074): printed on the mixer, under its wells.
+            tint = e.get("data-layer") == "tint"
+            z = 0.02 if big else 0.03 if tint else 0.04 if well else 0.05
             if big:
                 # A page's body over its section (it hides the other
                 # pages' art in the SVG; here only one page is built):

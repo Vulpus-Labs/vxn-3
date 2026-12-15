@@ -42,13 +42,14 @@ const EDGE: &str = "#6a6d72";
 const WELL: &str = "#1a1b1e";
 /// The mixer's panel.
 const MIXER: &str = "#808286";
+/// The rule between the mixer's groups (0074).
+const GROUP_RULE: &str = "#3f4146";
 
 const BODY: &str = "#e0a24a";
 const NOISE: &str = "#7fb7c9";
 const PCM: &str = "#c98fae";
 const DAC: &str = "#9bc27a";
 const CHAIN: &str = "#cfc9bd";
-const VOICE: &str = "#17181b";
 const REVERB: &str = "#2f4a9e";
 const ECHO: &str = "#7a5c0c";
 const BUS: &str = "#a8441c";
@@ -567,6 +568,40 @@ fn short(voice: &Voice) -> (&'static str, &'static str) {
     }
 }
 
+/// The mixer's groups (0074), in the strips' order: each voice's group,
+/// and the group's colour. The first three are the header's bars'.
+const GROUPS: [&str; 4] = ["#c8641a", "#a8457f", "#2c7fa3", "#5f8a3a"];
+
+/// `voice`'s group, an index into [`GROUPS`].
+fn group(voice: &Voice) -> usize {
+    match voice.key {
+        "kick" | "snare" | "rim" | "clap" => 0,
+        "low_tom" | "mid_tom" | "high_tom" => 1,
+        "closed_hat" | "open_hat" | "crash" | "ride" => 2,
+        "cowbell" | "claves" | "tambourine" => 3,
+        other => {
+            panic!("voice `{other}` has no group: add it to group() in crates/vxn3/layout.rs")
+        }
+    }
+}
+
+/// The mixer's grey washed with `color`, as a solid ink: the share of
+/// the colour in a group's strips.
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)] // 0..=255
+fn wash(color: &str) -> String {
+    const SHARE: f32 = 0.08;
+    let channel = |hex: &str, i: usize| {
+        f32::from(u8::from_str_radix(&hex[1 + 2 * i..3 + 2 * i], 16).unwrap())
+    };
+    let mixed: Vec<String> = (0..3)
+        .map(|i| {
+            let c = channel(MIXER, i) * (1.0 - SHARE) + channel(color, i) * SHARE;
+            format!("{:02x}", c.round() as u8)
+        })
+        .collect();
+    format!("#{}", mixed.concat())
+}
+
 fn header(p: &mut Plate) {
     let _ = writeln!(
         p.art(),
@@ -852,13 +887,50 @@ fn mixer(p: &mut Plate) {
         p.art(),
         "  <rect x=\"{PX}\" y=\"{PY}\" width=\"{PW}\" height=\"{PH}\" rx=\"5\" fill=\"{MIXER}\" stroke=\"{EDGE}\"/>"
     );
+    // The groups (0074): each a wash of its colour over its strips (a
+    // tint, printed under the wells), a stripe of it over the names,
+    // and a darker rule between groups.
+    let mut first = 0;
+    while first < def::VOICES.len() {
+        let n = group(&def::VOICES[first]);
+        let last = (first..def::VOICES.len())
+            .take_while(|&i| group(&def::VOICES[i]) == n)
+            .last()
+            .unwrap();
+        let (x0, x1) = (PX + SW * first as f32, PX + SW * (last + 1) as f32);
+        let _ = writeln!(
+            p.art(),
+            "  <rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"3\" fill=\"{}\" data-layer=\"tint\"/>",
+            x0 + 2.0,
+            PY + 3.0,
+            x1 - x0 - 4.0,
+            PH - 6.0,
+            wash(GROUPS[n])
+        );
+        let _ = writeln!(
+            p.art(),
+            "  <rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"2\" fill=\"{}\"/>",
+            x0 + 4.0,
+            PY + 6.0,
+            x1 - x0 - 8.0,
+            GROUPS[n]
+        );
+        first = last + 1;
+    }
     for (i, voice) in def::VOICES.iter().enumerate() {
         let x = PX + SW * i as f32;
         let cx = x + SW / 2.0;
         if i > 0 {
+            let between = group(voice) != group(&def::VOICES[i - 1]);
+            let (w, fill) = if between {
+                (2.0, GROUP_RULE)
+            } else {
+                (1.0, EDGE)
+            };
             let _ = writeln!(
                 p.art(),
-                "  <rect x=\"{x}\" y=\"{}\" width=\"1\" height=\"{}\" fill=\"{EDGE}\"/>",
+                "  <rect x=\"{}\" y=\"{}\" width=\"{w}\" height=\"{}\" fill=\"{fill}\"/>",
+                x - w / 2.0 + 0.5,
                 PY + 8.0,
                 PH - 16.0
             );
@@ -955,7 +1027,7 @@ fn mixer(p: &mut Plate) {
 fn voice_panel(p: &mut Plate, n: usize, voice: &Voice) {
     p.begin_page("voice", n);
     let (cw, ch, knob) = (RW / 4.0, 68.0, 32.0);
-    p.section(RX, PY, RW, VPH, &def_name(voice), VOICE);
+    p.section(RX, PY, RW, VPH, &def_name(voice), GROUPS[group(voice)]);
     let top = PY + 26.0;
     // Its kit, the length and balance of its layers, its note.
     p.grid(

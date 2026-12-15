@@ -50,6 +50,14 @@
   <rect x="1074" y="510" width="16" height="92" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="1082" y="613" font-size="7" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">OUT</text>
   <rect x="16" y="48" width="784" height="576" rx="5" fill="#808286" stroke="#6a6d72"/>
+  <rect x="18" y="51" width="220" height="570" rx="3" fill="#86807d" data-layer="tint"/>
+  <rect x="20" y="54" width="216" height="2" fill="#c8641a"/>
+  <rect x="242" y="51" width="164" height="570" rx="3" fill="#837d85" data-layer="tint"/>
+  <rect x="244" y="54" width="160" height="2" fill="#a8457f"/>
+  <rect x="410" y="51" width="220" height="570" rx="3" fill="#798288" data-layer="tint"/>
+  <rect x="412" y="54" width="216" height="2" fill="#2c7fa3"/>
+  <rect x="634" y="51" width="164" height="570" rx="3" fill="#7d8380" data-layer="tint"/>
+  <rect x="636" y="54" width="160" height="2" fill="#5f8a3a"/>
   <text x="44" y="66" font-size="8.5" fill="#17181b" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KICK</text>
   <rect x="20" y="70" width="48" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <circle cx="44" cy="113" r="17" fill="#1a1b1e" stroke="#6a6d72"/>
@@ -137,7 +145,7 @@
   <rect x="192" y="496" width="24" height="100" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <rect x="218" y="496" width="14" height="100" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="212" y="611" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
-  <rect x="240" y="56" width="1" height="560" fill="#6a6d72"/>
+  <rect x="239.5" y="56" width="2" height="560" fill="#3f4146"/>
   <text x="268" y="66" font-size="8.5" fill="#17181b" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LO TOM</text>
   <rect x="244" y="70" width="48" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <circle cx="268" cy="113" r="17" fill="#1a1b1e" stroke="#6a6d72"/>
@@ -203,7 +211,7 @@
   <rect x="360" y="496" width="24" height="100" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <rect x="386" y="496" width="14" height="100" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="380" y="611" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
-  <rect x="408" y="56" width="1" height="560" fill="#6a6d72"/>
+  <rect x="407.5" y="56" width="2" height="560" fill="#3f4146"/>
   <text x="436" y="66" font-size="8.5" fill="#17181b" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CL HAT</text>
   <rect x="412" y="70" width="48" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <circle cx="436" cy="113" r="17" fill="#1a1b1e" stroke="#6a6d72"/>
@@ -291,7 +299,7 @@
   <rect x="584" y="496" width="24" height="100" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <rect x="610" y="496" width="14" height="100" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="604" y="611" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
-  <rect x="632" y="56" width="1" height="560" fill="#6a6d72"/>
+  <rect x="631.5" y="56" width="2" height="560" fill="#3f4146"/>
   <text x="660" y="66" font-size="8.5" fill="#17181b" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">C.BELL</text>
   <rect x="636" y="70" width="48" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <circle cx="660" cy="113" r="17" fill="#1a1b1e" stroke="#6a6d72"/>
@@ -405,8 +413,8 @@
 </g>
 <g id="page.voice.0">
   <rect x="816" y="48" width="288" height="236" rx="5" fill="#84868a" stroke="#6a6d72"/>
-  <rect x="826" y="67" width="18" height="2" fill="#17181b"/>
-  <text x="850" y="69" font-size="10" fill="#17181b" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">KICK</text>
+  <rect x="826" y="67" width="18" height="2" fill="#c8641a"/>
+  <text x="850" y="69" font-size="10" fill="#c8641a" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">KICK</text>
   <rect x="819" y="87" width="66" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="852" y="120" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
   <circle cx="924" cy="96" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
@@ -435,8 +443,8 @@
 </g>
 <g id="page.voice.1">
   <rect x="816" y="48" width="288" height="236" rx="5" fill="#84868a" stroke="#6a6d72"/>
-  <rect x="826" y="67" width="18" height="2" fill="#17181b"/>
-  <text x="850" y="69" font-size="10" fill="#17181b" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">SNARE</text>
+  <rect x="826" y="67" width="18" height="2" fill="#c8641a"/>
+  <text x="850" y="69" font-size="10" fill="#c8641a" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">SNARE</text>
   <rect x="819" y="87" width="66" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="852" y="120" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
   <circle cx="924" cy="96" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
@@ -461,8 +469,8 @@
 </g>
 <g id="page.voice.2">
   <rect x="816" y="48" width="288" height="236" rx="5" fill="#84868a" stroke="#6a6d72"/>
-  <rect x="826" y="67" width="18" height="2" fill="#17181b"/>
-  <text x="850" y="69" font-size="10" fill="#17181b" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">RIM</text>
+  <rect x="826" y="67" width="18" height="2" fill="#c8641a"/>
+  <text x="850" y="69" font-size="10" fill="#c8641a" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">RIM</text>
   <rect x="819" y="87" width="66" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="852" y="120" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
   <circle cx="924" cy="96" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
@@ -487,8 +495,8 @@
 </g>
 <g id="page.voice.3">
   <rect x="816" y="48" width="288" height="236" rx="5" fill="#84868a" stroke="#6a6d72"/>
-  <rect x="826" y="67" width="18" height="2" fill="#17181b"/>
-  <text x="850" y="69" font-size="10" fill="#17181b" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CLAP</text>
+  <rect x="826" y="67" width="18" height="2" fill="#c8641a"/>
+  <text x="850" y="69" font-size="10" fill="#c8641a" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CLAP</text>
   <rect x="819" y="87" width="66" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="852" y="120" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
   <circle cx="924" cy="96" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
@@ -513,8 +521,8 @@
 </g>
 <g id="page.voice.4">
   <rect x="816" y="48" width="288" height="236" rx="5" fill="#84868a" stroke="#6a6d72"/>
-  <rect x="826" y="67" width="18" height="2" fill="#17181b"/>
-  <text x="850" y="69" font-size="10" fill="#17181b" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">LOW TOM</text>
+  <rect x="826" y="67" width="18" height="2" fill="#a8457f"/>
+  <text x="850" y="69" font-size="10" fill="#a8457f" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">LOW TOM</text>
   <rect x="819" y="87" width="66" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="852" y="120" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
   <circle cx="924" cy="96" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
@@ -543,8 +551,8 @@
 </g>
 <g id="page.voice.5">
   <rect x="816" y="48" width="288" height="236" rx="5" fill="#84868a" stroke="#6a6d72"/>
-  <rect x="826" y="67" width="18" height="2" fill="#17181b"/>
-  <text x="850" y="69" font-size="10" fill="#17181b" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">MID TOM</text>
+  <rect x="826" y="67" width="18" height="2" fill="#a8457f"/>
+  <text x="850" y="69" font-size="10" fill="#a8457f" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">MID TOM</text>
   <rect x="819" y="87" width="66" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="852" y="120" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
   <circle cx="924" cy="96" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
@@ -573,8 +581,8 @@
 </g>
 <g id="page.voice.6">
   <rect x="816" y="48" width="288" height="236" rx="5" fill="#84868a" stroke="#6a6d72"/>
-  <rect x="826" y="67" width="18" height="2" fill="#17181b"/>
-  <text x="850" y="69" font-size="10" fill="#17181b" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">HIGH TOM</text>
+  <rect x="826" y="67" width="18" height="2" fill="#a8457f"/>
+  <text x="850" y="69" font-size="10" fill="#a8457f" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">HIGH TOM</text>
   <rect x="819" y="87" width="66" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="852" y="120" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
   <circle cx="924" cy="96" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
@@ -603,8 +611,8 @@
 </g>
 <g id="page.voice.7">
   <rect x="816" y="48" width="288" height="236" rx="5" fill="#84868a" stroke="#6a6d72"/>
-  <rect x="826" y="67" width="18" height="2" fill="#17181b"/>
-  <text x="850" y="69" font-size="10" fill="#17181b" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CLOSED HAT</text>
+  <rect x="826" y="67" width="18" height="2" fill="#2c7fa3"/>
+  <text x="850" y="69" font-size="10" fill="#2c7fa3" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CLOSED HAT</text>
   <rect x="819" y="87" width="66" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="852" y="120" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
   <circle cx="924" cy="96" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
@@ -629,8 +637,8 @@
 </g>
 <g id="page.voice.8">
   <rect x="816" y="48" width="288" height="236" rx="5" fill="#84868a" stroke="#6a6d72"/>
-  <rect x="826" y="67" width="18" height="2" fill="#17181b"/>
-  <text x="850" y="69" font-size="10" fill="#17181b" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">OPEN HAT</text>
+  <rect x="826" y="67" width="18" height="2" fill="#2c7fa3"/>
+  <text x="850" y="69" font-size="10" fill="#2c7fa3" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">OPEN HAT</text>
   <rect x="819" y="87" width="66" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="852" y="120" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
   <circle cx="924" cy="96" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
@@ -655,8 +663,8 @@
 </g>
 <g id="page.voice.9">
   <rect x="816" y="48" width="288" height="236" rx="5" fill="#84868a" stroke="#6a6d72"/>
-  <rect x="826" y="67" width="18" height="2" fill="#17181b"/>
-  <text x="850" y="69" font-size="10" fill="#17181b" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CRASH</text>
+  <rect x="826" y="67" width="18" height="2" fill="#2c7fa3"/>
+  <text x="850" y="69" font-size="10" fill="#2c7fa3" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CRASH</text>
   <rect x="819" y="87" width="66" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="852" y="120" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
   <circle cx="924" cy="96" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
@@ -681,8 +689,8 @@
 </g>
 <g id="page.voice.10">
   <rect x="816" y="48" width="288" height="236" rx="5" fill="#84868a" stroke="#6a6d72"/>
-  <rect x="826" y="67" width="18" height="2" fill="#17181b"/>
-  <text x="850" y="69" font-size="10" fill="#17181b" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">RIDE</text>
+  <rect x="826" y="67" width="18" height="2" fill="#2c7fa3"/>
+  <text x="850" y="69" font-size="10" fill="#2c7fa3" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">RIDE</text>
   <rect x="819" y="87" width="66" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="852" y="120" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
   <circle cx="924" cy="96" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
@@ -707,8 +715,8 @@
 </g>
 <g id="page.voice.11">
   <rect x="816" y="48" width="288" height="236" rx="5" fill="#84868a" stroke="#6a6d72"/>
-  <rect x="826" y="67" width="18" height="2" fill="#17181b"/>
-  <text x="850" y="69" font-size="10" fill="#17181b" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">COWBELL</text>
+  <rect x="826" y="67" width="18" height="2" fill="#5f8a3a"/>
+  <text x="850" y="69" font-size="10" fill="#5f8a3a" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">COWBELL</text>
   <rect x="819" y="87" width="66" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="852" y="120" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
   <circle cx="924" cy="96" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
@@ -733,8 +741,8 @@
 </g>
 <g id="page.voice.12">
   <rect x="816" y="48" width="288" height="236" rx="5" fill="#84868a" stroke="#6a6d72"/>
-  <rect x="826" y="67" width="18" height="2" fill="#17181b"/>
-  <text x="850" y="69" font-size="10" fill="#17181b" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CLAVES</text>
+  <rect x="826" y="67" width="18" height="2" fill="#5f8a3a"/>
+  <text x="850" y="69" font-size="10" fill="#5f8a3a" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">CLAVES</text>
   <rect x="819" y="87" width="66" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="852" y="120" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
   <circle cx="924" cy="96" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
@@ -759,8 +767,8 @@
 </g>
 <g id="page.voice.13">
   <rect x="816" y="48" width="288" height="236" rx="5" fill="#84868a" stroke="#6a6d72"/>
-  <rect x="826" y="67" width="18" height="2" fill="#17181b"/>
-  <text x="850" y="69" font-size="10" fill="#17181b" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">TAMBOURINE</text>
+  <rect x="826" y="67" width="18" height="2" fill="#5f8a3a"/>
+  <text x="850" y="69" font-size="10" fill="#5f8a3a" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">TAMBOURINE</text>
   <rect x="819" y="87" width="66" height="20" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="852" y="120" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">KIT</text>
   <circle cx="924" cy="96" r="20" fill="#1a1b1e" stroke="#6a6d72"/>

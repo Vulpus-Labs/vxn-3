@@ -51,7 +51,13 @@ The mixer has a strip for each of the fourteen voices, in the order
 #legend[KICK], #legend[SNARE], #legend[RIM], #legend[CLAP],
 #legend[LO TOM], #legend[MID TOM], #legend[HI TOM], #legend[CL HAT],
 #legend[OP HAT], #legend[CRASH], #legend[RIDE], #legend[C.BELL],
-#legend[CLAVES] and #legend[TAMB]. From the top, each strip has:
+#legend[CLAVES] and #legend[TAMB]. The strips are in four groups, each
+tinted its own colour, with a coloured line over the names: the drums
+(kick to clap) in orange, the toms in magenta, the hats and cymbals in
+blue, and the percussion (cowbell, claves and tambourine) in green. The
+voice panel's title takes the selected voice's group colour.
+
+From the top, each strip has:
 
 - *The pad.* Clicking it plays the voice and selects it, showing its
   controls in the panel at the top right. A click plays at a moderate
