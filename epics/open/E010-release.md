@@ -27,3 +27,7 @@ fixed from the first public build.
 | 0067 | 0.1.0: tagged, built, on downloads.vulpuslabs.com |
 | 0068 | vxn-3's pages on vulpuslabs.com |
 | 0069 | The header's name and the effects' layout |
+| 0070 | Pitch channels Off by default |
+| 0071 | The manual's Random, and the kits' voicing named as such |
+| 0072 | Outputs: a voice out of the main mix, and an effects return |
+| 0073 | Degrade heard on the 12-bit kits' kick and toms |

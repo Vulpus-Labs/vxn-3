@@ -27,3 +27,4 @@ Decisions: ADR 0001 §9.
 | 0050 | A light grey plate with navy knobs, and the reverb mode a bat lever |
 | 0051 | The faceplate lit from above |
 | 0063 | faceplate.py importable, with lamps a script can light |
+| 0074 | The mixer's voices grouped and colour-coded |
