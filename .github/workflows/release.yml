@@ -141,6 +141,20 @@ jobs:
           fi
           cargo silkscreen bundle vxn3-plugin $flags
 
+      # The tool reports only that the validator failed: run it again
+      # and show how it exited (an exception code says it crashed, e.g.
+      # on unload, after its tests passed).
+      - name: How the validator exited (Windows, on failure)
+        if: failure() && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $v = "target/silkscreen-vst3/vxn3-plugin/validator/bin/Release/validator.exe"
+          & $v target/bundled/vxn-3.vst3 *> validator.log
+          $code = $LASTEXITCODE
+          Get-Content validator.log -Tail 30
+          "validator exit code: $code (0x{0:X8})" -f $code
+          exit 1
+
       # A VST3 whose static library wasn't taken in still links and
       # still passes for a bundle, with an empty factory: check the
       # plugin's id is in the binary.
