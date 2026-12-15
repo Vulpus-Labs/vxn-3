@@ -796,6 +796,9 @@ def controls(plate, o):
         elif kind == "button" and name.startswith("mix_") and name.endswith("_mute"):
             voice = name[len("mix_"):-len("_mute")]
             lit = UNHEARD if VOICES.index(voice) in o.unheard else None
+        elif kind == "toggle" and (name.endswith("_main") or name.startswith("fx_main_")) and not o.bake:
+            # To Main (0072) is on by default: lit, as the editor shows it.
+            lit = RING
         control_key(e, o, lit)
     for e in plate.controls:
         cid = e.get("id", "")
@@ -821,8 +824,8 @@ def controls(plate, o):
             meter(name, sx, sy, sw, sh, level, down=name == "bus_gr", bake=o.bake, live=o.live)
         elif kind == "dropdown":
             # What each shows at its default: the choke group None, the
-            # kick's pitch channel 2, a kit 1984.
-            shown = "NONE" if name.endswith("choke") else "2" if name.endswith("pitch_channel") else "1984"
+            # pitch channel Off (0070), a kit 1984.
+            shown = "NONE" if name.endswith("choke") else "OFF" if name.endswith("pitch_channel") else "1984"
             display(sx, sy, sw, sh, shown, bake=o.bake)
         elif kind == "preset":
             display(sx, sy, sw, sh, "‹        INIT        ›", bake=o.bake)

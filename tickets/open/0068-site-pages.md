@@ -27,3 +27,14 @@ videos), and a manual page with the PDF, as the other products have.
   render as its cover, `faceplate.py -- --view top`). The render's
   displays now show their defaults (the kick's pitch channel 2, not
   1984).
+
+## Progress (2026-12-15)
+
+- Both faceplate images re-rendered after 0070–0075: the manual's
+  cover (`faceplate.py -- --view top`) and the product page's (the
+  editor at 2×, `cargo test -p vxn3 --test editor manual_figures --
+  --ignored`, `target/manual/figures/page0.png`). The hardware render's
+  pitch channel now shows OFF and the TO MAIN keys are lit, as their
+  defaults; it shows the group colours, the FX tabs and PLAY.
+- The manual PDF on the site predates 0070–0075: rebuild it with
+  `VXN3_VERSION=0.1.0 manual/build.sh` before deploying.
