@@ -15,7 +15,7 @@ release checked and published, and the six zips with their
 
 ## Acceptance criteria
 
-- [ ] Version 0.1.0; `CHANGELOG.md` begun.
+- [x] Version 0.1.0; `CHANGELOG.md` begun.
 - [ ] Each zip installs and loads in a host on its platform (the user
       on macOS; the others as far as can be checked).
 - [ ] The zips fetched through the public URLs match `SHA256SUMS`; the

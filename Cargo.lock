@@ -34,7 +34,7 @@ checksum = "175571dd1d178ced59193a6fc02dde1b972eb0bc56c892cde9beeceac5bf0f6b"
 
 [[package]]
 name = "audibility-measure"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "silkscreen-bridge",
  "vxn3-dsp",
@@ -250,7 +250,7 @@ checksum = "be1e0bca6c3637f992fc1cc7cbc52a78c1ef6db076dbf1059c4323d6a2048376"
 
 [[package]]
 name = "degradation-measure"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "vxn3-dsp",
 ]
@@ -1340,7 +1340,7 @@ dependencies = [
 
 [[package]]
 name = "tape-measure"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "vxn3-dsp",
 ]
@@ -1534,7 +1534,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "vxn3"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "silkscreen",
  "silkscreen-bridge",
@@ -1546,11 +1546,11 @@ dependencies = [
 
 [[package]]
 name = "vxn3-dsp"
-version = "0.0.1"
+version = "0.1.0"
 
 [[package]]
 name = "vxn3-engine"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "silkscreen-bridge",
  "vxn3-dsp",
@@ -1559,14 +1559,14 @@ dependencies = [
 
 [[package]]
 name = "vxn3-params"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "silkscreen-bridge",
 ]
 
 [[package]]
 name = "vxn3-plugin"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "silkscreen",
  "silkscreen-clap",
