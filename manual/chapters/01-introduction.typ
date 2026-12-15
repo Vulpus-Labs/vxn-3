@@ -55,7 +55,8 @@ From there each voice feeds three places:
 The reverb's and the echo's returns are added to the voices' sum, and
 everything goes through the *bus*: a soft clipper, then a compressor
 ("glue"), then the master level, to the main stereo output. Each voice
-also has a stereo output of its own, dry, for mixing in your host
+also has a stereo output of its own, dry, and the reverb and echo
+share one, for mixing in your host
 (chapter 9).
 
 == This manual
@@ -70,7 +71,7 @@ also has a stereo output of its own, dry, for mixing in your host
   [6 Degrade], [Building the machine cheaper: fewer bits, a slower clock, looser analogue.],
   [7 Effects and bus], [The gated reverb, the tape echo and the bus.],
   [8 Notes and MIDI], [The note map, learning notes, and playing the kick and toms at pitch.],
-  [9 Outputs], [The main output and the outputs per voice.],
+  [9 Outputs], [The main output, the outputs per voice and the effects', and To Main.],
   [10 Presets], [The factory bank and saving your own.],
   [11 Troubleshooting], [Common problems, and how to report one.],
   [12 Reference], [Every parameter, its range and default.],

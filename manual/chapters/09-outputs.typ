@@ -3,9 +3,10 @@
 
 = Outputs
 
-vxn-3 has #(voices.len() + 1) stereo outputs: the main output, then one
-for each voice, named after it and in the mixer's order
-(#voices.map(v => v.name).join(", ")).
+vxn-3 has #(voices.len() + 2) stereo outputs: the main output, one for
+each voice, named after it and in the mixer's order
+(#voices.map(v => v.name).join(", ")), and last the effects' output,
+_FX_.
 
 == The main output
 
@@ -25,19 +26,39 @@ Each voice's output carries what that voice adds to the mix:
 - dry: no reverb and no echo;
 - not through the bus or #legend[MASTER].
 
-Each is delayed to line up exactly with the main output.
+== The effects' output
 
-The main output keeps carrying every voice whether or not you use the
-voices' outputs: a voice's output is a copy, not a tap that takes the
-voice out of the main mix. Lowering or muting a voice silences it in
-both places, so you can't remove one voice from the main output alone.
-That leaves two ways of working:
+The FX output carries what the gated reverb and the tape echo add to
+the mix: the reverb after #legend[RETURN], the echo after its
+#legend[LEVEL]. Like the voices' outputs it doesn't pass through the
+bus or #legend[MASTER].
 
-- Use the voices' outputs for every voice and leave the main output
-  unused (or muted in your host), adding reverb and echo with your
-  host's own effects.
-- Keep the main output as your kit, and bring a voice's own output up
-  beside it for parallel processing: a crushed or compressed copy of
+All these outputs are delayed to line up exactly with the main output.
+
+== To Main
+
+A voice's own output is a copy: by default the voice also plays in the
+main output. Each voice's panel has a #legend[TO MAIN] switch. Turn it
+off and the voice leaves the main output and the bus, and plays on its
+own output alone. Its reverb and echo sends still reach the effects.
+
+The effects have the same switch, #legend[TO MAIN] at the bottom left
+of both the reverb's and the echo's page. Off, the reverb and echo
+leave the main output and play on the FX output alone.
+
+#legend[TO MAIN] off on a voice whose output your host doesn't route
+silences it, so check the routing first. The common setups:
+
+- *The kick on its own, the rest through the bus.* Turn the kick's
+  #legend[TO MAIN] off and route its output to a channel of its own.
+  The main output keeps everything else, with the reverb, echo and bus.
+- *Everything apart.* Turn off #legend[TO MAIN] on every voice and on
+  the effects; the main output falls silent, and each voice and the
+  effects have their own outputs. Use your host's compression across
+  them if you want the bus's glue: on separate outputs the compressor
+  no longer pushes the reverb down under the drums.
+- *Parallel processing.* Leave #legend[TO MAIN] on and bring a voice's
+  own output up beside the main one: a crushed or compressed copy of
   the kick blended under the mix, say.
 
 == Routing in a host
@@ -52,7 +73,7 @@ are similar:
 + Process each voice on its own channel with your host's EQ,
   compression and effects.
 
-In the VST3 version all fifteen outputs are reported to the host as
+In the VST3 version all #(voices.len() + 2) outputs are reported to the host as
 main outputs.
 
 vxn-3 renders every output whether or not your host connects it, so

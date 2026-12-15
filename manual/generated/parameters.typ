@@ -25,6 +25,7 @@
   (id: 607, name: "Echo Level", range: "-60 dB .. 6 dB", default: "0 dB", automatable: true),
   (id: 501, name: "Modern", range: "Off / On", default: "Off", automatable: true),
   (id: 304, name: "Degrade", range: "0 .. 1", default: "0", automatable: true),
+  (id: 2, name: "FX to Main", range: "Off / On", default: "On", automatable: false),
 )
 
 #let voices = (
@@ -62,6 +63,7 @@
   (id: 76, name: "Decay", range: "-2 oct .. 2 oct, bipolar", default: "0 oct", automatable: true),
   (id: 77, name: "Character", range: "-1 .. 1, bipolar", default: "0", automatable: true),
   (id: 78, name: "Echo Send", range: "0 .. 1", default: "0", automatable: true),
+  (id: 82, name: "To Main", range: "Off / On", default: "On", automatable: false),
 )
 
 #let few = (

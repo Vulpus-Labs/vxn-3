@@ -29,6 +29,7 @@ Generated from `crates/vxn3-params/src/def.rs` by its tests (`VXN3_BLESS=1 cargo
 | 607 | Echo Level | -60 dB .. 6 dB | 0 dB |
 | 501 | Modern | Off / On | Off |
 | 304 | Degrade | 0 .. 1 | 0 |
+| 2 | FX to Main (patch state) | Off / On | On |
 
 ## Every voice's
 
@@ -70,6 +71,7 @@ A voice's parameter's id is the voice's base plus the offset; its name is the vo
 | 76 | Decay | -2 oct .. 2 oct, bipolar | 0 oct |
 | 77 | Character | -1 .. 1, bipolar | 0 |
 | 78 | Echo Send | 0 .. 1 | 0 |
+| 82 | To Main (patch state) | Off / On | On |
 
 ## A few voices'
 

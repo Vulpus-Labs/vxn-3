@@ -632,8 +632,13 @@ impl VoiceState {
             }
             // The engine hears mute and solo across the kit
             // (`set_heard`), and plays a kit's values through the rest.
-            // The engine routes a pitched voice's channel (the note map).
-            VoiceParam::Mute | VoiceParam::Solo | VoiceParam::Kit | VoiceParam::PitchChannel => {}
+            // The engine routes a pitched voice's channel (the note map)
+            // and the voice's output (To Main).
+            VoiceParam::Mute
+            | VoiceParam::Solo
+            | VoiceParam::Kit
+            | VoiceParam::PitchChannel
+            | VoiceParam::Main => {}
             VoiceParam::Glide => self.glide_ms = value,
             VoiceParam::Pan => self.pan.set(value),
             VoiceParam::Send => self.send.set(value),

@@ -341,6 +341,9 @@ pub const VOICE: &[Param] = &[
     Param::new("glide", "Glide", 81, lin(0.0, 500.0, 0.0))
         .unit("ms", 0)
         .only(PITCHED),
+    // routing (0072): off, the voice leaves the main mix and the bus and
+    // plays on its own output alone; its sends still feed the effects
+    Param::new("main", "To Main", 82, toggle(true)).patch_state(),
 ];
 
 /// The voices a note can pitch (ADR 0004).
@@ -471,6 +474,9 @@ pub const GLOBAL: &[Param] = &[
     // 300–302 were the snare's Weight, Crack and Size, now its
     // Character's, and 303 Era (all retired, kept in the ledger)
     Param::new("degrade", "Degrade", 304, lin(0.0, 1.0, 0.0)),
+    // routing (0072): off, the reverb's and echo's returns leave the bus
+    // and play on the FX output alone
+    Param::new("fx_main", "FX to Main", 2, toggle(true)).patch_state(),
 ];
 
 /// A voice's body model (ADR 0001 §3).

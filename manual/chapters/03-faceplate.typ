@@ -16,8 +16,8 @@ browser.
   Windows and Linux), returns a knob to its default.
 - *Faders*: drag the cap, or click the track to jump there. Shift,
   double-click and Cmd-click work as on the knobs.
-- *Buttons* (#legend[M], #legend[S], #legend[SYNC], #legend[MODERN]) latch
-  on and off with a click.
+- *Buttons* (#legend[M], #legend[S], #legend[SYNC], #legend[MODERN],
+  #legend[TO MAIN]) latch on and off with a click.
 - *Displays* (#legend[KIT], #legend[CHOKE], #legend[PITCH CH]) open a list
   of choices when clicked.
 - *The lever* (the reverb's #legend[MODE]): click above or below its

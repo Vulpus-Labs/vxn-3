@@ -16,8 +16,12 @@
 //!
 //! Handed more than the main pair, the engine puts each voice on its own
 //! pair after it, in [`Voice::ALL`]'s order: what the voice adds to the
-//! mix (after its chain, level and pan), dry, delayed to line up with
-//! the main output, which is unchanged (ADR 0001 §7, multi-out).
+//! mix (after its chain, level and pan), dry; then the effects' pair,
+//! what the reverb and echo add to the bus's input. All are delayed to
+//! line up with the main output, which doesn't change for them (ADR 0001
+//! §7, multi-out). A voice with To Main off, and the effects with FX to
+//! Main off, leave the main output and play on their own pairs alone
+//! (0072).
 
 pub mod balance;
 mod body;
@@ -59,9 +63,9 @@ pub const LATENCY: u32 = VOICES_LATENCY + bus::Bus::LATENCY as u32;
 /// The most samples rendered at once; longer host blocks are split.
 pub const BLOCK: usize = 64;
 
-/// The channels a host hands for every output: the main pair, then a pair
-/// for each voice.
-pub const OUTPUT_CHANNELS: usize = 2 + 2 * Voice::ALL.len();
+/// The channels a host hands for every output: the main pair, a pair
+/// for each voice, then the effects' pair.
+pub const OUTPUT_CHANNELS: usize = 2 + 2 * Voice::ALL.len() + 2;
 
 /// How fast the master level glides.
 const SMOOTH_MS: f32 = 5.0;
@@ -89,6 +93,12 @@ pub struct Drums {
     send: [f32; BLOCK],
     /// The voices' echo sends, summed.
     echo_send: [f32; BLOCK],
+    /// The reverb's and echo's returns, this block: left, right.
+    fx: [[f32; BLOCK]; 2],
+    /// The effects' output's delay, as a voice's.
+    fx_delays: [Delay; 2],
+    /// How many samples the effects' output has been silent.
+    fx_quiet: usize,
     /// A voice's layers' sums, while it renders.
     layers: [[f32; BLOCK]; LAYERS],
     /// Whether the host's transport was playing last block.
@@ -133,6 +143,9 @@ impl Drums {
             right: [0.0; BLOCK],
             send: [0.0; BLOCK],
             echo_send: [0.0; BLOCK],
+            fx: [[0.0; BLOCK]; 2],
+            fx_delays: [Delay::new(bus::Bus::LATENCY), Delay::new(bus::Bus::LATENCY)],
+            fx_quiet: usize::MAX,
             layers: [[0.0; BLOCK]; LAYERS],
             playing: false,
             meters: [[0.0; 2]; meters::COUNT],
@@ -297,10 +310,17 @@ impl Drums {
         self.reverb.hold_ms()
     }
 
+    /// Whether `voice` plays in the main mix (To Main).
+    fn to_main(&self, voice: Voice) -> bool {
+        self.values[Param::Voice(voice, VoiceParam::Main).slot()] >= 0.5
+    }
+
     /// Render `left` and `right` (the same length, at most [`BLOCK`]).
-    /// `n` samples into `left` and `right`; with `apart`, each voice's own
-    /// into `outs` too.
+    /// `n` samples into `left` and `right`, and the effects' into `fx`;
+    /// with `apart`, each voice's own into `outs` too.
     fn render(&mut self, n: usize, apart: bool) {
+        let mains = Voice::ALL.map(|v| self.to_main(v));
+        let fx_main = self.values[Param::Global(Global::FxMain).slot()] >= 0.5;
         let (left, right) = (&mut self.left[..n], &mut self.right[..n]);
         let send = &mut self.send[..n];
         let echo = &mut self.echo_send[..n];
@@ -308,8 +328,8 @@ impl Drums {
         right.fill(0.0);
         send.fill(0.0);
         echo.fill(0.0);
-        for (v, [ol, or]) in self.voices.iter_mut().zip(&mut self.outs) {
-            if apart {
+        for ((v, [ol, or]), main) in self.voices.iter_mut().zip(&mut self.outs).zip(mains) {
+            if apart || !main {
                 // Rendered alone, then added: the sum is the same, bit for
                 // bit, as each voice added in turn.
                 let (ol, or) = (&mut ol[..n], &mut or[..n]);
@@ -322,11 +342,13 @@ impl Drums {
                     &mut self.layers,
                     &self.table,
                 );
-                for (s, x) in left.iter_mut().zip(&*ol) {
-                    *s += x;
-                }
-                for (s, x) in right.iter_mut().zip(&*or) {
-                    *s += x;
+                if main {
+                    for (s, x) in left.iter_mut().zip(&*ol) {
+                        *s += x;
+                    }
+                    for (s, x) in right.iter_mut().zip(&*or) {
+                        *s += x;
+                    }
                 }
             } else {
                 v.render(
@@ -338,8 +360,20 @@ impl Drums {
                 );
             }
         }
-        self.reverb.render(send, left, right, &self.table);
-        self.echo.render(echo, left, right);
+        let [fl, fr] = &mut self.fx;
+        let (fl, fr) = (&mut fl[..n], &mut fr[..n]);
+        fl.fill(0.0);
+        fr.fill(0.0);
+        self.reverb.render(send, fl, fr, &self.table);
+        self.echo.render(echo, fl, fr);
+        if fx_main {
+            for (s, x) in left.iter_mut().zip(&*fl) {
+                *s += x;
+            }
+            for (s, x) in right.iter_mut().zip(&*fr) {
+                *s += x;
+            }
+        }
         self.bus.process(left, right);
         // The meters, each the largest since the editor last took them.
         let mut raise = |n: usize, peak: [f32; 2]| {
@@ -363,11 +397,12 @@ impl Drums {
 }
 
 impl Drums {
-    /// Each voice's own output, this block's `n` samples, through its
-    /// delay into its pair of `channels` from `at`; the channels past
-    /// them silent. A voice silent longer than the delay writes silence.
+    /// Each voice's own output, then the effects', this block's `n`
+    /// samples, through its delay into its pair of `channels` from `at`;
+    /// the channels past them silent.
     fn write_outs(&mut self, channels: &mut [&mut [f32]], at: usize, n: usize) {
         let (pairs, rest) = channels.split_at_mut(2 * Voice::ALL.len());
+        let (fx, rest) = rest.split_at_mut(2);
         for c in rest {
             c[at..at + n].fill(0.0);
         }
@@ -377,19 +412,33 @@ impl Drums {
             .zip(&mut self.out_delays)
             .zip(&mut self.out_quiet)
         {
-            let silent = out.iter().all(|c| c[..n].iter().all(|&x| x == 0.0));
-            *quiet = if silent { quiet.saturating_add(n) } else { 0 };
-            if *quiet > bus::Bus::LATENCY + n {
-                for c in pair {
-                    c[at..at + n].fill(0.0);
-                }
-                continue;
-            }
-            for ((c, o), d) in pair.iter_mut().zip(out).zip(delays.iter_mut()) {
-                for (y, &x) in c[at..at + n].iter_mut().zip(&o[..n]) {
-                    *y = d.tick(x);
-                }
-            }
+            write_pair(pair, out, delays, quiet, at, n);
+        }
+        write_pair(fx, &self.fx, &mut self.fx_delays, &mut self.fx_quiet, at, n);
+    }
+}
+
+/// `out`'s `n` samples through `delays` into `pair` from `at`. A pair
+/// silent longer than its delay writes silence and leaves the delay be.
+fn write_pair(
+    pair: &mut [&mut [f32]],
+    out: &[[f32; BLOCK]; 2],
+    delays: &mut [Delay; 2],
+    quiet: &mut usize,
+    at: usize,
+    n: usize,
+) {
+    let silent = out.iter().all(|c| c[..n].iter().all(|&x| x == 0.0));
+    *quiet = if silent { quiet.saturating_add(n) } else { 0 };
+    if *quiet > bus::Bus::LATENCY + n {
+        for c in pair {
+            c[at..at + n].fill(0.0);
+        }
+        return;
+    }
+    for ((c, o), d) in pair.iter_mut().zip(out).zip(delays.iter_mut()) {
+        for (y, &x) in c[at..at + n].iter_mut().zip(&o[..n]) {
+            *y = d.tick(x);
         }
     }
 }
@@ -511,6 +560,10 @@ impl Engine for Drums {
             d.clear();
         }
         self.out_quiet = [usize::MAX; Voice::ALL.len()];
+        for d in &mut self.fx_delays {
+            d.clear();
+        }
+        self.fx_quiet = usize::MAX;
         self.reverb.reset();
         self.echo.reset();
         self.bus.reset();

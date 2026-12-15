@@ -37,22 +37,49 @@ Proposal, to settle in ADR 0001 §7:
 
 ## Acceptance criteria
 
-- [ ] ADR 0001 §7 updated: the per-voice Main switch, FX to Main and
+- [x] ADR 0001 §7 updated: the per-voice Main switch, FX to Main and
       the FX port.
-- [ ] `def.rs`: the per-voice Main and the global FX to Main appended
+- [x] `def.rs`: the per-voice Main and the global FX to Main appended
       at the end of the table, ids in the ledger; PARAMETERS.md
       re-blessed. Random keeps both (`Rule::Keep`: routing is the
       player's setup).
-- [ ] Engine: with FX to Main off, the returns reach the FX port only.
-- [ ] Engine: a voice with Main off is summed into its own port only;
+- [x] Engine: with FX to Main off, the returns reach the FX port only.
+- [x] Engine: a voice with Main off is summed into its own port only;
       no allocation or locking; the FX port delayed to line up with the
       main output like the voices'.
-- [ ] Ports: sixteen stereo outputs, the FX port named and last; the
+- [x] Ports: sixteen stereo outputs, the FX port named and last; the
       VST3 bundle validates.
-- [ ] Faceplate: Main in the voice's panel (or strip), FX to Main by
+- [x] Faceplate: Main in the voice's panel (or strip), FX to Main by
       the effects' outputs; re-baked, snapshots re-blessed.
-- [ ] Tests: Main off removes the voice from the main output and leaves
+- [x] Tests: Main off removes the voice from the main output and leaves
       its own output unchanged; the FX port carries the effects only;
       FX to Main off removes them from the main output and leaves the
       FX port unchanged.
-- [ ] Manual chapter 9 rewritten around the two common setups.
+- [x] Manual chapter 9 rewritten around the two common setups.
+
+## Close-out (2026-12-15)
+
+- Parameters: per voice `main`, "To Main", offset 82; global `fx_main`,
+  "FX to Main", id 2. Both toggles, on by default, patch state (not
+  automated). Ledger +15 lines.
+- Engine (`Drums::render`): a voice renders alone when it is apart or
+  To Main is off, and joins the main sum only with To Main on. The
+  reverb and echo render into `fx` each block; it goes to the FX pair
+  through its own bus-latency delay (`write_pair`, shared with the
+  voices') and, with FX to Main on, into the sum before the bus.
+  `OUTPUT_CHANNELS` 32; the plugin's ports end in "FX", with a
+  compile-time check that ports and channels agree.
+- `tests/outputs.rs`: the main output is voices plus effects; To Main
+  off leaves the voice's own output (and the others') bit for bit and
+  takes it out of the main; it still feeds the reverb; FX to Main off
+  leaves the FX pair bit for bit and takes the effects out of the main;
+  everything off, the main output is silent. The existing bit-for-bit
+  test (main pair alone against all ports) still holds.
+- Random keeps both switches (`Rule::Keep`).
+- Faceplate: TO MAIN at the end of the voice panel's last row; TO MAIN
+  at the bottom left of both effects pages (`fx_main_0`, `fx_main_1`).
+  Re-baked (no overlaps), snapshots and the factory bank re-blessed.
+- Cost: within noise (ADR 0001 §7). VST3 validator: 47 passed, 16
+  output buses.
+- Manual: chapter 9 rewritten (the FX output, To Main, three setups);
+  chapters 1 and 3 mention them.

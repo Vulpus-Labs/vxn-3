@@ -1,6 +1,7 @@
 # Every parameter id ever issued, with its key. Never delete or change a line:
 # a retired id stays here so it is never given to another parameter.
 1 master
+2 fx_main
 100 reverb_mode
 101 gate_hold
 102 gate_sync
@@ -113,6 +114,7 @@
 1079 kick.pcm_round_robin
 1080 kick.pitch_channel
 1081 kick.glide
+1082 kick.main
 1100 snare.level
 1101 snare.pan
 1102 snare.tune
@@ -179,6 +181,7 @@
 1177 snare.character
 1178 snare.echo_send
 1179 snare.pcm_round_robin
+1182 snare.main
 1200 rim.level
 1201 rim.pan
 1202 rim.tune
@@ -245,6 +248,7 @@
 1277 rim.character
 1278 rim.echo_send
 1279 rim.pcm_round_robin
+1282 rim.main
 1300 clap.level
 1301 clap.pan
 1302 clap.tune
@@ -311,6 +315,7 @@
 1377 clap.character
 1378 clap.echo_send
 1379 clap.pcm_round_robin
+1382 clap.main
 1400 low_tom.level
 1401 low_tom.pan
 1402 low_tom.tune
@@ -379,6 +384,7 @@
 1479 low_tom.pcm_round_robin
 1480 low_tom.pitch_channel
 1481 low_tom.glide
+1482 low_tom.main
 1500 mid_tom.level
 1501 mid_tom.pan
 1502 mid_tom.tune
@@ -447,6 +453,7 @@
 1579 mid_tom.pcm_round_robin
 1580 mid_tom.pitch_channel
 1581 mid_tom.glide
+1582 mid_tom.main
 1600 high_tom.level
 1601 high_tom.pan
 1602 high_tom.tune
@@ -515,6 +522,7 @@
 1679 high_tom.pcm_round_robin
 1680 high_tom.pitch_channel
 1681 high_tom.glide
+1682 high_tom.main
 1700 closed_hat.level
 1701 closed_hat.pan
 1702 closed_hat.tune
@@ -581,6 +589,7 @@
 1777 closed_hat.character
 1778 closed_hat.echo_send
 1779 closed_hat.pcm_round_robin
+1782 closed_hat.main
 1800 open_hat.level
 1801 open_hat.pan
 1802 open_hat.tune
@@ -647,6 +656,7 @@
 1877 open_hat.character
 1878 open_hat.echo_send
 1879 open_hat.pcm_round_robin
+1882 open_hat.main
 1900 crash.level
 1901 crash.pan
 1902 crash.tune
@@ -713,6 +723,7 @@
 1977 crash.character
 1978 crash.echo_send
 1979 crash.pcm_round_robin
+1982 crash.main
 2000 ride.level
 2001 ride.pan
 2002 ride.tune
@@ -779,6 +790,7 @@
 2077 ride.character
 2078 ride.echo_send
 2079 ride.pcm_round_robin
+2082 ride.main
 2100 cowbell.level
 2101 cowbell.pan
 2102 cowbell.tune
@@ -845,6 +857,7 @@
 2177 cowbell.character
 2178 cowbell.echo_send
 2179 cowbell.pcm_round_robin
+2182 cowbell.main
 2200 claves.level
 2201 claves.pan
 2202 claves.tune
@@ -911,6 +924,7 @@
 2277 claves.character
 2278 claves.echo_send
 2279 claves.pcm_round_robin
+2282 claves.main
 2300 tambourine.level
 2301 tambourine.pan
 2302 tambourine.tune
@@ -977,3 +991,4 @@
 2377 tambourine.character
 2378 tambourine.echo_send
 2379 tambourine.pcm_round_robin
+2382 tambourine.main

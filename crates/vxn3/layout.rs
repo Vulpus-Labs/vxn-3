@@ -693,6 +693,19 @@ fn column(p: &mut Plate) {
     let ry = top + ch;
     let col = |n: usize| RX + cw * n as f32 + cw / 2.0;
     let sync_y = top + 44.0;
+    // On both pages, at the bottom left: whether the effects' returns
+    // reach the bus or play on the FX output alone (0072).
+    let to_main = |p: &mut Plate, n: usize| {
+        p.control(
+            &Item {
+                name: format!("fx_main_{n}"),
+                ..g("fx_main", "TO MAIN")
+            },
+            col(1),
+            ry,
+            k,
+        );
+    };
     // Page 0: the reverb; its mode at the top right, over its meter,
     // its return beside the meter.
     p.begin_page("fx", 0);
@@ -709,6 +722,7 @@ fn column(p: &mut Plate) {
     p.control(&g("reverb_mode", "MODE"), col(4), top, k);
     p.control(&g("return_hp", "RET HP"), col(2), ry, k);
     p.control(&g("return_level", "RETURN"), col(3), ry, k);
+    to_main(p, 0);
     p.meter(
         "return_out",
         "MeterSource::Engine(meters::RETURN)",
@@ -736,6 +750,7 @@ fn column(p: &mut Plate) {
     p.control(&g("echo_sync", "SYNC"), col(0), sync_y, k);
     p.control(&g("echo_drive", "DRIVE"), col(2), ry, k);
     p.control(&g("echo_level", "LEVEL"), col(3), ry, k);
+    to_main(p, 1);
     p.meter(
         "echo_out",
         "MeterSource::Engine(meters::ECHO)",
@@ -994,6 +1009,14 @@ fn voice_panel(p: &mut Plate, n: usize, voice: &Voice) {
         ]);
     }
     p.grid(&last, RX, top + 2.0 * ch, 4, cw, ch, knob);
+    // Its routing at the row's end, under learn: off, it plays on its
+    // own output alone (0072).
+    p.control(
+        &v(voice, "", "main", "TO MAIN"),
+        RX + 3.5 * cw,
+        top + 2.0 * ch,
+        knob,
+    );
     // Over the art, its render: the panel and its edge.
     p.rendered(
         &format!("page.voice.{n}"),

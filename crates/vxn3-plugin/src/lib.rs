@@ -11,16 +11,19 @@ use vxn3_engine::Drums;
 use vxn3_params::def;
 
 /// A stereo output per voice beside the main mix, named as the voice, in
-/// the engine's order (ADR 0001 §7, multi-out).
-const PORTS: [&str; def::VOICES.len()] = {
-    let mut names = [""; def::VOICES.len()];
+/// the engine's order, then the effects' (ADR 0001 §7, multi-out; 0072).
+const PORTS: [&str; def::VOICES.len() + 1] = {
+    let mut names = ["FX"; def::VOICES.len() + 1];
     let mut i = 0;
-    while i < names.len() {
+    while i < def::VOICES.len() {
         names[i] = def::VOICES[i].name;
         i += 1;
     }
     names
 };
+
+// The ports are the engine's channels, a pair each after the main pair.
+const _: () = assert!(2 + 2 * PORTS.len() == vxn3_engine::OUTPUT_CHANNELS);
 
 /// The plugin.
 #[derive(Debug)]

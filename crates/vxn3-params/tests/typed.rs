@@ -56,7 +56,7 @@ fn only_the_kick_and_toms_have_pitch_channel_and_glide() {
         assert!(v.has(VoiceParam::Level));
     }
     // After every voice's parameters, voice by voice.
-    let last_every = Param::Voice(Voice::Tambourine, VoiceParam::EchoSend)
+    let last_every = Param::Voice(Voice::Tambourine, VoiceParam::Main)
         .index()
         .unwrap();
     let first_few = Param::Voice(Voice::Kick, VoiceParam::PitchChannel)

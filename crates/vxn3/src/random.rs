@@ -45,8 +45,10 @@ pub fn rule(param: Param) -> Rule {
             | VoiceParam::Solo
             | VoiceParam::Note
             | VoiceParam::PitchChannel
-            | VoiceParam::Choke,
-        ) => Rule::Keep,
+            | VoiceParam::Choke
+            | VoiceParam::Main,
+        )
+        | Param::Global(Global::FxMain) => Rule::Keep,
         Param::Voice(_, VoiceParam::Kit) | Param::Global(Global::Kit) => Rule::Kit,
         Param::Voice(_, VoiceParam::Level)
         | Param::Global(
