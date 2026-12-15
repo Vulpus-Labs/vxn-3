@@ -22,10 +22,6 @@
   <rect x="710" y="16" width="56" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="738" y="28" font-size="7" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">INIT</text>
   <rect x="816" y="292" width="288" height="178" rx="5" fill="#84868a" stroke="#6a6d72"/>
-  <rect x="824" y="300" width="20" height="16" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
-  <text x="850" y="313" font-size="10" fill="#2f4a9e" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">GATED REVERB</text>
-  <rect x="970" y="300" width="20" height="16" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
-  <text x="996" y="313" font-size="10" fill="#7a5c0c" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">TAPE ECHO</text>
   <rect x="816" y="478" width="288" height="146" rx="5" fill="#84868a" stroke="#6a6d72" data-layer="panel"/>
   <rect x="826" y="497" width="18" height="2" fill="#a8441c"/>
   <text x="850" y="499" font-size="10" fill="#a8441c" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">BUS</text>
@@ -367,49 +363,59 @@
   <text x="772" y="611" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
   <image href="render/plate.png" x="0" y="0" width="1120" height="640"/>
 <g id="page.fx.0">
-  <rect x="818" y="319" width="284" height="149" fill="#84868a"/>
-  <circle cx="844.8" cy="342" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
-  <text x="844.8" y="373" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">HOLD</text>
-  <circle cx="902.39996" cy="342" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
-  <text x="902.39996" y="373" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">RELEASE</text>
-  <circle cx="960" cy="342" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
-  <text x="960" y="373" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DENSITY</text>
-  <rect x="829.8" y="378" width="30" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
-  <text x="844.8" y="409" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SYNC</text>
-  <text x="1086.2001" y="336" font-size="6.5" fill="#2e3035" text-anchor="start" letter-spacing="0" font-family="'Jost*'" font-weight="500">PLT</text>
-  <text x="1086.2001" y="359" font-size="6.5" fill="#2e3035" text-anchor="start" letter-spacing="0" font-family="'Jost*'" font-weight="500">NL</text>
-  <text x="1075.2001" y="373" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">MODE</text>
+  <rect x="818" y="294" width="284" height="174" fill="#84868a"/>
+  <rect x="824" y="300" width="20" height="16" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="850" y="313" font-size="10" fill="#2f4a9e" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">GATED REVERB</text>
+  <rect x="824" y="319" width="130" height="2" fill="#2f4a9e"/>
+  <rect x="970" y="300" width="20" height="16" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="996" y="313" font-size="10" fill="#5c5f66" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">TAPE ECHO</text>
+  <circle cx="844.8" cy="346" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="844.8" y="377" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">HOLD</text>
+  <circle cx="902.39996" cy="346" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="902.39996" y="377" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">RELEASE</text>
+  <circle cx="960" cy="346" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="960" y="377" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DENSITY</text>
+  <text x="1028.6" y="340" font-size="6.5" fill="#2e3035" text-anchor="start" letter-spacing="0" font-family="'Jost*'" font-weight="500">PLT</text>
+  <text x="1028.6" y="363" font-size="6.5" fill="#2e3035" text-anchor="start" letter-spacing="0" font-family="'Jost*'" font-weight="500">NL</text>
+  <text x="1017.6" y="377" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">MODE</text>
+  <rect x="829.8" y="408" width="30" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="844.8" y="439" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SYNC</text>
+  <rect x="887.39996" y="408" width="30" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="902.39996" y="439" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TO MAIN</text>
   <circle cx="960" cy="416" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="960" y="447" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">RET HP</text>
   <circle cx="1017.6" cy="416" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="1017.6" y="447" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">RETURN</text>
-  <rect x="887.39996" y="408" width="30" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
-  <text x="902.39996" y="439" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TO MAIN</text>
-  <rect x="1067.2" y="398" width="16" height="48" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
-  <text x="1075.2" y="457" font-size="7" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">OUT</text>
-  <image href="render/page.fx.0.png" x="818" y="319" width="284" height="149"/>
+  <rect x="1067.2001" y="326" width="16" height="110" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="1075.2001" y="447" font-size="7" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">OUT</text>
+  <image href="render/page.fx.0.png" x="818" y="294" width="284" height="174"/>
 </g>
 <g id="page.fx.1">
-  <rect x="818" y="319" width="284" height="149" fill="#84868a"/>
-  <circle cx="844.8" cy="342" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
-  <text x="844.8" y="373" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TIME</text>
-  <circle cx="902.39996" cy="342" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
-  <text x="902.39996" y="373" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">FEEDBACK</text>
-  <circle cx="960" cy="342" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
-  <text x="960" y="373" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TONE</text>
-  <circle cx="1017.6" cy="342" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
-  <text x="1017.6" y="373" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">WOW</text>
-  <rect x="829.8" y="378" width="30" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
-  <text x="844.8" y="409" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SYNC</text>
+  <rect x="818" y="294" width="284" height="174" fill="#84868a"/>
+  <rect x="824" y="300" width="20" height="16" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="850" y="313" font-size="10" fill="#5c5f66" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">GATED REVERB</text>
+  <rect x="970" y="300" width="20" height="16" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="996" y="313" font-size="10" fill="#7a5c0c" text-anchor="start" letter-spacing="2" font-family="'Jost*'" font-weight="500">TAPE ECHO</text>
+  <rect x="970" y="319" width="74" height="2" fill="#7a5c0c"/>
+  <circle cx="844.8" cy="346" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="844.8" y="377" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TIME</text>
+  <circle cx="902.39996" cy="346" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="902.39996" y="377" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">FEEDBACK</text>
+  <circle cx="960" cy="346" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="960" y="377" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TONE</text>
+  <circle cx="1017.6" cy="346" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="1017.6" y="377" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">WOW</text>
+  <rect x="829.8" y="408" width="30" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="844.8" y="439" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">SYNC</text>
+  <rect x="887.39996" y="408" width="30" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="902.39996" y="439" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TO MAIN</text>
   <circle cx="960" cy="416" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="960" y="447" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">DRIVE</text>
   <circle cx="1017.6" cy="416" r="20" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="1017.6" y="447" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">LEVEL</text>
-  <rect x="887.39996" y="408" width="30" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
-  <text x="902.39996" y="439" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TO MAIN</text>
-  <rect x="1067.2" y="398" width="16" height="48" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
-  <text x="1075.2" y="457" font-size="7" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">OUT</text>
-  <image href="render/page.fx.1.png" x="818" y="319" width="284" height="149"/>
+  <rect x="1067.2001" y="326" width="16" height="110" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="1075.2001" y="447" font-size="7" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">OUT</text>
+  <image href="render/page.fx.1.png" x="818" y="294" width="284" height="174"/>
 </g>
 <g id="page.voice.0">
   <rect x="816" y="48" width="288" height="236" rx="5" fill="#86807d" stroke="#6a6d72" data-layer="panel"/>
@@ -439,6 +445,8 @@
   <text x="996" y="263" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">GLIDE</text>
   <rect x="1053" y="224" width="30" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="1068" y="255" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TO MAIN</text>
+  <rect x="1055" y="53" width="38" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="1051" y="66" font-size="8" fill="#2e3035" text-anchor="end" letter-spacing="1" font-family="'Jost*'" font-weight="500">PLAY</text>
   <image href="render/page.voice.0.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.1">
@@ -465,6 +473,8 @@
   <text x="852" y="256" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
   <rect x="1053" y="224" width="30" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="1068" y="255" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TO MAIN</text>
+  <rect x="1055" y="53" width="38" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="1051" y="66" font-size="8" fill="#2e3035" text-anchor="end" letter-spacing="1" font-family="'Jost*'" font-weight="500">PLAY</text>
   <image href="render/page.voice.1.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.2">
@@ -491,6 +501,8 @@
   <text x="852" y="256" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
   <rect x="1053" y="224" width="30" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="1068" y="255" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TO MAIN</text>
+  <rect x="1055" y="53" width="38" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="1051" y="66" font-size="8" fill="#2e3035" text-anchor="end" letter-spacing="1" font-family="'Jost*'" font-weight="500">PLAY</text>
   <image href="render/page.voice.2.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.3">
@@ -517,6 +529,8 @@
   <text x="852" y="256" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
   <rect x="1053" y="224" width="30" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="1068" y="255" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TO MAIN</text>
+  <rect x="1055" y="53" width="38" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="1051" y="66" font-size="8" fill="#2e3035" text-anchor="end" letter-spacing="1" font-family="'Jost*'" font-weight="500">PLAY</text>
   <image href="render/page.voice.3.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.4">
@@ -547,6 +561,8 @@
   <text x="996" y="263" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">GLIDE</text>
   <rect x="1053" y="224" width="30" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="1068" y="255" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TO MAIN</text>
+  <rect x="1055" y="53" width="38" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="1051" y="66" font-size="8" fill="#2e3035" text-anchor="end" letter-spacing="1" font-family="'Jost*'" font-weight="500">PLAY</text>
   <image href="render/page.voice.4.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.5">
@@ -577,6 +593,8 @@
   <text x="996" y="263" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">GLIDE</text>
   <rect x="1053" y="224" width="30" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="1068" y="255" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TO MAIN</text>
+  <rect x="1055" y="53" width="38" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="1051" y="66" font-size="8" fill="#2e3035" text-anchor="end" letter-spacing="1" font-family="'Jost*'" font-weight="500">PLAY</text>
   <image href="render/page.voice.5.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.6">
@@ -607,6 +625,8 @@
   <text x="996" y="263" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">GLIDE</text>
   <rect x="1053" y="224" width="30" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="1068" y="255" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TO MAIN</text>
+  <rect x="1055" y="53" width="38" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="1051" y="66" font-size="8" fill="#2e3035" text-anchor="end" letter-spacing="1" font-family="'Jost*'" font-weight="500">PLAY</text>
   <image href="render/page.voice.6.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.7">
@@ -633,6 +653,8 @@
   <text x="852" y="256" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
   <rect x="1053" y="224" width="30" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="1068" y="255" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TO MAIN</text>
+  <rect x="1055" y="53" width="38" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="1051" y="66" font-size="8" fill="#2e3035" text-anchor="end" letter-spacing="1" font-family="'Jost*'" font-weight="500">PLAY</text>
   <image href="render/page.voice.7.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.8">
@@ -659,6 +681,8 @@
   <text x="852" y="256" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
   <rect x="1053" y="224" width="30" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="1068" y="255" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TO MAIN</text>
+  <rect x="1055" y="53" width="38" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="1051" y="66" font-size="8" fill="#2e3035" text-anchor="end" letter-spacing="1" font-family="'Jost*'" font-weight="500">PLAY</text>
   <image href="render/page.voice.8.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.9">
@@ -685,6 +709,8 @@
   <text x="852" y="256" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
   <rect x="1053" y="224" width="30" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="1068" y="255" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TO MAIN</text>
+  <rect x="1055" y="53" width="38" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="1051" y="66" font-size="8" fill="#2e3035" text-anchor="end" letter-spacing="1" font-family="'Jost*'" font-weight="500">PLAY</text>
   <image href="render/page.voice.9.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.10">
@@ -711,6 +737,8 @@
   <text x="852" y="256" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
   <rect x="1053" y="224" width="30" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="1068" y="255" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TO MAIN</text>
+  <rect x="1055" y="53" width="38" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="1051" y="66" font-size="8" fill="#2e3035" text-anchor="end" letter-spacing="1" font-family="'Jost*'" font-weight="500">PLAY</text>
   <image href="render/page.voice.10.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.11">
@@ -737,6 +765,8 @@
   <text x="852" y="256" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
   <rect x="1053" y="224" width="30" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="1068" y="255" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TO MAIN</text>
+  <rect x="1055" y="53" width="38" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="1051" y="66" font-size="8" fill="#2e3035" text-anchor="end" letter-spacing="1" font-family="'Jost*'" font-weight="500">PLAY</text>
   <image href="render/page.voice.11.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.12">
@@ -763,6 +793,8 @@
   <text x="852" y="256" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
   <rect x="1053" y="224" width="30" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="1068" y="255" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TO MAIN</text>
+  <rect x="1055" y="53" width="38" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="1051" y="66" font-size="8" fill="#2e3035" text-anchor="end" letter-spacing="1" font-family="'Jost*'" font-weight="500">PLAY</text>
   <image href="render/page.voice.12.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="page.voice.13">
@@ -789,6 +821,8 @@
   <text x="852" y="256" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">CHOKE</text>
   <rect x="1053" y="224" width="30" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
   <text x="1068" y="255" font-size="8" fill="#2e3035" text-anchor="middle" letter-spacing="1" font-family="'Jost*'" font-weight="500">TO MAIN</text>
+  <rect x="1055" y="53" width="38" height="18" rx="3" fill="#1a1b1e" stroke="#6a6d72"/>
+  <text x="1051" y="66" font-size="8" fill="#2e3035" text-anchor="end" letter-spacing="1" font-family="'Jost*'" font-weight="500">PLAY</text>
   <image href="render/page.voice.13.png" x="815" y="47" width="290" height="238"/>
 </g>
 <g id="controls">
@@ -963,26 +997,26 @@
     <rect id="fader.mix_tambourine_level" x="754" y="498" width="20" height="96" data-skin="fader" fill="#ff00ff"/>
     <rect id="meter.mix_tambourine_out" x="780" y="498" width="10" height="96" fill="#ff00ff"/>
   <g data-page="fx.0">
-    <circle id="knob.gate_hold" cx="844.8" cy="342" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
-    <circle id="knob.gate_release" cx="902.39996" cy="342" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
-    <circle id="knob.reverb_density" cx="960" cy="342" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
-    <rect id="toggle.gate_sync" x="831.8" y="380" width="26" height="14" data-skin="key_toggle" fill="#ff00ff"/>
-    <rect id="toggle.reverb_mode" x="1067.2001" y="329" width="16" height="32" data-skin="paddle" fill="#ff00ff"/>
+    <circle id="knob.gate_hold" cx="844.8" cy="346" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
+    <circle id="knob.gate_release" cx="902.39996" cy="346" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
+    <circle id="knob.reverb_density" cx="960" cy="346" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
+    <rect id="toggle.reverb_mode" x="1009.6" y="333" width="16" height="32" data-skin="paddle" fill="#ff00ff"/>
+    <rect id="toggle.gate_sync" x="831.8" y="410" width="26" height="14" data-skin="key_toggle" fill="#ff00ff"/>
+    <rect id="toggle.fx_main_0" x="889.39996" y="410" width="26" height="14" data-skin="key_toggle" fill="#ff00ff"/>
     <circle id="knob.return_hp" cx="960" cy="416" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
     <circle id="knob.return_level" cx="1017.6" cy="416" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
-    <rect id="toggle.fx_main_0" x="889.39996" y="410" width="26" height="14" data-skin="key_toggle" fill="#ff00ff"/>
-    <rect id="meter.return_out" x="1069.2" y="400" width="12" height="44" fill="#ff00ff"/>
+    <rect id="meter.return_out" x="1069.2001" y="328" width="12" height="106" fill="#ff00ff"/>
   </g>
   <g data-page="fx.1">
-    <circle id="knob.echo_time" cx="844.8" cy="342" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
-    <circle id="knob.echo_feedback" cx="902.39996" cy="342" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
-    <circle id="knob.echo_tone" cx="960" cy="342" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
-    <circle id="knob.echo_wobble" cx="1017.6" cy="342" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
-    <rect id="toggle.echo_sync" x="831.8" y="380" width="26" height="14" data-skin="key_toggle" fill="#ff00ff"/>
+    <circle id="knob.echo_time" cx="844.8" cy="346" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
+    <circle id="knob.echo_feedback" cx="902.39996" cy="346" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
+    <circle id="knob.echo_tone" cx="960" cy="346" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
+    <circle id="knob.echo_wobble" cx="1017.6" cy="346" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
+    <rect id="toggle.echo_sync" x="831.8" y="410" width="26" height="14" data-skin="key_toggle" fill="#ff00ff"/>
+    <rect id="toggle.fx_main_1" x="889.39996" y="410" width="26" height="14" data-skin="key_toggle" fill="#ff00ff"/>
     <circle id="knob.echo_drive" cx="960" cy="416" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
     <circle id="knob.echo_level" cx="1017.6" cy="416" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
-    <rect id="toggle.fx_main_1" x="889.39996" y="410" width="26" height="14" data-skin="key_toggle" fill="#ff00ff"/>
-    <rect id="meter.echo_out" x="1069.2" y="400" width="12" height="44" fill="#ff00ff"/>
+    <rect id="meter.echo_out" x="1069.2001" y="328" width="12" height="106" fill="#ff00ff"/>
   </g>
   <g data-page="voice.0">
     <rect id="dropdown.kick_kit" x="821" y="89" width="62" height="16" fill="#ff00ff"/>
@@ -997,6 +1031,7 @@
     <rect id="dropdown.kick_pitch_channel" x="899" y="225" width="50" height="16" fill="#ff00ff"/>
     <circle id="knob.kick_glide" cx="996" cy="232" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
     <rect id="toggle.kick_main" x="1055" y="226" width="26" height="14" data-skin="key_toggle" fill="#ff00ff"/>
+    <rect id="button.kick_play" x="1057" y="55" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
   </g>
   <g data-page="voice.1">
     <rect id="dropdown.snare_kit" x="821" y="89" width="62" height="16" fill="#ff00ff"/>
@@ -1009,6 +1044,7 @@
     <rect id="button.snare_learn" x="1051" y="160" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
     <rect id="dropdown.snare_choke" x="827" y="225" width="50" height="16" fill="#ff00ff"/>
     <rect id="toggle.snare_main" x="1055" y="226" width="26" height="14" data-skin="key_toggle" fill="#ff00ff"/>
+    <rect id="button.snare_play" x="1057" y="55" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
   </g>
   <g data-page="voice.2">
     <rect id="dropdown.rim_kit" x="821" y="89" width="62" height="16" fill="#ff00ff"/>
@@ -1021,6 +1057,7 @@
     <rect id="button.rim_learn" x="1051" y="160" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
     <rect id="dropdown.rim_choke" x="827" y="225" width="50" height="16" fill="#ff00ff"/>
     <rect id="toggle.rim_main" x="1055" y="226" width="26" height="14" data-skin="key_toggle" fill="#ff00ff"/>
+    <rect id="button.rim_play" x="1057" y="55" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
   </g>
   <g data-page="voice.3">
     <rect id="dropdown.clap_kit" x="821" y="89" width="62" height="16" fill="#ff00ff"/>
@@ -1033,6 +1070,7 @@
     <rect id="button.clap_learn" x="1051" y="160" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
     <rect id="dropdown.clap_choke" x="827" y="225" width="50" height="16" fill="#ff00ff"/>
     <rect id="toggle.clap_main" x="1055" y="226" width="26" height="14" data-skin="key_toggle" fill="#ff00ff"/>
+    <rect id="button.clap_play" x="1057" y="55" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
   </g>
   <g data-page="voice.4">
     <rect id="dropdown.low_tom_kit" x="821" y="89" width="62" height="16" fill="#ff00ff"/>
@@ -1047,6 +1085,7 @@
     <rect id="dropdown.low_tom_pitch_channel" x="899" y="225" width="50" height="16" fill="#ff00ff"/>
     <circle id="knob.low_tom_glide" cx="996" cy="232" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
     <rect id="toggle.low_tom_main" x="1055" y="226" width="26" height="14" data-skin="key_toggle" fill="#ff00ff"/>
+    <rect id="button.low_tom_play" x="1057" y="55" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
   </g>
   <g data-page="voice.5">
     <rect id="dropdown.mid_tom_kit" x="821" y="89" width="62" height="16" fill="#ff00ff"/>
@@ -1061,6 +1100,7 @@
     <rect id="dropdown.mid_tom_pitch_channel" x="899" y="225" width="50" height="16" fill="#ff00ff"/>
     <circle id="knob.mid_tom_glide" cx="996" cy="232" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
     <rect id="toggle.mid_tom_main" x="1055" y="226" width="26" height="14" data-skin="key_toggle" fill="#ff00ff"/>
+    <rect id="button.mid_tom_play" x="1057" y="55" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
   </g>
   <g data-page="voice.6">
     <rect id="dropdown.high_tom_kit" x="821" y="89" width="62" height="16" fill="#ff00ff"/>
@@ -1075,6 +1115,7 @@
     <rect id="dropdown.high_tom_pitch_channel" x="899" y="225" width="50" height="16" fill="#ff00ff"/>
     <circle id="knob.high_tom_glide" cx="996" cy="232" r="20.5" data-skin="knob_32" fill="#ff00ff"/>
     <rect id="toggle.high_tom_main" x="1055" y="226" width="26" height="14" data-skin="key_toggle" fill="#ff00ff"/>
+    <rect id="button.high_tom_play" x="1057" y="55" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
   </g>
   <g data-page="voice.7">
     <rect id="dropdown.closed_hat_kit" x="821" y="89" width="62" height="16" fill="#ff00ff"/>
@@ -1087,6 +1128,7 @@
     <rect id="button.closed_hat_learn" x="1051" y="160" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
     <rect id="dropdown.closed_hat_choke" x="827" y="225" width="50" height="16" fill="#ff00ff"/>
     <rect id="toggle.closed_hat_main" x="1055" y="226" width="26" height="14" data-skin="key_toggle" fill="#ff00ff"/>
+    <rect id="button.closed_hat_play" x="1057" y="55" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
   </g>
   <g data-page="voice.8">
     <rect id="dropdown.open_hat_kit" x="821" y="89" width="62" height="16" fill="#ff00ff"/>
@@ -1099,6 +1141,7 @@
     <rect id="button.open_hat_learn" x="1051" y="160" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
     <rect id="dropdown.open_hat_choke" x="827" y="225" width="50" height="16" fill="#ff00ff"/>
     <rect id="toggle.open_hat_main" x="1055" y="226" width="26" height="14" data-skin="key_toggle" fill="#ff00ff"/>
+    <rect id="button.open_hat_play" x="1057" y="55" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
   </g>
   <g data-page="voice.9">
     <rect id="dropdown.crash_kit" x="821" y="89" width="62" height="16" fill="#ff00ff"/>
@@ -1111,6 +1154,7 @@
     <rect id="button.crash_learn" x="1051" y="160" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
     <rect id="dropdown.crash_choke" x="827" y="225" width="50" height="16" fill="#ff00ff"/>
     <rect id="toggle.crash_main" x="1055" y="226" width="26" height="14" data-skin="key_toggle" fill="#ff00ff"/>
+    <rect id="button.crash_play" x="1057" y="55" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
   </g>
   <g data-page="voice.10">
     <rect id="dropdown.ride_kit" x="821" y="89" width="62" height="16" fill="#ff00ff"/>
@@ -1123,6 +1167,7 @@
     <rect id="button.ride_learn" x="1051" y="160" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
     <rect id="dropdown.ride_choke" x="827" y="225" width="50" height="16" fill="#ff00ff"/>
     <rect id="toggle.ride_main" x="1055" y="226" width="26" height="14" data-skin="key_toggle" fill="#ff00ff"/>
+    <rect id="button.ride_play" x="1057" y="55" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
   </g>
   <g data-page="voice.11">
     <rect id="dropdown.cowbell_kit" x="821" y="89" width="62" height="16" fill="#ff00ff"/>
@@ -1135,6 +1180,7 @@
     <rect id="button.cowbell_learn" x="1051" y="160" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
     <rect id="dropdown.cowbell_choke" x="827" y="225" width="50" height="16" fill="#ff00ff"/>
     <rect id="toggle.cowbell_main" x="1055" y="226" width="26" height="14" data-skin="key_toggle" fill="#ff00ff"/>
+    <rect id="button.cowbell_play" x="1057" y="55" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
   </g>
   <g data-page="voice.12">
     <rect id="dropdown.claves_kit" x="821" y="89" width="62" height="16" fill="#ff00ff"/>
@@ -1147,6 +1193,7 @@
     <rect id="button.claves_learn" x="1051" y="160" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
     <rect id="dropdown.claves_choke" x="827" y="225" width="50" height="16" fill="#ff00ff"/>
     <rect id="toggle.claves_main" x="1055" y="226" width="26" height="14" data-skin="key_toggle" fill="#ff00ff"/>
+    <rect id="button.claves_play" x="1057" y="55" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
   </g>
   <g data-page="voice.13">
     <rect id="dropdown.tambourine_kit" x="821" y="89" width="62" height="16" fill="#ff00ff"/>
@@ -1159,6 +1206,7 @@
     <rect id="button.tambourine_learn" x="1051" y="160" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
     <rect id="dropdown.tambourine_choke" x="827" y="225" width="50" height="16" fill="#ff00ff"/>
     <rect id="toggle.tambourine_main" x="1055" y="226" width="26" height="14" data-skin="key_toggle" fill="#ff00ff"/>
+    <rect id="button.tambourine_play" x="1057" y="55" width="34" height="14" data-skin="key_wide" fill="#ff00ff"/>
   </g>
 </g>
 </svg>

@@ -77,6 +77,46 @@ impl Binding for Pad {
     }
 }
 
+/// A key in the voice panel that plays its voice, as its pad does, but
+/// leaves the panel where it is: for tuning a hit without reaching back
+/// to the mixer. Shift plays it accented.
+pub struct Audition {
+    voice: Voice,
+}
+
+impl Audition {
+    /// The key for `voice`.
+    #[must_use]
+    pub fn new(voice: Voice) -> Self {
+        Self { voice }
+    }
+}
+
+impl Binding for Audition {
+    fn on_event(&mut self, event: &ControlEvent, edit: &mut Edit<'_>) {
+        if let ControlEvent::Press { mods, .. } = event {
+            let value = if mods.shift { ACCENTED } else { VELOCITY };
+            edit.request(UiRequest::Action {
+                id: actions::audition(self.voice),
+                value,
+            });
+        }
+    }
+
+    fn display(&self, _: &Model) -> WidgetState {
+        WidgetState::default()
+    }
+
+    fn params(&self) -> &[ParamIndex] {
+        &[]
+    }
+
+    fn describe(&self, _: &Model) -> Option<String> {
+        let name = def::VOICES[self.voice.position()].name;
+        Some(format!("Play {name}; Shift-click accented"))
+    }
+}
+
 /// How long a hit lights its tab's lamp, in ms.
 pub const FLASH_MS: f64 = 120.0;
 

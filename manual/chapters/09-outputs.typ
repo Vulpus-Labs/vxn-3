@@ -42,7 +42,7 @@ main output. Each voice's panel has a #legend[TO MAIN] switch. Turn it
 off and the voice leaves the main output and the bus, and plays on its
 own output alone. Its reverb and echo sends still reach the effects.
 
-The effects have the same switch, #legend[TO MAIN] at the bottom left
+The effects have the same switch, #legend[TO MAIN] second on the bottom row
 of both the reverb's and the echo's page. Off, the reverb and echo
 leave the main output and play on the FX output alone.
 

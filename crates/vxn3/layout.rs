@@ -37,6 +37,8 @@ const RW: f32 = 288.0;
 const FONT: &str = "font-family=\"'Jost*'\" font-weight=\"500\"";
 const INK: &str = "#17181b";
 const LABEL: &str = "#2e3035";
+/// An unselected tab's name.
+const DIM: &str = "#5c5f66";
 const PANEL: &str = "#84868a";
 const EDGE: &str = "#6a6d72";
 const WELL: &str = "#1a1b1e";
@@ -378,7 +380,9 @@ impl Plate {
             cx - w / 2.0
         ));
         self.bind(name, binding);
-        self.text(cx, y + h + 13.0, 7.0, LABEL, "middle", 1.0, label);
+        if !label.is_empty() {
+            self.text(cx, y + h + 13.0, 7.0, LABEL, "middle", 1.0, label);
+        }
     }
 
     fn well(&mut self, x: f32, y: f32, w: f32, h: f32) {
@@ -683,45 +687,58 @@ fn column(p: &mut Plate) {
     let mut y = PY + VPH + 8.0;
     let h = 30.0 + 2.0 * ch;
     p.regions.push(("fx", [RX, y, RW, h]));
-    // The section, its title row the tabs of page group `fx`: a tab
-    // and its legend each.
+    // The section; its title row the tabs of page group `fx`. Each tab's
+    // key is fixed; each page draws the whole title row, its own effect's
+    // name in its colour with a bar under it, the other's dimmed, so the
+    // keys read as a choice of page and not as switches.
     let _ = writeln!(
         p.art(),
         "  <rect x=\"{RX}\" y=\"{y}\" width=\"{RW}\" height=\"{h}\" rx=\"5\" fill=\"{PANEL}\" stroke=\"{EDGE}\"/>"
     );
-    let mut tx = RX + 10.0;
-    for (i, (legend, accent, width)) in [("GATED REVERB", REVERB, 146.0), ("TAPE ECHO", ECHO, 90.0)]
-        .into_iter()
-        .enumerate()
-    {
-        let (tw, th, ty) = (16.0, 12.0, y + 10.0);
-        p.well(tx, ty, tw, th);
+    let tabs = [("GATED REVERB", REVERB, 146.0), ("TAPE ECHO", ECHO, 90.0)];
+    let (tw, th, ty) = (16.0, 12.0, y + 10.0);
+    let tab_x = |i: usize| RX + 10.0 + tabs[..i].iter().map(|t| t.2).sum::<f32>();
+    for i in 0..tabs.len() {
+        let tx = tab_x(i);
         p.skin("key_tab", 2);
         p.marker(&format!(
             "<rect id=\"tab.fx.{i}\" x=\"{tx}\" y=\"{ty}\" width=\"{tw}\" height=\"{th}\" data-skin=\"key_tab\" fill=\"#ff00ff\"/>"
         ));
         p.bind(&format!("fx_{i}"), "Box::new(TabButton::new())".to_owned());
-        p.text(tx + tw + 8.0, y + 21.0, 10.0, accent, "start", 2.0, legend);
-        tx += width;
     }
-    let body = |p: &mut Plate| {
+    let body = |p: &mut Plate, n: usize| {
         let _ = writeln!(
             p.art(),
             "  <rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" fill=\"{PANEL}\"/>",
             RX + 2.0,
-            y + 27.0,
+            y + 2.0,
             RW - 4.0,
-            h - 29.0
+            h - 4.0
         );
+        for (i, (legend, accent, width)) in tabs.into_iter().enumerate() {
+            let tx = tab_x(i);
+            p.well(tx, ty, tw, th);
+            let ink = if i == n { accent } else { DIM };
+            p.text(tx + tw + 8.0, y + 21.0, 10.0, ink, "start", 2.0, legend);
+            if i == n {
+                let _ = writeln!(
+                    p.art(),
+                    "  <rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"2\" fill=\"{accent}\"/>",
+                    tx - 2.0,
+                    y + 27.0,
+                    width - 16.0
+                );
+            }
+        }
     };
-    // Over each page's art, its render: the body.
+    // Over each page's art, its render: the title row and the body.
     let render = |p: &mut Plate, n: usize| {
         p.rendered(
             &format!("page.fx.{n}"),
             RX + 2.0,
-            y + 27.0,
+            y + 2.0,
             RW - 4.0,
-            h - 29.0,
+            h - 4.0,
         );
     };
     let synced = |time: &str, division: &str, sync: &str, label| Item {
@@ -733,16 +750,16 @@ fn column(p: &mut Plate) {
         )),
         ..g(time, label)
     };
-    // Each page: its time at the top left, with its sync under it;
-    // the rest of its sound along the top; its return or output
-    // controls at the bottom right, beside its meter.
-    let top = y + 28.0;
-    let ry = top + ch;
+    // Each page on one grid: its sound along the top row; under it its
+    // time's sync, the effects' routing, then its output pair; its meter
+    // down the last column.
+    let top = y + 32.0;
+    let ry = top + ch - 4.0;
     let col = |n: usize| RX + cw * n as f32 + cw / 2.0;
-    let sync_y = top + 44.0;
-    // On both pages, at the bottom left: whether the effects' returns
-    // reach the bus or play on the FX output alone (0072).
-    let to_main = |p: &mut Plate, n: usize| {
+    let tail = |p: &mut Plate, n: usize, sync: &str, out: [Item; 2], meter: (&str, &str)| {
+        p.control(&g(sync, "SYNC"), col(0), ry, k);
+        // Whether the effects' returns reach the bus or play on the FX
+        // output alone (0072): one parameter, on both pages.
         p.control(
             &Item {
                 name: format!("fx_main_{n}"),
@@ -752,11 +769,22 @@ fn column(p: &mut Plate) {
             ry,
             k,
         );
+        for (i, item) in out.iter().enumerate() {
+            p.control(item, col(2 + i), ry, k);
+        }
+        p.meter(
+            meter.0,
+            meter.1,
+            col(4) - 6.0,
+            top + 4.0,
+            12.0,
+            ry - top + 36.0,
+            "OUT",
+        );
     };
-    // Page 0: the reverb; its mode at the top right, over its meter,
-    // its return beside the meter.
+    // Page 0: the reverb (ADR 0001).
     p.begin_page("fx", 0);
-    body(p);
+    body(p, 0);
     p.control(
         &synced("gate_hold", "gate_division", "gate_sync", "HOLD"),
         col(0),
@@ -765,26 +793,19 @@ fn column(p: &mut Plate) {
     );
     p.control(&g("gate_release", "RELEASE"), col(1), top, k);
     p.control(&g("reverb_density", "DENSITY"), col(2), top, k);
-    p.control(&g("gate_sync", "SYNC"), col(0), sync_y, k);
-    p.control(&g("reverb_mode", "MODE"), col(4), top, k);
-    p.control(&g("return_hp", "RET HP"), col(2), ry, k);
-    p.control(&g("return_level", "RETURN"), col(3), ry, k);
-    to_main(p, 0);
-    p.meter(
-        "return_out",
-        "MeterSource::Engine(meters::RETURN)",
-        RX + 4.5 * cw - 6.0,
-        ry + 6.0,
-        12.0,
-        44.0,
-        "OUT",
+    p.control(&g("reverb_mode", "MODE"), col(3), top, k);
+    tail(
+        p,
+        0,
+        "gate_sync",
+        [g("return_hp", "RET HP"), g("return_level", "RETURN")],
+        ("return_out", "MeterSource::Engine(meters::RETURN)"),
     );
     render(p, 0);
     p.end_page();
-    // Page 1: the tape echo (ADR 0003); its drive and level beside its
-    // meter.
+    // Page 1: the tape echo (ADR 0003).
     p.begin_page("fx", 1);
-    body(p);
+    body(p, 1);
     p.control(
         &synced("echo_time", "echo_division", "echo_sync", "TIME"),
         col(0),
@@ -794,18 +815,12 @@ fn column(p: &mut Plate) {
     p.control(&g("echo_feedback", "FEEDBACK"), col(1), top, k);
     p.control(&g("echo_tone", "TONE"), col(2), top, k);
     p.control(&g("echo_wobble", "WOW"), col(3), top, k);
-    p.control(&g("echo_sync", "SYNC"), col(0), sync_y, k);
-    p.control(&g("echo_drive", "DRIVE"), col(2), ry, k);
-    p.control(&g("echo_level", "LEVEL"), col(3), ry, k);
-    to_main(p, 1);
-    p.meter(
-        "echo_out",
-        "MeterSource::Engine(meters::ECHO)",
-        RX + 4.5 * cw - 6.0,
-        ry + 6.0,
-        12.0,
-        44.0,
-        "OUT",
+    tail(
+        p,
+        1,
+        "echo_sync",
+        [g("echo_drive", "DRIVE"), g("echo_level", "LEVEL")],
+        ("echo_out", "MeterSource::Engine(meters::ECHO)"),
     );
     render(p, 1);
     p.end_page();
@@ -1113,6 +1128,17 @@ fn voice_panel(p: &mut Plate, n: usize, voice: &Voice) {
         top + 2.0 * ch,
         knob,
     );
+    // At the title row's end, a key that plays the voice, so a hit can
+    // be tuned without reaching back to its pad; its legend before it.
+    let play = RX + RW - 30.0;
+    p.button(
+        &format!("{}_play", voice.key),
+        format!("Box::new(Audition::new(Voice::{}))", camel(voice.key)),
+        play,
+        PY + 7.0,
+        "",
+    );
+    p.text(play - 23.0, PY + 18.0, 8.0, LABEL, "end", 1.0, "PLAY");
     // Over the art, its render: the panel and its edge.
     p.rendered(
         &format!("page.voice.{n}"),

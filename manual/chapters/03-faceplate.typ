@@ -87,6 +87,9 @@ you last pressed; its title is the voice's name. It holds the controls
 you set once per sound rather than balance against the others:
 
 - #legend[KIT]: the year this voice's sound comes from (chapter 5).
+- #legend[PLAY], at the top right: plays the voice, as its pad does,
+  so you can tune a hit without reaching back to the mixer. Shift-click
+  plays it at full velocity.
 - #legend[DECAY]: how long the whole voice rings.
 - The voice's _Character_ control. Its legend names what it does on this
   voice: #legend[WEIGHT·CRACK] on the snare, #legend[SWEEP] on the kick,
@@ -109,22 +112,24 @@ you set once per sound rather than balance against the others:
 )
 
 The middle section of the right column holds both effects, one at a
-time. Click the key beside #legend[GATED REVERB] or #legend[TAPE ECHO]
-to show that effect's controls. Both effects run whichever tab is
-showing.
+time. Its title row is a pair of tabs: click the key beside
+#legend[GATED REVERB] or #legend[TAPE ECHO] to show that effect's
+controls. The effect showing has its name in its colour, underlined;
+the other's name is grey. Both effects run whichever tab is showing.
 
-Each tab has its time at the top left with #legend[SYNC] under it, the
-rest of its sound along the top, and its output controls at the bottom
-right beside its #legend[OUT] meter.
+Both tabs share one layout. The effect's own sound runs along the top
+row. Under it, from the left: #legend[SYNC] for its time,
+#legend[TO MAIN] (whether the effects reach the main output; chapter 9, the same
+switch on both tabs), then its output pair. Its #legend[OUT] meter runs
+down the right edge.
 
-- #legend[GATED REVERB]: #legend[HOLD], #legend[RELEASE] and
-  #legend[DENSITY] along the top, and #legend[MODE] (a lever,
-  #legend[NL] or #legend[PLT]) at the top right; #legend[SYNC] under
-  #legend[HOLD]; #legend[RET HP] and #legend[RETURN] beside the meter
-  for the reverb's return.
+- #legend[GATED REVERB]: #legend[HOLD], #legend[RELEASE],
+  #legend[DENSITY] and #legend[MODE] (a lever, #legend[NL] or
+  #legend[PLT]) along the top; #legend[RET HP] and #legend[RETURN] for
+  the reverb's return.
 - #legend[TAPE ECHO]: #legend[TIME], #legend[FEEDBACK], #legend[TONE]
-  and #legend[WOW] along the top; #legend[SYNC] under #legend[TIME];
-  #legend[DRIVE] and #legend[LEVEL] beside the echo's meter.
+  and #legend[WOW] along the top; #legend[DRIVE] and #legend[LEVEL] for
+  the echo's output.
 
 Chapter 7 describes each control.
 

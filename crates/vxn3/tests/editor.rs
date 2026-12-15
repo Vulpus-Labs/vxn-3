@@ -85,6 +85,51 @@ fn a_pad_plays_its_voice_and_shift_accents_it() {
 }
 
 #[test]
+fn the_voice_panels_play_key_plays_its_voice_and_stays_put() {
+    use silkscreen::bridge::EngineEvent;
+    use silkscreen::core::Modifiers;
+    use vxn3_params::actions::audition;
+
+    let mut h = Harness::new(vxn3::editor, 1.0);
+    h.click(ids::VOICE_1).advance(16.0);
+    let _ = h.engine_events();
+    h.click(ids::SNARE_PLAY).advance(16.0);
+    h.click_with(
+        ids::SNARE_PLAY,
+        Modifiers {
+            shift: true,
+            ..Modifiers::default()
+        },
+    )
+    .advance(16.0);
+    let actions: Vec<_> = h
+        .engine_events()
+        .into_iter()
+        .filter(|e| matches!(e, EngineEvent::Action { .. }))
+        .collect();
+    let snare = audition(vxn3::Voice::Snare);
+    assert_eq!(
+        actions,
+        [
+            EngineEvent::Action {
+                id: snare,
+                value: vxn3::pad::VELOCITY
+            },
+            EngineEvent::Action {
+                id: snare,
+                value: vxn3::pad::ACCENTED
+            },
+        ]
+    );
+    assert!(!h.model().can_undo(), "auditioning is not an edit");
+    assert_eq!(
+        h.editor().state().shown_pages(),
+        &[0, 1],
+        "the snare still shown"
+    );
+}
+
+#[test]
 fn init_returns_every_param_to_its_default() {
     let mut h = Harness::new(vxn3::editor, 1.0);
     let default = h.model().get(LEVEL);

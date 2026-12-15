@@ -28,3 +28,4 @@ Decisions: ADR 0001 §9.
 | 0051 | The faceplate lit from above |
 | 0063 | faceplate.py importable, with lamps a script can light |
 | 0074 | The mixer's voices grouped and colour-coded |
+| 0075 | The effects' tabs read as tabs, and a PLAY key in the voice panel |
