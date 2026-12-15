@@ -191,6 +191,7 @@ fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("character") => return balance(),
         Some("macros") => return macros(),
+        Some("residual") => return residual(),
         Some("kits") => return kits(),
         Some("bits") => return bits(),
         Some("clean") => return clean(),
@@ -377,6 +378,59 @@ fn macros() {
             println!();
         }
         println!("\nLeast (Character either end, Degrade at 1): {least:.1} dB");
+    }
+}
+
+/// `cargo run --release -p audibility-measure -- residual`: what Degrade
+/// at 1 adds to each voice at each kit (0073), as the difference from
+/// the voice as voiced, in dB under it: 0035's score weights bands by
+/// their power, so grit far above a kick's fundamental hardly counts
+/// there. Each cell: the whole difference / its part above 2 kHz.
+#[allow(dead_code)]
+fn residual() {
+    let high = |x: &[f32]| {
+        let mut f = Svf::new(2000.0, 0.7, SR);
+        x.iter().map(|&s| f.tick(s).high).collect::<Vec<f32>>()
+    };
+    let power = |x: &[f32]| x.iter().map(|&s| f64::from(s) * f64::from(s)).sum::<f64>();
+    print!("| Voice |");
+    for y in def::YEARS {
+        print!(" {y} |");
+    }
+    print!("\n|---|");
+    for _ in def::YEARS {
+        print!("---:|");
+    }
+    println!();
+    for v in Voice::ALL {
+        print!("| {} |", def::VOICES[v.position()].name);
+        for k in 0..def::YEARS.len() {
+            let base = [(Param::Voice(v, VoiceParam::Kit), k as f32)];
+            let r = render(engine(&base), &[(0, v)]);
+            let mut setup = base.to_vec();
+            setup.push((Param::Global(Global::Degrade), 1.0));
+            let t = render(engine(&setup), &[(0, v)]);
+            // `VXN3_DUMP=<dir>`: both renders' left channels, raw f32, to
+            // listen to.
+            if let Ok(dir) = std::env::var("VXN3_DUMP") {
+                let name = def::VOICES[v.position()].key;
+                for (x, at) in [(&r, 0), (&t, 1)] {
+                    let bytes: Vec<u8> = x[0].iter().flat_map(|s| s.to_le_bytes()).collect();
+                    let path = format!("{dir}/{name}_{}_{at}.f32", def::YEARS[k]);
+                    std::fs::write(path, bytes).expect("writes the dump");
+                }
+            }
+            let (mut whole, mut above, mut reference) = (0.0, 0.0, 0.0);
+            for c in 0..2 {
+                let d: Vec<f32> = t[c].iter().zip(&r[c]).map(|(a, b)| a - b).collect();
+                whole += power(&d);
+                above += power(&high(&d));
+                reference += power(&r[c]);
+            }
+            let db = |p: f64| 10.0 * (p / reference).log10();
+            print!(" {:.0} / {:.0} |", db(whole), db(above));
+        }
+        println!();
     }
 }
 
