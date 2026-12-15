@@ -36,5 +36,6 @@ videos), and a manual page with the PDF, as the other products have.
   --ignored`, `target/manual/figures/page0.png`). The hardware render's
   pitch channel now shows OFF and the TO MAIN keys are lit, as their
   defaults; it shows the group colours, the FX tabs and PLAY.
-- The manual PDF on the site predates 0070–0075: rebuild it with
-  `VXN3_VERSION=0.1.0 manual/build.sh` before deploying.
+- The manual PDF rebuilt for 0070–0075 (`VXN3_VERSION=0.1.0
+  manual/build.sh`) and copied in. Neither it nor the images are
+  committed in the site yet.
