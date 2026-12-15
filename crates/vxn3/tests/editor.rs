@@ -355,3 +355,25 @@ fn the_reverb_mode_paddle_throws_up_and_down() {
         .advance(16.0);
     assert!(h.model().get_normalized(mode) < 0.5, "down: Non-linear");
 }
+
+/// The manual's figures (ticket 0066): the editor as it draws, at 2x, on
+/// the kick's page, the snare's, and the kick's with the tape echo shown,
+/// to `target/manual/figures/`. `manual/build.sh` runs it.
+#[test]
+#[ignore = "renders the manual's figures"]
+fn manual_figures() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/manual/figures");
+    std::fs::create_dir_all(&root).expect("target/ is writable");
+    let away = silkscreen::core::Point::new(0.0, 0.0);
+    let mut h = Harness::new(vxn3::editor, 2.0);
+    // Silent meters still settle for a while; let them rest first.
+    h.advance(5000.0).move_to(away).advance(16.0);
+    h.save_png(root.join("page0.png"));
+    h.click(ids::FX_1).move_to(away).advance(16.0);
+    h.save_png(root.join("echo.png"));
+    h.click(ids::FX_0)
+        .click(PADS[1])
+        .move_to(away)
+        .advance(16.0);
+    h.save_png(root.join("page1.png"));
+}

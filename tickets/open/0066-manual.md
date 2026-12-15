@@ -26,7 +26,8 @@ parameter from `PARAMETERS.md`; troubleshooting.
 
 ## Progress (2026-12-12)
 
-- `manual/build.sh` renders the faceplate's previews and compiles
+- `manual/build.sh` renders the editor's figures (the editor test
+  `manual_figures`: the controls as they draw) and compiles
   `manual/vxn-3-manual.typ` to `target/manual/vxn-3-Manual.pdf` (needs
   typst; Jost from silkscreen-text). Chapters 1–11 in
   `manual/chapters/`, checked claim by claim against the ADRs and the
