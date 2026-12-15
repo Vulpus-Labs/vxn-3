@@ -20,3 +20,12 @@ release checked and published, and the six zips with their
       on macOS; the others as far as can be checked).
 - [ ] The zips fetched through the public URLs match `SHA256SUMS`; the
       macOS bundles pass Gatekeeper as notarized.
+
+## Progress (2026-12-15)
+
+- `v0.1.0` tagged; the release published with the changelog's notes:
+  <https://github.com/Vulpus-Labs/vxn-3/releases/tag/v0.1.0>. The six
+  zips fetched from it match `SHA256SUMS`; the macOS bundles pass
+  Gatekeeper as notarized.
+- Left: the zips on `downloads.vulpuslabs.com/vxn-3/0.1.0/` (the
+  product page links there), and installing each on its platform.

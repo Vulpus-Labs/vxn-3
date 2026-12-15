@@ -20,18 +20,18 @@ packaging before tagging. CI's silkscreen tool moves to the tag
 
 ## Acceptance criteria
 
-- [ ] `workflow_dispatch` builds all six bundles and uploads them as
+- [x] `workflow_dispatch` builds all six bundles and uploads them as
       artifacts.
-- [ ] macOS: both bundles universal (arm64 and x86_64 slices), signed,
+- [x] macOS: both bundles universal (arm64 and x86_64 slices), signed,
       sealed, notarized and stapled; checked with `codesign --verify`
       and `spctl`.
-- [ ] Every VST3 checked to hold the engine (the plugin's id in the
+- [x] Every VST3 checked to hold the engine (the plugin's id in the
       binary), not only to link; every bundle through Steinberg's
       validator or clap-validator.
-- [ ] Each zip carries the licence and third-party notices (CLAP,
+- [x] Each zip carries the licence and third-party notices (CLAP,
       clap-wrapper, the VST3 SDK and Steinberg's trademark line).
-- [ ] A `v*` tag drafts the release with the zips and `SHA256SUMS`.
-- [ ] The signing secrets are set on the repository (the user).
+- [x] A `v*` tag drafts the release with the zips and `SHA256SUMS`.
+- [x] The signing secrets are set on the repository (the user).
 
 ## Progress (2026-12-15)
 
@@ -45,3 +45,13 @@ packaging before tagging. CI's silkscreen tool moves to the tag
 - Cause: the ROM's generator thread (1.4 s) still running when the
   validator unloaded the plugin. The last engine dropped now stops and
   joins it (`Rom::release`, `tests/rom_thread.rs`; ADR 0001 §3).
+
+## Close-out (2026-12-15)
+
+Manual runs proved each platform (macOS in 49667520326, Windows and
+Linux in 49670172037; macOS runners were twice unavailable there). The
+`v0.1.0` tag's run (49676053530) built, signed, notarized and validated
+all six and drafted the release; the zips matched `SHA256SUMS` when
+fetched, and both macOS bundles passed `spctl` as Notarized Developer
+ID with their tickets stapled. The signing secrets come from the
+organisation; the identity is read from the certificate.
