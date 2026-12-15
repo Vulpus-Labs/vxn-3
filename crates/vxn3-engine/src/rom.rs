@@ -14,8 +14,9 @@
 //! click, bright wires and cymbals, so a DAC clocked below the band has
 //! something to fold into the audible range.
 
-use std::sync::OnceLock;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{Mutex, OnceLock, PoisonError};
+use std::thread::JoinHandle;
 use vxn3_dsp::{Noise, Resampler, Svf};
 
 /// The ROM's sample rate.
@@ -69,26 +70,70 @@ pub struct Rom {
 
 static ROM: OnceLock<Rom> = OnceLock::new();
 
-/// Whether [`Rom::load`] has started the generator.
-static STARTED: AtomicBool = AtomicBool::new(false);
+/// The generator's thread while it may still be running.
+static GENERATOR: Mutex<Option<JoinHandle<()>>> = Mutex::new(None);
+
+/// Set to stop the generator early: no engine is left to want the ROM.
+static CANCEL: AtomicBool = AtomicBool::new(false);
+
+/// How many engines have [`Rom::load`]ed and not yet [`Rom::release`]d.
+static USERS: AtomicUsize = AtomicUsize::new(0);
 
 impl Rom {
-    /// Start generating the process's ROM on a thread of its own, once:
-    /// it takes a while, and the host mustn't wait for it.
-    /// [`ready`](Self::ready) has it when it's done. Should no thread
-    /// start, it's generated here instead.
+    /// Start generating the process's ROM on a thread of its own, unless
+    /// it's done or under way: it takes a while, and the host mustn't
+    /// wait for it. [`ready`](Self::ready) has it when it's done. Should
+    /// no thread start, it's generated here instead. Each call is paired
+    /// with a [`release`](Self::release). Never on the audio thread.
     pub fn load() {
-        if STARTED.swap(true, Ordering::AcqRel) {
+        USERS.fetch_add(1, Ordering::AcqRel);
+        if ROM.get().is_some() {
             return;
         }
+        let mut generator = GENERATOR.lock().unwrap_or_else(PoisonError::into_inner);
+        if generator.is_some() {
+            return;
+        }
+        CANCEL.store(false, Ordering::Release);
         let spawned = std::thread::Builder::new()
             .name("vxn3-rom".into())
             .spawn(|| {
-                ROM.get_or_init(Self::generate);
+                if let Some(rom) = Self::generate_unless(&CANCEL) {
+                    let _ = ROM.set(rom);
+                }
             });
-        if spawned.is_err() {
-            ROM.get_or_init(Self::generate);
+        match spawned {
+            Ok(handle) => *generator = Some(handle),
+            Err(_) => {
+                ROM.get_or_init(Self::generate);
+            }
         }
+    }
+
+    /// An engine's done with the ROM. When the last is, the generator, if
+    /// it's still running, is stopped and joined: a host may unload the
+    /// plugin next, and a thread left running in its code then crashes
+    /// the host (Windows, 0075's release build). A later
+    /// [`load`](Self::load) starts it again. Never on the audio thread.
+    pub fn release() {
+        if USERS.fetch_sub(1, Ordering::AcqRel) != 1 {
+            return;
+        }
+        let mut generator = GENERATOR.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(handle) = generator.take() {
+            CANCEL.store(true, Ordering::Release);
+            let _ = handle.join();
+        }
+    }
+
+    /// Whether the generator's thread is still held: started and not yet
+    /// joined by the last [`release`](Self::release).
+    #[must_use]
+    pub fn generating() -> bool {
+        GENERATOR
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .is_some()
     }
 
     /// The process's ROM if it's been generated. Never blocks or
@@ -106,8 +151,18 @@ impl Rom {
 
     /// A fresh ROM. Allocates and takes a while; [`get`](Self::get)
     /// shares one.
+    ///
+    /// # Panics
+    ///
+    /// Never: nothing cancels it.
     #[must_use]
     pub fn generate() -> Self {
+        Self::generate_unless(&AtomicBool::new(false)).expect("never cancelled")
+    }
+
+    /// A fresh ROM, or `None` as soon as `cancel` is set (it's checked
+    /// between sounds).
+    fn generate_unless(cancel: &AtomicBool) -> Option<Self> {
         let fir = band_limit();
         let pad = Resampler::PAD;
         let mut data = Vec::new();
@@ -123,6 +178,9 @@ impl Rom {
                     decay: 1.0 + 0.06 * rng.bipolar(),
                 };
                 for (layer, layer_spans) in hit_spans.iter_mut().enumerate() {
+                    if cancel.load(Ordering::Acquire) {
+                        return None;
+                    }
                     let strike = Strike {
                         hard: (HARDNESS[layer] + nudge.hard).clamp(0.0, 1.0),
                         tune: nudge.tune,
@@ -142,11 +200,11 @@ impl Rom {
             }
         }
         data.resize(data.len() + pad, 0.0);
-        Self {
+        Some(Self {
             data: data.into_boxed_slice(),
             spans,
             reader: Resampler::new(),
-        }
+        })
     }
 
     /// Hit `hit`'s velocity layer `layer`, variant `variant`.

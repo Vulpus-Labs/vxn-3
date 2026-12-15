@@ -115,6 +115,15 @@ pub struct Drums {
     out_quiet: [usize; Voice::ALL.len()],
 }
 
+impl Drop for Drums {
+    /// The ROM released: the last engine to go stops its generator if
+    /// it's still running ([`rom::Rom::release`]). A host drops its engine
+    /// off the audio thread.
+    fn drop(&mut self) {
+        rom::Rom::release();
+    }
+}
+
 impl Drums {
     /// An engine at `sample_rate`, every parameter at its default. It
     /// starts the ROM's generation on a thread of its own and doesn't
