@@ -20,7 +20,8 @@ licence: the plugin API's headers.
 ## clap-wrapper
 
 <https://github.com/free-audio/clap-wrapper>, © the clap-wrapper
-authors, MIT licence: the VST3 is the CLAP plugin wrapped by it.
+authors, MIT licence: the VST3 and the Audio Unit are the CLAP plugin
+wrapped by it.
 
 ## VST 3 SDK
 
@@ -28,6 +29,12 @@ authors, MIT licence: the VST3 is the CLAP plugin wrapped by it.
 Technologies GmbH, MIT licence (3.8.0): compiled into the VST3.
 
 VST is a registered trademark of Steinberg Media Technologies GmbH.
+
+## AudioUnitSDK
+
+<https://github.com/apple/AudioUnitSDK>, © Apple Inc., Apache License
+2.0 (1.1.0): compiled into the Audio Unit. The licence's text is in
+`LICENSE-APACHE`.
 
 ## Jost
 

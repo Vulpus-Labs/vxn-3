@@ -1,7 +1,7 @@
 #import "../helpers.typ": legend, faceplate
 = Introduction
 
-vxn-3 is a drum machine plugin for CLAP and VST3 hosts. It has fourteen
+vxn-3 is a drum machine plugin for CLAP, VST3 and Audio Unit hosts. It has fourteen
 voices: kick, snare, rim, clap, three toms, closed and open hats, crash,
 ride, cowbell, claves and tambourine. It has no sequencer of its own:
 you play it from your host's piano roll, a MIDI controller or its own

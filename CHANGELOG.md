@@ -4,6 +4,11 @@ All notable changes to vxn-3 are recorded here. Versions follow
 [Semantic Versioning](https://semver.org/); before 1.0, sounds, presets
 and parameters may still change between minor versions.
 
+## Unreleased
+
+- An Audio Unit for macOS, beside the CLAP and VST3, for Logic Pro,
+  GarageBand and other hosts that load Audio Units.
+
 ## 0.1.0 (2026-12-15)
 
 The first release: a free beta of the CLAP and VST3 plugins for macOS

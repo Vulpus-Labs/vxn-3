@@ -1,7 +1,7 @@
 //! vxn-3 as a CLAP instrument: the editor of `vxn3` and the engine of
 //! `vxn3-engine` behind `silkscreen-clap`. `cargo silkscreen bundle
 //! vxn3-plugin --vst3 --install` builds the `.clap` and the `.vst3` and
-//! puts them where hosts look.
+//! puts them where hosts look; on macOS `--au` adds an Audio Unit.
 
 use std::ffi::CStr;
 

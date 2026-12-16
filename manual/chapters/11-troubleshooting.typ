@@ -6,16 +6,19 @@ please report it (below).
 
 == The host doesn't list vxn-3
 
-- Check that `vxn-3.clap` or `vxn-3.vst3` is in the folder for its
+- Check that the plugin file is in the folder for its
   format and platform (chapter 2), not in a subfolder of the download,
   and that a bundle was copied whole.
 - Rescan plugins in your host, or restart it. Some hosts only scan at
   start-up, or keep a list of plugins that failed and skip them until
   you clear it.
 - Check that your host supports the format you installed. If it
-  supports both, try the other.
+  supports another, try that.
 - vxn-3 is 64-bit only. A 32-bit host, or a host running under a 32-bit
   bridge, can't load it.
+- On macOS, if a host doesn't list the Audio Unit, check it in Terminal
+  with `auval -v aumu vxn3 VuLb`, and send the last lines it prints with
+  your report.
 - Look for it under instruments, not effects.
 
 == No sound
@@ -61,7 +64,7 @@ audio before updating.
 
 Report problems at
 #link("https://github.com/Vulpus-Labs/vxn-3/issues")[github.com/Vulpus-Labs/vxn-3/issues].
-Say which version of vxn-3, which format (CLAP or VST3), your host and
+Say which version of vxn-3, which format (CLAP, VST3 or Audio Unit), your host and
 its version, and your operating system. Describe what you did, what you
 expected and what happened; a preset file or a short project that shows
 the problem helps most.

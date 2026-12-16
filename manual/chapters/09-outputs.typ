@@ -74,7 +74,8 @@ are similar:
   compression and effects.
 
 In the VST3 version all #(voices.len() + 2) outputs are reported to the host as
-main outputs.
+main outputs. The Audio Unit reports them as output buses, named as
+above.
 
 vxn-3 renders every output whether or not your host connects it, so
 the processing cost is the same either way.

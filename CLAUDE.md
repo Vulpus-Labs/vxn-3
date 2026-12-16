@@ -2,7 +2,7 @@
 
 vxn-3 is Vulpus Labs' drum machine: fourteen synthesised voices of
 three layers each, a modelled-DAC degradation stage, gated reverb and a
-bus, as a CLAP and VST3 plugin (ADR 0001). The repository is public and
+bus, as a CLAP, VST3 and Audio Unit plugin (ADR 0001). The repository is public and
 self-contained: it builds on the public silkscreen library
 (<https://github.com/Vulpus-Labs/silkscreen>) and crates.io, nothing
 else.
@@ -52,8 +52,8 @@ else.
   `ids.ledger`; inspect the diff. Never remove a line from the ledger.
 - `crates/vxn3-engine`: the drum machine's DSP (`Drums`).
 - `crates/vxn3`: the `ParamSpec` table, `vxn3.svg` and the editor.
-- `crates/vxn3-plugin`: the CLAP plugin; VST3 through silkscreen's
-  wrapper.
+- `crates/vxn3-plugin`: the CLAP plugin; VST3 and Audio Unit through
+  silkscreen's wrapper.
 - `blender/faceplate.py`: the faceplate as hardware, built from
   `vxn3.svg`. `/Applications/Blender.app/Contents/MacOS/Blender -b -P
   blender/faceplate.py -- --view top|hero|pads` renders to
@@ -70,10 +70,12 @@ else.
 ## Building the plugin
 
 Install silkscreen's tool at the tag `Cargo.toml` pins:
-`cargo install --locked --git https://github.com/Vulpus-Labs/silkscreen --tag v0.5.2 silkscreen-tool`.
+`cargo install --locked --git https://github.com/Vulpus-Labs/silkscreen --tag v0.6.0 silkscreen-tool`.
 Then `cargo silkscreen bundle vxn3-plugin --vst3 --validate --install`
 builds `target/bundled/vxn-3.clap` and `vxn-3.vst3`, runs Steinberg's
-validator and installs both. Restart the DAW after installing.
+validator and installs both. On macOS, `--au` as well builds
+`vxn-3.component` and runs `auval` on the installed copy; its codes in
+`crates/vxn3-plugin/Cargo.toml` never change. Restart the DAW after installing.
 
 ## Verification
 

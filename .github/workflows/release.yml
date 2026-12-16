@@ -1,7 +1,7 @@
-# Release builds (ticket 0065): the CLAP and VST3 for macOS (universal,
-# signed and notarized), Windows x64 and Linux x64, each checked and
-# zipped with the licences and notices. A `v*` tag drafts a GitHub
-# release holding the six zips and their SHA256SUMS; a manual run
+# Release builds (tickets 0065, 0076): the CLAP and VST3 for macOS
+# (universal, signed and notarized, with an Audio Unit), Windows x64 and
+# Linux x64, each checked and zipped with the licences and notices. A `v*`
+# tag drafts a GitHub release holding the seven zips and their SHA256SUMS; a manual run
 # (workflow_dispatch) builds and checks the same and keeps them as
 # artifacts, to prove the packaging before tagging.
 #
@@ -29,7 +29,7 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   # silkscreen's build tool, at the tag Cargo.toml pins.
-  SILKSCREEN_TAG: v0.5.2
+  SILKSCREEN_TAG: v0.6.0
   CLAP_VALIDATOR: "0.4.1"
   CLAP_VALIDATOR_BUILD: "0.4.1-127-g152b982"
 
@@ -130,13 +130,14 @@ jobs:
           } >> "$GITHUB_ENV"
 
       # The CLAP, then the VST3 from clap-wrapper with Steinberg's
-      # validator over it; on macOS both universal, and signed and
-      # notarized when the secrets are there.
+      # validator over it; on macOS an Audio Unit too, all universal, and
+      # signed and notarized when the secrets are there. auval finds only
+      # installed components, hence --install: it checks the signed one.
       - name: Bundle and validate
         run: |
           flags="--vst3 --validate"
           if [ "$RUNNER_OS" = macOS ]; then
-            flags="$flags --universal"
+            flags="$flags --au --install --universal"
             if [ "${SIGNED:-}" = 1 ]; then flags="$flags --notarize"; fi
           fi
           cargo silkscreen bundle vxn3-plugin $flags
@@ -169,10 +170,19 @@ jobs:
             || { echo "::error::$bin doesn't hold labs.vulpus.vxn3"; exit 1; }
           echo "ok: $bin"
 
-      - name: Both macOS bundles universal, signed and sealed
+      # auval passes a component whose engine is silent or missing ports;
+      # it does list them, so check the last one is there.
+      - name: The Audio Unit has every output
         if: runner.os == 'macOS'
         run: |
-          for b in target/bundled/vxn-3.clap target/bundled/vxn-3.vst3; do
+          auval -v aumu vxn3 VuLb > auval.log
+          grep -q 'Default Bus Count:16' auval.log && grep -q 'Bus Name: FX' auval.log \
+            || { echo "::error::the Audio Unit doesn't report sixteen outputs ending in FX"; exit 1; }
+
+      - name: The macOS bundles universal, signed and sealed
+        if: runner.os == 'macOS'
+        run: |
+          for b in target/bundled/vxn-3.clap target/bundled/vxn-3.vst3 target/bundled/vxn-3.component; do
             exe="$b/Contents/MacOS/vxn-3"
             archs=$(lipo -archs "$exe")
             for a in arm64 x86_64; do
@@ -217,7 +227,9 @@ jobs:
           cargo metadata --format-version 1 --filter-platform "$(rustc -vV | sed -n 's/^host: //p')" \
             | jq -r '.packages[] | select(.source != null) | "\(.name) \(.version) (\(.license // "see its repository"))"' \
             | sort -u > "$docs/CRATES.txt"
-          for f in clap vst3; do
+          formats="clap vst3"
+          if [ "$RUNNER_OS" = macOS ]; then formats="$formats component"; fi
+          for f in $formats; do
             name="vxn-3-$VERSION-$os.$f"
             stage="$RUNNER_TEMP/$name"
             mkdir -p "$stage"
@@ -245,7 +257,7 @@ jobs:
           security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
           rm -f "$RUNNER_TEMP/notary.p8"
 
-  # On a tag: a draft release with the six zips and their checksums,
+  # On a tag: a draft release with the seven zips and their checksums,
   # checked and published by hand (ticket 0067).
   release:
     name: Draft release

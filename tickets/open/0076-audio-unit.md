@@ -18,10 +18,10 @@ sixteen outputs, and the editor in a real host.
 
 ## Acceptance criteria
 
-- [ ] The user has chosen the manufacturer and subtype codes. They are in
+- [x] The user has chosen the manufacturer and subtype codes. They are in
       `crates/vxn3-plugin/Cargo.toml`, with a comment that they never
       change once released: hosts save projects under them.
-- [ ] silkscreen's tag bumped to the release with `--au`, in
+- [x] silkscreen's tag bumped to the release with `--au`, in
       `Cargo.toml`, the release workflow and `CLAUDE.md`'s install
       command.
 - [ ] `release.yml` builds the `.component` universal, signed and
@@ -32,7 +32,7 @@ sixteen outputs, and the editor in a real host.
       project saves and reopens with its settings.
 - [ ] In Logic and REAPER: the editor opens, resizes, and takes mouse
       and text input; automation and tempo sync work.
-- [ ] ADR 0001, the README, `CLAUDE.md`, the manual (installing, outputs,
+- [x] ADR 0001, the README, `CLAUDE.md`, the manual (installing, outputs,
       troubleshooting) and `CHANGELOG.md` include the Audio Unit.
 
 ## Notes
@@ -52,3 +52,24 @@ sixteen outputs, and the editor in a real host.
   need another Mac or an install.
 - The product page and the downloads change when a version with the
   Audio Unit is released, not under this ticket.
+
+## Progress (2026-12-16)
+
+- The codes are `VuLb` and `vxn3`, type `aumu` (the user). silkscreen is
+  at v0.6.0.
+- `bundle --vst3 --au --universal --install --validate` on the
+  development Mac: `auval` passes, and Steinberg's validator still passes
+  the VST3 (47 of 47).
+- The test host played all fourteen voices at 44.1, 48 and 96 kHz: each
+  sounds in the main mix and on its own bus, and on no other voice's.
+  State and the editor check out as in the spike. The Intel slice does
+  the same under Rosetta when loaded directly.
+- Rosetta's `auval` doesn't find vxn-3 on this Mac, though it finds and
+  passes silkscreen's universal `gain-plugin`. The likely cause is that
+  macOS remembers the arm64-only spike, installed first under the same
+  codes and version. Check the Intel slice with `auval` on a Mac that
+  never had the spike.
+- `release.yml` and `ci.yml` build and check the Audio Unit; neither has
+  run yet. A manual run of `release.yml` also tests Developer ID signing
+  and notarization, which silkscreen 0034 waits for.
+- To do: that run, and the checks in Logic and REAPER.

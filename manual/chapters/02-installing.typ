@@ -3,20 +3,22 @@
 
 == Formats and platforms
 
-vxn-3 comes in two plugin formats, CLAP and VST3, for three platforms:
+vxn-3 comes as a CLAP and a VST3 plugin for three platforms, and on
+macOS as an Audio Unit too:
 
 - *macOS*: universal (Apple silicon and Intel), signed and notarised.
 - *Windows*: 64-bit (x64).
 - *Linux*: 64-bit (x64).
 
 There is no 32-bit build. Download it from #link("https://vulpuslabs.com")[vulpuslabs.com].
-Each download is a zip holding one format (`vxn-3.clap` or `vxn-3.vst3`)
-with the licences and third-party notices. Use whichever format your host
-supports: both run the same instrument.
+Each download is a zip holding one format (`vxn-3.clap`,
+`vxn-3.vst3` or `vxn-3.component`, the Audio Unit) with the licences and
+third-party notices. Use whichever format your host supports: all run
+the same instrument. Logic Pro and GarageBand need the Audio Unit.
 
 == Where the files go
 
-Unzip the download and copy `vxn-3.clap` or `vxn-3.vst3` into the
+Unzip the download and copy the plugin into the
 plugin folder for your platform. These are the per-user folders, which
 need no administrator rights:
 
@@ -28,13 +30,16 @@ need no administrator rights:
   [Linux], [`~/.clap`], [`~/.vst3`],
 )
 
+The Audio Unit, `vxn-3.component`, goes in
+`~/Library/Audio/Plug-Ins/Components`.
+
 On macOS `~` is your home folder; in Finder, Go › Go to Folder… accepts
 these paths as written. On Windows, paste the path into File Explorer's
 address bar. Create the folder if it doesn't exist. Your host may also
 scan a system-wide plugin folder; vxn-3 works from either.
 
-On macOS both files, and on every platform the VST3, are bundles:
-folders that hold the plugin. Copy each one whole.
+On macOS every format, and on every platform the VST3, is a bundle:
+a folder that holds the plugin. Copy each one whole.
 
 == Finding it in your host
 

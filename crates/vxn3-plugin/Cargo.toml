@@ -1,6 +1,6 @@
 [package]
 name = "vxn3-plugin"
-description = "vxn-3 as a CLAP plugin (and VST3, through silkscreen's wrapper)"
+description = "vxn-3 as a CLAP plugin (and VST3 and Audio Unit, through silkscreen's wrapper)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -23,6 +23,14 @@ silkscreen-clap.workspace = true
 bundle = "vxn-3"
 id = "labs.vulpus.vxn3"
 name = "vxn-3"
+
+# The Audio Unit's identity (ADR 0001 §1). Hosts save projects under the
+# type and the two codes: never change them once released.
+[package.metadata.silkscreen.clap.au]
+manufacturer = "Vulpus Labs"
+manufacturer-code = "VuLb"
+subtype-code = "vxn3"
+type = "aumu"
 
 [lints]
 workspace = true

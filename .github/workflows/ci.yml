@@ -1,6 +1,7 @@
 # Checks every push and pull request: the full list on ARM64 macOS, where
 # snapshots are blessed, with its bundle; clippy and tests on Linux and
-# Windows; and the CLAP and VST3 bundles built and validated on all three.
+# Windows; and the CLAP and VST3 bundles built and validated on all three,
+# with the Audio Unit on macOS.
 
 name: ci
 
@@ -14,7 +15,7 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   # silkscreen's build tool, at the tag Cargo.toml pins.
-  SILKSCREEN_TAG: v0.5.2
+  SILKSCREEN_TAG: v0.6.0
 
 jobs:
   macos:
@@ -40,8 +41,9 @@ jobs:
       # cancelled, even queued after this one.
       - name: silkscreen's build tool
         run: cargo install --locked --git https://github.com/Vulpus-Labs/silkscreen --tag "$SILKSCREEN_TAG" silkscreen-tool
+      # auval finds only installed components, hence --install.
       - name: Bundle and validate
-        run: cargo silkscreen bundle vxn3-plugin --vst3 --validate
+        run: cargo silkscreen bundle vxn3-plugin --vst3 --au --install --validate
 
   others:
     name: Clippy and tests (${{ matrix.os }})
