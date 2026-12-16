@@ -15,7 +15,7 @@ videos), and a manual page with the PDF, as the other products have.
 
 ## Acceptance criteria
 
-- [ ] `content/products/vxn-3/` and `content/manuals/vxn-3/` written,
+- [x] `content/products/vxn-3/` and `content/manuals/vxn-3/` written,
       the faceplate image from the current render, the videos embedded.
 - [x] `hugo` builds clean; every download link fetches.
 - [x] The user has approved the pages; the site deployed.
@@ -48,3 +48,9 @@ videos), and a manual page with the PDF, as the other products have.
   clean; the six zips, `SHA256SUMS` and the manual PDF answer 200 from
   the built page's links; https://vulpuslabs.com/products/vxn-3/ is up.
 - Left: the videos (not yet on the page).
+
+## Close-out (2026-12-16)
+
+The reel (16:9, rebuilt against 0.1.0) is on YouTube and embedded under
+the product page's hero (vulpus-labs-site d2e034c): a product's
+`video` key holds the YouTube id. Checked on the live page.
