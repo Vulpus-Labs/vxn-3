@@ -17,8 +17,8 @@ videos), and a manual page with the PDF, as the other products have.
 
 - [ ] `content/products/vxn-3/` and `content/manuals/vxn-3/` written,
       the faceplate image from the current render, the videos embedded.
-- [ ] `hugo` builds clean; every download link fetches.
-- [ ] The user has approved the pages; the site deployed.
+- [x] `hugo` builds clean; every download link fetches.
+- [x] The user has approved the pages; the site deployed.
 
 ## Progress (2026-12-12)
 
@@ -39,3 +39,12 @@ videos), and a manual page with the PDF, as the other products have.
 - The manual PDF rebuilt for 0070–0075 (`VXN3_VERSION=0.1.0
   manual/build.sh`) and copied in. Neither it nor the images are
   committed in the site yet.
+
+## Progress (2026-12-16)
+
+- The product page live (vulpus-labs-site e2fc7f2, draft off), with the
+  pitch line corrected for 0070 and the effects' output and To Main
+  named; the manual and its cover current (753e4f4). `hugo` builds
+  clean; the six zips, `SHA256SUMS` and the manual PDF answer 200 from
+  the built page's links; https://vulpuslabs.com/products/vxn-3/ is up.
+- Left: the videos (not yet on the page).
