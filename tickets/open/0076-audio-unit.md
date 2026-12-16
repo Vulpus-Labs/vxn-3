@@ -1,0 +1,54 @@
+---
+id: "0076"
+title: "vxn-3 as an Audio Unit"
+priority: medium
+created: 2026-12-16
+depends: ["silkscreen 0034"]
+---
+
+## Summary
+
+Logic Pro and GarageBand load only Audio Units, so vxn-3 can't be used
+in either. Ship an AUv2 `.component` for macOS beside the CLAP and VST3,
+built by silkscreen's `bundle --au`.
+
+A spike on 2026-12-16 built one by hand, for arm64, and it passed `auval`
+and `auval -strict`. What it leaves open is how Logic presents the
+sixteen outputs, and the editor in a real host.
+
+## Acceptance criteria
+
+- [ ] The user has chosen the manufacturer and subtype codes. They are in
+      `crates/vxn3-plugin/Cargo.toml`, with a comment that they never
+      change once released: hosts save projects under them.
+- [ ] silkscreen's tag bumped to the release with `--au`, in
+      `Cargo.toml`, the release workflow and `CLAUDE.md`'s install
+      command.
+- [ ] `release.yml` builds the `.component` universal, signed and
+      notarized, runs `auval` on it, gives it the checks the other macOS
+      bundles get, and packages it as its own zip.
+- [ ] In Logic: the plugin scans; its multi-output version offers the
+      main mix, the fourteen voices and FX as separate outputs; and a
+      project saves and reopens with its settings.
+- [ ] In Logic and REAPER: the editor opens, resizes, and takes mouse
+      and text input; automation and tempo sync work.
+- [ ] ADR 0001, the README, `CLAUDE.md`, the manual (installing, outputs,
+      troubleshooting) and `CHANGELOG.md` include the Audio Unit.
+
+## Notes
+
+- The spike used `aumu`/`vxn3`/`VuLb` as placeholders. If those aren't
+  the final codes, remove the spike's component from
+  `~/Library/Audio/Plug-Ins/Components` before testing the real one.
+- A small test host rendered all sixteen buses at 44.1, 48 and 96 kHz.
+  The ten voices it played each sounded in the main mix and on their own
+  bus, with the snare and clap also on FX. Two parameters survived a save
+  and load into a second instance, and the editor opened three times and
+  drew correctly.
+- The Audio Unit reports its channel capabilities as `[0, 2]`, with
+  sixteen output buses. If Logic offers only a stereo instrument, look
+  there first.
+- Logic isn't installed on the development machine, so the Logic checks
+  need another Mac or an install.
+- The product page and the downloads change when a version with the
+  Audio Unit is released, not under this ticket.
