@@ -7,7 +7,7 @@ ride, cowbell, claves and tambourine. It has no sequencer of its own:
 you play it from your host's piano roll, a MIDI controller or its own
 pads.
 
-Version 0.1.0 is a free beta. It is complete enough to make music with,
+Version 0.1.1 is a free beta. It is complete enough to make music with,
 but sounds and presets may still change before 1.0, and you may meet
 problems. Chapter 11 says how to report them.
 

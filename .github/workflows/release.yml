@@ -175,7 +175,7 @@ jobs:
       - name: The Audio Unit has every output
         if: runner.os == 'macOS'
         run: |
-          auval -v aumu vxn3 VuLb > auval.log
+          auval -v aumu vxn3 VULP > auval.log
           grep -q 'Default Bus Count:16' auval.log && grep -q 'Bus Name: FX' auval.log \
             || { echo "::error::the Audio Unit doesn't report sixteen outputs ending in FX"; exit 1; }
 

@@ -28,7 +28,7 @@ name = "vxn-3"
 # type and the two codes: never change them once released.
 [package.metadata.silkscreen.clap.au]
 manufacturer = "Vulpus Labs"
-manufacturer-code = "VuLb"
+manufacturer-code = "VULP"
 subtype-code = "vxn3"
 type = "aumu"
 

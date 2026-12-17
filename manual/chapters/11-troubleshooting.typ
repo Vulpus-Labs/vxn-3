@@ -1,7 +1,7 @@
 #import "../helpers.typ": legend, faceplate
 = Troubleshooting
 
-vxn-3 0.1.0 is a beta. If something here doesn't solve your problem,
+vxn-3 0.1.1 is a beta. If something here doesn't solve your problem,
 please report it (below).
 
 == The host doesn't list vxn-3
@@ -17,7 +17,7 @@ please report it (below).
 - vxn-3 is 64-bit only. A 32-bit host, or a host running under a 32-bit
   bridge, can't load it.
 - On macOS, if a host doesn't list the Audio Unit, check it in Terminal
-  with `auval -v aumu vxn3 VuLb`, and send the last lines it prints with
+  with `auval -v aumu vxn3 VULP`, and send the last lines it prints with
   your report.
 - Look for it under instruments, not effects.
 

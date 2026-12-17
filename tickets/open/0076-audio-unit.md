@@ -76,4 +76,8 @@ sixteen outputs, and the editor in a real host.
   hasn't run.
 - 2026-12-17: the signed build works in REAPER on the development Mac
   (the user).
+- 2026-12-17: the manufacturer code is now `VULP`, before any release (the
+  user); `VuLb` above is the code the builds so far carry. Apple keeps no
+  registry; a search of the web and of public code on GitHub found no
+  other plugin maker using `VULP`.
 - To do: the checks in Logic.
