@@ -9,6 +9,7 @@
 use silkscreen::core::telemetry::MeterReading;
 use silkscreen::core::tiny_skia::{self, Color, Paint, PixmapMut, Transform};
 use silkscreen::core::{ControlId, Rect, WidgetState};
+use silkscreen::widget::GenerationTracker;
 use silkscreen::{EditorState, EditorWidget};
 
 /// The scale's depth, in dB.
@@ -21,7 +22,7 @@ const GAP: f32 = 1.0;
 pub struct GainReduction {
     control: ControlId,
     reading: MeterReading,
-    seen: Option<u64>,
+    seen: GenerationTracker,
 }
 
 impl GainReduction {
@@ -32,7 +33,7 @@ impl GainReduction {
         Self {
             control,
             reading: MeterReading::default(),
-            seen: None,
+            seen: GenerationTracker::new(),
         }
     }
 }
@@ -53,10 +54,9 @@ impl EditorWidget for GainReduction {
         let Some((reading, generation)) = state.meter_reading(self.control) else {
             return false;
         };
-        if self.seen == Some(generation) {
+        if !self.seen.is_new(generation) {
             return false;
         }
-        self.seen = Some(generation);
         self.reading = reading;
         true
     }

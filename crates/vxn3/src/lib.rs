@@ -29,7 +29,7 @@ pub use vxn3_params::{Global, Param, Voice, VoiceParam};
 pub use gr::GainReduction;
 pub use kit::MachineKit;
 pub use knob::{KNOB_RING, RubberKnob};
-pub use pad::{Audition, PAD_RING, Pad, PadLamp};
+pub use pad::{PAD_RING, Pad, PadLamp, audition};
 
 /// Generated from the layout's SVG by `silkscreen-build`.
 #[allow(missing_docs, clippy::pedantic)]

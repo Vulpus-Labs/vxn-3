@@ -1116,8 +1116,8 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
 name = "silkscreen"
-version = "0.6.0"
-source = "git+https://github.com/Vulpus-Labs/silkscreen?tag=v0.6.0#b2a72832230ee24e28d08ea7b87233d3bcbf8791"
+version = "0.6.1"
+source = "git+https://github.com/Vulpus-Labs/silkscreen?tag=v0.6.1#f7d591a2e1f2de7be916a34412aa3a9faa40c692"
 dependencies = [
  "silkscreen-bridge",
  "silkscreen-core",
@@ -1127,16 +1127,16 @@ dependencies = [
 
 [[package]]
 name = "silkscreen-bridge"
-version = "0.6.0"
-source = "git+https://github.com/Vulpus-Labs/silkscreen?tag=v0.6.0#b2a72832230ee24e28d08ea7b87233d3bcbf8791"
+version = "0.6.1"
+source = "git+https://github.com/Vulpus-Labs/silkscreen?tag=v0.6.1#f7d591a2e1f2de7be916a34412aa3a9faa40c692"
 dependencies = [
  "rtrb",
 ]
 
 [[package]]
 name = "silkscreen-build"
-version = "0.6.0"
-source = "git+https://github.com/Vulpus-Labs/silkscreen?tag=v0.6.0#b2a72832230ee24e28d08ea7b87233d3bcbf8791"
+version = "0.6.1"
+source = "git+https://github.com/Vulpus-Labs/silkscreen?tag=v0.6.1#f7d591a2e1f2de7be916a34412aa3a9faa40c692"
 dependencies = [
  "resvg",
  "roxmltree",
@@ -1148,8 +1148,8 @@ dependencies = [
 
 [[package]]
 name = "silkscreen-clap"
-version = "0.6.0"
-source = "git+https://github.com/Vulpus-Labs/silkscreen?tag=v0.6.0#b2a72832230ee24e28d08ea7b87233d3bcbf8791"
+version = "0.6.1"
+source = "git+https://github.com/Vulpus-Labs/silkscreen?tag=v0.6.1#f7d591a2e1f2de7be916a34412aa3a9faa40c692"
 dependencies = [
  "clack-extensions",
  "clack-plugin",
@@ -1160,24 +1160,24 @@ dependencies = [
 
 [[package]]
 name = "silkscreen-core"
-version = "0.6.0"
-source = "git+https://github.com/Vulpus-Labs/silkscreen?tag=v0.6.0#b2a72832230ee24e28d08ea7b87233d3bcbf8791"
+version = "0.6.1"
+source = "git+https://github.com/Vulpus-Labs/silkscreen?tag=v0.6.1#f7d591a2e1f2de7be916a34412aa3a9faa40c692"
 dependencies = [
  "tiny-skia",
 ]
 
 [[package]]
 name = "silkscreen-harness"
-version = "0.6.0"
-source = "git+https://github.com/Vulpus-Labs/silkscreen?tag=v0.6.0#b2a72832230ee24e28d08ea7b87233d3bcbf8791"
+version = "0.6.1"
+source = "git+https://github.com/Vulpus-Labs/silkscreen?tag=v0.6.1#f7d591a2e1f2de7be916a34412aa3a9faa40c692"
 dependencies = [
  "silkscreen",
 ]
 
 [[package]]
 name = "silkscreen-host-native"
-version = "0.6.0"
-source = "git+https://github.com/Vulpus-Labs/silkscreen?tag=v0.6.0#b2a72832230ee24e28d08ea7b87233d3bcbf8791"
+version = "0.6.1"
+source = "git+https://github.com/Vulpus-Labs/silkscreen?tag=v0.6.1#f7d591a2e1f2de7be916a34412aa3a9faa40c692"
 dependencies = [
  "baseview",
  "block2",
@@ -1197,8 +1197,8 @@ dependencies = [
 
 [[package]]
 name = "silkscreen-model"
-version = "0.6.0"
-source = "git+https://github.com/Vulpus-Labs/silkscreen?tag=v0.6.0#b2a72832230ee24e28d08ea7b87233d3bcbf8791"
+version = "0.6.1"
+source = "git+https://github.com/Vulpus-Labs/silkscreen?tag=v0.6.1#f7d591a2e1f2de7be916a34412aa3a9faa40c692"
 dependencies = [
  "silkscreen-bridge",
  "silkscreen-core",
@@ -1206,8 +1206,8 @@ dependencies = [
 
 [[package]]
 name = "silkscreen-text"
-version = "0.6.0"
-source = "git+https://github.com/Vulpus-Labs/silkscreen?tag=v0.6.0#b2a72832230ee24e28d08ea7b87233d3bcbf8791"
+version = "0.6.1"
+source = "git+https://github.com/Vulpus-Labs/silkscreen?tag=v0.6.1#f7d591a2e1f2de7be916a34412aa3a9faa40c692"
 dependencies = [
  "fontdue",
  "tiny-skia",

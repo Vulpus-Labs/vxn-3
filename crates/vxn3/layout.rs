@@ -1133,7 +1133,7 @@ fn voice_panel(p: &mut Plate, n: usize, voice: &Voice) {
     let play = RX + RW - 30.0;
     p.button(
         &format!("{}_play", voice.key),
-        format!("Box::new(Audition::new(Voice::{}))", camel(voice.key)),
+        format!("Box::new(audition(Voice::{}))", camel(voice.key)),
         play,
         PY + 7.0,
         "",

@@ -2,9 +2,10 @@
 //! and every voice's Kit to it, as one undo step, so the whole machine
 //! moves to that year. A voice's own Kit can then be changed alone.
 
-use silkscreen::core::{ControlEvent, ControlKind, ControlSpec, Layout, Rect, WidgetState};
+use silkscreen::core::{ControlEvent, ControlKind, ControlSpec, Layout, Size, WidgetState};
 use silkscreen::list::ROW_H;
 use silkscreen::model::{Edit, Model, UiRequest};
+use silkscreen::panel;
 use silkscreen::{Binding, ControlId, EditorState, List, Panel, ParamIndex, ParamSpec, Reply};
 use vxn3_params::def::{DEFAULT_KIT, YEARS};
 use vxn3_params::{Global, Param, Voice, VoiceParam};
@@ -26,9 +27,7 @@ pub fn set_all(edit: &mut Edit<'_>, position: usize) {
     let value = position.min(YEARS.len() - 1) as f32;
     edit.group(|e| {
         for p in kits() {
-            e.begin(p);
-            e.set(p, value);
-            e.end(p);
+            e.commit(p, value);
         }
     });
 }
@@ -107,19 +106,9 @@ impl Binding for MachineKit {
 pub fn kit_list(control: ControlId, param: ParamIndex) -> impl Fn(&EditorState) -> Box<dyn Panel> {
     move |state| {
         let field = state.layout().control(control).rect;
-        let window = state.layout().size;
         #[allow(clippy::cast_precision_loss)]
-        let h = YEARS.len() as f32 * ROW_H + 6.0;
-        let w = field.w.max(64.0);
-        let x = field.x.min(window.w - 2.0 - w);
-        // Under the field if it fits in the window, else above it.
-        let below = field.bottom() + 2.0;
-        let y = if below + h <= window.h - 2.0 {
-            below
-        } else {
-            (field.y - 2.0 - h).max(2.0)
-        };
-        let rect = Rect::new(x, y, w, h);
+        let size = Size::new(field.w.max(64.0), YEARS.len() as f32 * ROW_H + 6.0);
+        let rect = panel::beside(field, size, state.layout().size);
         #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let current = state.model().get(param) as usize;
         let items = YEARS.iter().map(|y| (*y).to_owned()).collect();
