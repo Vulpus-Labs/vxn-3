@@ -74,4 +74,6 @@ sixteen outputs, and the editor in a real host.
   outputs. The zip from its artifacts passes Gatekeeper. `ci.yml` builds
   it too, but that workflow is disabled in GitHub, so the change there
   hasn't run.
-- To do: the checks in Logic and REAPER.
+- 2026-12-17: the signed build works in REAPER on the development Mac
+  (the user).
+- To do: the checks in Logic.
