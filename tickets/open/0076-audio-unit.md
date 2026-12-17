@@ -80,4 +80,10 @@ sixteen outputs, and the editor in a real host.
   user); `VuLb` above is the code the builds so far carry. Apple keeps no
   registry; a search of the web and of public code on GitHub found no
   other plugin maker using `VULP`.
-- To do: the checks in Logic.
+- 2026-12-17: released in 0.1.1 (release run 49945522024), so
+  `aumu`/`vxn3`/`VULP` are now permanent. The published `.component` is
+  universal and notarized, and passes `auval` installed on the development
+  Mac, where it replaces the `VuLb` build. The product page and the
+  downloads page link to it.
+- To do: the checks in Logic, and the rest of the editor, automation and
+  tempo checks in REAPER.
