@@ -24,7 +24,7 @@ sixteen outputs, and the editor in a real host.
 - [x] silkscreen's tag bumped to the release with `--au`, in
       `Cargo.toml`, the release workflow and `CLAUDE.md`'s install
       command.
-- [ ] `release.yml` builds the `.component` universal, signed and
+- [x] `release.yml` builds the `.component` universal, signed and
       notarized, runs `auval` on it, gives it the checks the other macOS
       bundles get, and packages it as its own zip.
 - [ ] In Logic: the plugin scans; its multi-output version offers the
@@ -69,7 +69,9 @@ sixteen outputs, and the editor in a real host.
   macOS remembers the arm64-only spike, installed first under the same
   codes and version. Check the Intel slice with `auval` on a Mac that
   never had the spike.
-- `release.yml` and `ci.yml` build and check the Audio Unit; neither has
-  run yet. A manual run of `release.yml` also tests Developer ID signing
-  and notarization, which silkscreen 0034 waits for.
-- To do: that run, and the checks in Logic and REAPER.
+- 2026-12-17: a manual run of `release.yml` (49936679065) built, signed
+  and notarized the `.component`, and `auval` passed it with its sixteen
+  outputs. The zip from its artifacts passes Gatekeeper. `ci.yml` builds
+  it too, but that workflow is disabled in GitHub, so the change there
+  hasn't run.
+- To do: the checks in Logic and REAPER.
